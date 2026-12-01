@@ -217,6 +217,7 @@ See `docs/roadmap/PHASE_5_QUERY.md` and `docs/architecture/QUERY_ARCHITECTURE.md
 - Bun and Deno compatibility
 - Tauri desktop spike
 - Capacitor mobile spike
+- React Native / Expo consumer spike after portable Core and lifecycle evidence; validate Metro, Hermes, native capabilities and packaged artifacts without claiming a native renderer
 - Typed server contracts
 - Request Scopes
 - Validation and authorization metadata
@@ -235,7 +236,7 @@ This phase begins only after State, Scope, adapters, and real applications valid
 - Split TS, HTML, and CSS profile
 - TSX profile
 - Programmatic TypeScript profile
-- Shared Component IR
+- Shared Component IR; investigate target-neutral component semantics while keeping DOM-specific operations in the Web projection
 - Fine-grained reactive bindings
 - First-class template control-flow semantics for conditionals, keyed repetition, empty states, and branch selection
 - Comparison of block, directive, and JavaScript/TSX authoring styles before freezing native template syntax
@@ -312,8 +313,9 @@ This phase is not a delivery promise and is not required for Vii State, Query, S
 - Advanced Form integrations if Vii Form graduates
 - Advanced HTTP and server integrations if Vii HTTP graduates
 - Advanced server adapters
-- Desktop patterns
-- Mobile patterns
+- Desktop patterns: Tauri first; separately evaluate real native desktop views only with evidence
+- Mobile patterns: React Native / Expo adapters first, then optional native renderer research (Fabric or another justified host) after Component IR and Web evidence
+- Cross-platform CLI, native navigation, accessible UI, platform packaging and release integration as separately gated research
 - Advanced UI components
 - Stream module or RxJS interop expansion
 - Partial hydration or islands research only after basic SSR/hydration is proven
@@ -322,7 +324,12 @@ This phase is not a delivery promise and is not required for Vii State, Query, S
 - InLoom first-class Vii workflows
 - Multi-agent task handoffs and conflict detection
 - Optional AI diagnostics and migration assistance
-- Provider-neutral local and remote model adapters
+- Provider-neutral local and remote model adapters, structured output, streaming and framework-specific UI integration
+- Optional typed tool registry and MCP client/server adapters, resources, prompts and MCP Apps
+- Optional agent workflows, bounded memory/retrieval, resumable execution and approval-controlled side effects
+- Versioned package Agent Skills, read-only framework MCP tooling and privacy-safe AI Diagnostics
+
+See `docs/architecture/DESKTOP_MOBILE_RESEARCH.md` and `docs/strategy/ECOSYSTEM_EVOLUTION_VISION.md` for dependency-ordered candidate research slices and explicit graduation gates. These are Vision, not active implementation.
 
 AI remains optional. Protected architecture, security, governance, and release decisions remain human-controlled.
 

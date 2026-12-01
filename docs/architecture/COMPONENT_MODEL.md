@@ -207,7 +207,7 @@ The exact public API remains subject to prototypes and RFC review.
 
 The compiler should produce an explicit Component IR containing at least:
 
-- static DOM structure;
+- target-neutral component/tree structure where portable semantics are demonstrated; DOM-specific nodes, properties and sinks belong to the Web projection;
 - dynamic bindings;
 - event bindings;
 - child component references;
@@ -219,7 +219,7 @@ The compiler should produce an explicit Component IR containing at least:
 - security sink classifications;
 - lifecycle ownership information.
 
-A single IR enables multiple renderer targets without duplicating source semantics.
+A single IR is intended to enable multiple renderer targets without duplicating source semantics. Web is the first evidence target. Native host operations, layout, navigation, input, accessibility and styles must not be assumed equivalent to DOM semantics. Research must demonstrate which operations can be shared and which require explicit target extensions; this does not freeze an IR or authorize a native renderer. See `DESKTOP_MOBILE_RESEARCH.md`.
 
 ## Fine-grained rendering
 

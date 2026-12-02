@@ -37,6 +37,33 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-01 | Cross-platform and application AI/MCP vision
+
+Status: partial (documentation proposal; independent review and CI pending)
+Branch: `docs/cross-platform-ai-mcp-vision`
+PR: pending creation in this task
+
+### Scope
+
+- Extend existing roadmap and strategy documents with deferred cross-platform and optional AI/MCP research; no active slice, implementation, dependency, API or release change.
+
+### Changes
+
+- Clarify React Native/Expo and Tauri/Capacitor consumer research, Component IR portability questions, candidate native renderer and tooling gates.
+- Define optional model/tool/MCP/UI/durability/agent/developer-tooling research sequence, security boundaries and build-vs-buy gates.
+
+### Validation
+
+- Read canonical sources at base `0cb27e1f17822a118e8c92365d334f2fd1c8e48a`; verified unique edit anchors and new-line whitespace in changed docs. Runtime tests and local git diff --check not run (GitHub-only documentation change); independent review and CI remain pending.
+
+### Architecture / compatibility
+
+- No production code, package, public API, compatibility, security policy or runtime dependency changes. Research decisions remain subject to owner approval and RFC/System Design gates.
+
+### Remaining / recovery
+
+- Review complete PR diff and required checks; owner merges or closes the proposal. No implementation authorized.
+
 ## 2026-11-15 23:40 CET | Form P3a: Phase 3 Discovery & System Design (Review Fixes)
 
 Status: completed

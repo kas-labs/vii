@@ -192,6 +192,8 @@ Research should reuse existing semantics where they fit:
 
 MCP should be treated as an external interoperability protocol behind an adapter. Vii should prefer the official SDK/specification over reimplementing transport, authorization, version negotiation, or extension semantics.
 
+Application AI and AI-assisted development are separate consumers. An optional application AI layer can provide model invocation, typed streaming, validated tools and MCP interoperability; developer tooling can expose package skills and read-only framework metadata without loading an AI SDK into user applications. Compare mature provider-neutral SDKs and official MCP SDK integration against a thin Vii-owned contract before any new package decision. See the candidate research sequence in `ECOSYSTEM_EVOLUTION_VISION.md`.
+
 AI-specific stop rules:
 
 - no model SDK dependency in Core;

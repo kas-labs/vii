@@ -61,9 +61,9 @@ The first platform work will reuse established runtimes through adapters:
 
 - Tauri for desktop research
 - Capacitor or Tauri Mobile for web-based mobile research
-- React Native as a later native target
+- React Native / Expo as a later native target, initially through consumer adapters
 
-Vii will not create a new desktop runtime, mobile bridge, or native renderer during the foundation stages.
+Vii will not create a new desktop runtime, mobile bridge, or native renderer during the foundation stages. A separately gated native renderer research track may investigate existing host infrastructure after Component IR and adapter evidence; no universal UI portability or platform parity is promised.
 
 ## Framework boundary
 
@@ -71,4 +71,4 @@ A standalone Vii renderer or full-stack framework remains a long-term possibilit
 
 ## AI boundary
 
-AI may explain, propose, and assist. Deterministic tools must validate results. AI must not silently publish packages, change stable public APIs, upload source code, or make irreversible changes without explicit approval.
+Optional application AI, MCP integrations and developer-assistance tooling are separate from deterministic Vii Core. AI may explain, propose, and assist. Deterministic tools must validate results. AI must not silently publish packages, change stable public APIs, upload source code, or make irreversible changes without explicit approval.

@@ -330,6 +330,7 @@ Goals:
 - Bun and Deno compatibility fixtures;
 - Fetch-based Server Foundation spike;
 - Tauri and Capacitor capability experiments;
+- separately approved React Native / Expo consumer spike after portable runtime evidence;
 - typed transport contract prototype;
 - validation, authorization, CSRF, SSRF, filesystem, command, upload, and serialization policies.
 
@@ -352,7 +353,7 @@ Goals:
 - split TS, HTML, and CSS prototype;
 - TSX prototype;
 - programmatic TypeScript prototype;
-- one Component IR;
+- one Component IR, investigating target-neutral semantics and a separate DOM projection;
 - fine-grained bindings;
 - first-class template control-flow IR;
 - Component Scope and Resource ownership;
@@ -430,7 +431,7 @@ Potential work:
 - advanced Form integrations if Form graduates;
 - advanced HTTP and server integrations if HTTP graduates;
 - advanced Devtools;
-- desktop and mobile packages;
+- desktop and mobile packages only after adapter fixtures; optional Fabric/native desktop renderer and platform toolchain research after Component IR evidence;
 - additional UI components;
 - Stream module and RxJS interop;
 - partial hydration or islands research only after basic SSR/hydration is proven;
@@ -439,7 +440,11 @@ Potential work:
 - InLoom first-class Vii workflows;
 - multi-agent task handoffs and conflict detection;
 - optional AI diagnostics, migrations, and code assistance;
-- local and remote provider adapters.
+- local and remote provider adapters;
+- independently optional AI streaming/structured-output, tool registry and MCP client/server, MCP Apps, memory/retrieval, resumable execution, agent workflows and package Agent Skills;
+- privacy-safe AI Diagnostics and read-only framework MCP tooling, separate from application runtime.
+
+The candidate sequence and evidence gates are defined in `docs/architecture/DESKTOP_MOBILE_RESEARCH.md` and `docs/strategy/ECOSYSTEM_EVOLUTION_VISION.md`. No slice starts without separate authorization.
 
 Protected architecture, security, governance, and release decisions remain human-controlled.
 

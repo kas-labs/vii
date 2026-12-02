@@ -243,6 +243,26 @@ Potential future work:
 
 The goal is not "AI writes everything." The goal is to make Vii semantics legible to both humans and tools.
 
+## Candidate AI application research sequence (Vision)
+
+The following are dependency-ordered candidate slices, not new active phases, stable APIs, or package commitments. Application AI serves developers building AI features; developer AI tooling serves people and agents authoring Vii applications. Neither requires Intentloom or InLoom at runtime. Intentloom remains an external integration for development workflow orchestration, not a duplicate application AI runtime.
+
+| Candidate slice | Scope and exit evidence |
+| --- | --- |
+| AI-0: Build vs buy | Compare mature AI SDK adapters, official MCP SDK and thin Vii contracts with one named consumer. Record distinct value, threat model, maintenance and token/runtime costs; stop if integration suffices. |
+| AI-1: Model boundary | Provider-neutral model capabilities, invocation, usage and typed streaming/structured output; fake provider, cancellation, malformed output, timeout and provider-error fixtures. Keys remain server-side or in explicitly secured local hosts. |
+| AI-2: Tools and MCP | Typed tool registry and server-side authorization; MCP client and server adapters with discovery, tools, resources, prompts, schema validation, transport/lifecycle and version negotiation through official SDK; hostile server/tool metadata, disconnect, cancellation, permission and replay fixtures. |
+| AI-3: Application UI | Opt-in headless chat/event state, framework adapters (React/Angular/Vue/Vanilla), then validated mobile/desktop consumers; partial/final output, accessible streaming announcements and reconnect. MCP Apps are optional isolated UI with explicit origin, capability and message validation. |
+| AI-4: Durable execution | Optional persisted event streams, sequence IDs, replay/resume, idempotency, checkpoint/recovery and bounded buffers. Distinguish reconnect from repeat tool execution. Test restart, duplicate events, partial writes and retention/deletion. |
+| AI-5: Agents and workflows | Explicit bounded orchestration, human approval, tool policy, time/token/concurrency limits and deterministic evaluation fixtures. Optional retrieval, memory and context compaction with provenance, tenant isolation, consent and deletion. Multi-agent orchestration and sandbox/code execution require separate threat models and approval; no arbitrary host execution. |
+| AI-6: Developer experience | Versioned package-local SKILL.md assets generated from canonical docs, opt-in discovery/installation, drift and provenance checks, read-only framework MCP tools, sanitized diagnostics and deterministic eval fixtures. No automatic trust in third-party skills or MCP servers. |
+
+Dependencies point inward: application UI and developer tooling consume optional AI contracts; model adapters and MCP adapters implement external boundaries; Task/Flow/Scope/Schema/Contracts/Diagnostics remain deterministic and independent. Server-side policy authorizes every privileged tool independently of model output or UI approval. Treat retrieved content, prompts, tool metadata and model responses as untrusted. Deny by default, redact logs, separate tenants, constrain egress and preserve user-visible errors and cancellation. Browser/mobile bundles never contain provider secrets. Live provider evaluation and external data transfer require separate authorization.
+
+Reference review (2026-12-01): a modular TypeScript AI SDK illustrates provider-neutral adapters, streaming, typed tools, MCP and optional durability/memory packages (https://tanstack.com/ai/latest/docs/getting-started/overview, https://tanstack.com/ai/latest/docs/tools/mcp). Package-distributed coding skills are described at https://tanstack.com/intent/latest/docs/overview. These are comparative inputs, not dependencies, compatibility commitments or a mandate to clone the SDK. Review the current MCP specification and SDK at the actual research gate.
+
+Candidate mobile/desktop sequence is maintained in `../architecture/DESKTOP_MOBILE_RESEARCH.md`. Both tracks require a separately approved System Design, bounded prototype, real consumer, independent review and graduation decision before implementation or package creation. Preserve current roadmap priority.
+
 ## Performance and size principles
 
 Future platform and AI work must preserve the same discipline as Core:

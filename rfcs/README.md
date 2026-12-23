@@ -67,9 +67,13 @@ Requests for Comments record proposals that affect public APIs, package boundari
 
 - `0024-query-architecture.md` — Proposed
 
+### Diagnostics producer channel
+
+- `0025-diagnostics-producer-channel.md` — Draft
+
 RFCs 0018 through 0022 document Research, Vision, development-governance, or publication-process direction. They do not change the committed first implementation sequence unless accepted decisions explicitly revise it.
 
-RFC 0023 records an accepted experimental security-diagnostics direction. RFC 0024 proposes the Phase 5 Query architecture and does not create a package, stable API, or support promise.
+RFC 0023 records an accepted experimental security-diagnostics direction. RFC 0024 proposes the Phase 5 Query architecture and does not create a package, stable API, or support promise. RFC 0025 drafts a restricted diagnostics producer channel for official packages such as Form; it is not accepted and does not authorize implementation.
 
 ## When an RFC is required
 

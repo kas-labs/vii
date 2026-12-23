@@ -37,6 +37,41 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-23 21:20 CET | Form P3b diagnostics architecture gate
+
+Status: completed (documentation proposal; independent review pending)
+Branch: `docs/form-p3b-diagnostics-design`
+PR: pending creation in this task
+
+### Scope
+
+- Form P3b architecture gate only: restricted Core diagnostics producer channel design, Draft RFC, Proposed ADR, and P3a design update.
+- No production code, runtime tests, dependencies, versions, performance thresholds, CI, Changesets, or publication changes.
+- P3b implementation, P3c, and Form publication are out of scope.
+
+### Changes
+
+- Added Draft `rfcs/0025-diagnostics-producer-channel.md` and Proposed `adr/0004-restricted-diagnostics-producer-channel.md`.
+- Updated `docs/designs/form-phase3/DESIGN.md` with P3b triage, preflight, threat model, diagrams, and implementation acceptance criteria.
+- Updated RFC/ADR indexes, `PROJECT_STATE.md`, and this handoff.
+
+### Validation
+
+- `git diff --check`: PASS
+- `CI=true pnpm format:check`: PASS
+- `CI=true pnpm lint`: PASS (12/12 projects)
+- `pnpm typecheck`, `pnpm test`, `pnpm validate`, `pnpm test:browser`, Form performance, packed consumers: not run (documentation-only; no production or test files changed)
+- Independent review and PR CI: pending
+
+### Architecture / compatibility
+
+- Proposed experimental Core API only. `DiagnosticEvent.package` currently remains the implemented literal `"@vii-labs/core"`. Form remains Preview, private, unpublished.
+- RFC 0025 stays Draft. ADR 0004 stays Proposed. Owner approval is required before implementation.
+
+### Remaining / recovery
+
+- Independent review of the Draft PR. Do not start P3b implementation, P3c, or publication from this proposal.
+
 ## 2026-12-01 | Cross-platform and application AI/MCP vision
 
 Status: partial (documentation proposal; independent review and CI pending)

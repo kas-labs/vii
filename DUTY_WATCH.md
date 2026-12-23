@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (documentation proposal; independent review pending)
 Branch: `docs/form-p3b-diagnostics-design`
-PR: pending creation in this task
+PR: https://github.com/kas-labs/vii/pull/211
 
 ### Scope
 
@@ -62,6 +62,7 @@ PR: pending creation in this task
 - `CI=true pnpm lint`: PASS (12/12 projects)
 - `pnpm typecheck`, `pnpm test`, `pnpm validate`, `pnpm test:browser`, Form performance, packed consumers: not run (documentation-only; no production or test files changed)
 - Independent review and PR CI: pending
+- GitHub Governance/`delivery-policy` on `7e93c4f`: FAIL because commit messages contained injected `Co-authored-by` trailers. Commits rewritten without those trailers.
 
 ### Architecture / compatibility
 

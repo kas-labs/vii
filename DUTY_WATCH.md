@@ -37,6 +37,39 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-23 21:16 CET | Form P3b diagnostics architecture correction
+
+Status: completed (documentation correction; independent re-review pending)
+Branch: `docs/form-p3b-diagnostics-design`
+PR: https://github.com/kas-labs/vii/pull/211
+
+### Scope
+
+- Bounded correction pass on existing PR #211 only.
+- Documentation-only. No production code, runtime tests, dependencies, versions, performance budgets, CI, or publication changes.
+- RFC 0025 remains Draft. ADR 0004 remains Proposed. P3b implementation is not authorized.
+
+### Changes
+
+- Rewrote RFC 0025 to replace regex/length privacy claims with exact schemas, Core/Form responsibility split, same-runtime trust-boundary limits, factory failure isolation, deferred `causeId`, rejected-versus-dropped semantics, and exact lifecycle schemas.
+- Aligned ADR 0004 and `docs/designs/form-phase3/DESIGN.md` with that contract, including roadmap status and the Core release dependency gate.
+
+### Validation
+
+- `git diff --check`: PASS
+- `CI=true pnpm format:check`: PASS
+- `CI=true pnpm lint`: PASS (12/12 projects)
+- `pnpm typecheck`, `pnpm test`, `pnpm validate`, `pnpm test:browser`, Form performance, packed consumers: not run (documentation-only)
+- Required PR CI on the correction head: pending at commit time
+
+### Architecture / compatibility
+
+- Proposed experimental Core API only. Published Core `0.1.0-experimental.2` still lacks `createDiagnosticsChannel`. Form remains Preview, private, unpublished.
+
+### Remaining / recovery
+
+- Independent re-review of Draft PR #211. Do not start P3b implementation or merge.
+
 ## 2026-12-23 21:20 CET | Form P3b diagnostics architecture gate
 
 Status: completed (documentation proposal; independent review pending)

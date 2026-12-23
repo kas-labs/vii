@@ -161,7 +161,7 @@ An inspection of `packages/form/src/`, `packages/core/src/diagnostics.ts`, and `
 #### C1: Form Diagnostics & Integration with Vii Devtools — **ACCEPT (Priority: P0, requires Core RFC/ADR)**
 - **Benefits:** Eliminates the fragile `"record" in diag` duck-typing in `packages/form/src/submission/state-machine.ts`; fixes `package` attribution (`"@vii-labs/form"` instead of `"@vii-labs/core"`); aligns Form with Vii Roadmap Phase 3 (`vii.trace` `0.1`, `inspectTrace()`); extends value-free causal visibility to `form.tree.*`, `form.validation.*`, and `form.array.*` lifecycles.
 - **Risks:** Adding a public producer seam to `@vii-labs/core` touches Core (which had zero modifications in Form Phase 1–2) and, if exposed as an unrestricted emitter, could let arbitrary callers spoof Core/security event types or leak sensitive payloads. Must preserve Core's `off` mode zero-overhead budget ($\le 20\%$) and `production-safe` redaction.
-- **Architectural Impact:** Introduces a restricted, namespace- and package-bound `DiagnosticsChannel` (see §5.4) via a Core RFC/ADR so external Vii packages emit `DiagnosticEvent`s with Core-enforced `package` attribution, payload constraints, and `causeId` linking.
+- **Architectural Impact:** Introduces a restricted, schema-bound `DiagnosticsChannel` (see §5.4 and RFC 0025) so official packages emit `DiagnosticEvent`s with declared `package` labels and exact payload schemas. Public `causeId` linking is deferred.
 - **Alternatives:**
   1. *Unrestricted `diagnostics.record(type, payload)` on public `Diagnostics`:* Rejected — allows arbitrary callers to spoof `"@vii-labs/core"` or `"security.event"`, emit unbounded payloads, or bypass `production-safe` redaction.
   2. *Domain-specific `recordFormEvent()` on Core (like `recordSecurity`):* Rejected — couples `@vii-labs/core` to Form domain vocabulary, violating Core's Form-ignorant boundary.
@@ -281,34 +281,38 @@ No framework adapter may import another adapter or Core internals. `@vii-labs/co
 
 Rather than exposing an unrestricted `diagnostics.record(type, payload)` method on `Diagnostics` (which would allow arbitrary callers to spoof `"@vii-labs/core"` or `"security.event"`, emit unbounded payloads, or bypass redaction), `@vii-labs/core` should provide a **namespace- and package-bound channel** (requiring a Core RFC/ADR before P3b implementation):
 
+The normative P3b contract is RFC 0025. The sketch below is aligned with that Draft RFC and is not an accepted API.
+
 ```ts
-// @vii-labs/core (Proposed — requires Core RFC/ADR)
+// @vii-labs/core (Proposed — RFC 0025 Draft / ADR 0004 Proposed)
 export interface DiagnosticsChannelOptions {
-  readonly package: string;      // e.g. "@vii-labs/form" (attributed on DiagnosticEvent.package)
-  readonly namespace: string;    // e.g. "form." (Core rejects/prefixes events outside namespace)
+  readonly package: "@vii-labs/form";
+  readonly namespace: "form";
+  readonly events: Readonly<Record<string, DiagnosticEventSchema>>;
 }
 
 export interface DiagnosticsChannel {
-  readonly isActive: boolean;    // false when mode === "off" (allows callers to skip work)
+  readonly isActive: boolean;
   emit(
-    eventName: string,           // combined with namespace, e.g. "submission.started" -> "form.submission.started"
-    payload: Readonly<Record<string, number | boolean | string>>,
-    causeId?: string,
+    eventName: string,
+    payload: Readonly<Record<string, boolean | number | string>>,
   ): void;
 }
 ```
 
 **Governance & Contract Rules for `DiagnosticsChannel`:**
-- **Event Schema Ownership:** `@vii-labs/core` owns the `DiagnosticEvent` envelope (`protocolVersion`, `id`, `type`, `timestamp`, `traceId`, `package`, `causeId`, `payload`) and `vii.trace` `0.1` export; `@vii-labs/form` owns the `form.*` event names and payload schemas.
-- **Package Attribution:** `DiagnosticEvent.package` records the channel's declared `package` (`"@vii-labs/form"`), fixing the current misattribution to `"@vii-labs/core"`.
-- **Payload Restrictions & Privacy Guarantees:** Channel payloads are restricted to primitive structural values (`number | boolean | string` with finite string length limits and `Object.freeze`), never nested arbitrary objects, `value`, `rawValue`, `ServerIssue.message`, `ValidationIssue.message`, or user input. Reserved Core/security event namespaces (`state.*`, `computed.*`, `scope.*`, `security.event`) cannot be emitted through an external package channel.
-- **Disabled-Mode Behavior (`mode === "off"`):** `channel.isActive` is `false` and `channel.emit(...)` returns immediately before clock reads, ID allocation, or payload freezing. When `options.diagnostics` is `undefined`, Form incurs zero channel allocation.
-- **Backward Compatibility:** `getEvents()`, `exportTrace()`, `DiagnosticSink`, and `@vii-labs/cli-core`'s `inspectTrace()` remain compatible; `DiagnosticEvent.package` remains a string (`"@vii-labs/core"` for Core events, `"@vii-labs/form"` for Form events).
-- **RFC/ADR Requirement:** Modifying `@vii-labs/core`'s `Diagnostics` surface and `DiagnosticEvent.package` attribution requires an explicit Core RFC/ADR per `CONTRIBUTING.md`.
+- **Responsibility split:** Core owns envelope fields and structural validation. Form owns `form.*` names and exact payload schemas. Core does not treat regexes, length limits, or primitive types as privacy controls.
+- **Package label:** `DiagnosticEvent.package` records the channel's declared label (`"@vii-labs/form"`). The allowlist is not authentication of the caller inside one JavaScript runtime.
+- **Payload restrictions:** only schema-declared keys; booleans; safe-integer counts in declared ranges; exact enum members. No `value`, `rawValue`, issue messages, field labels, or `Error.name`.
+- **`causeId`:** public causal linking is deferred. P3b `emit()` does not accept `causeId`.
+- **Failure isolation:** missing factory, unsupported collector, or factory throw disables diagnostics. Form continues. `emit()` never throws into Form.
+- **Disabled-Mode Behavior (`mode === "off"`):** `channel.isActive` is `false` and `channel.emit(...)` is a no-op.
+- **Rejected vs dropped:** schema failures are rejected and do not increment `droppedEvents`. `droppedEvents` remains ring-buffer overflow only.
+- **RFC/ADR Requirement:** RFC 0025 remains Draft and ADR 0004 remains Proposed until owner acceptance.
 
-In `@vii-labs/form`, an internal `FormDiagnosticsEmitter` consumes the channel to preserve existing `form.submission.*` events and close missing lifecycle coverage:
-- **Existing `form.submission.*` events (migrated off duck-typing):** `started`, `validation_blocked`, `submitting`, `succeeded`, `failed`, `cancelled` (plus covering `drop` and mid-action superseded cancellations).
-- **New lifecycle coverage:** `form.tree.registered`, `form.tree.unregistered`, `form.tree.reinitialized`, `form.tree.reset`, `form.tree.disposed`, `form.validation.started`, `form.validation.completed`, `form.validation.cancelled`, and `form.array.mutated` (`{ operation, count }`).
+In `@vii-labs/form`, an internal `FormDiagnosticsEmitter` consumes the channel:
+- **Existing `form.submission.*` events:** `started`, `validation_blocked`, `submitting`, `succeeded`, `failed`, `cancelled`. `duplicatePolicy: "drop"` emits no event and does not cancel the active revision. Supersede/cancel/dispose emit at most one `cancelled` terminal event per revision.
+- **New lifecycle coverage:** exact schemas in RFC 0025 for `form.tree.*`, wave-level `form.validation.*`, and `form.array.mutated`.
 
 #### P3c: React 19 Form Actions Bridge (`@vii-labs/form/react`) — **Provisional Sketch Only**
 
@@ -433,12 +437,12 @@ sequenceDiagram
 
 ## 9. Proposed Phase 3 Roadmap & Slices
 
-1. **P3a — Discovery & System Design** *(Current PR — Docs Only)*
+1. **P3a — Discovery & System Design** *(Merged as PR #208; design remains Proposed)*
    - **Stop Condition:** `DESIGN.md` reviewed and approved by owner.
-2. **P3b — Form Diagnostics & `vii.trace` Producer Integration** *(Recommended First Implementation Slice)*
-   - **Dependencies:** P3a approval + Core `DiagnosticsChannel` alignment.
-   - **Scope:** Public `DiagnosticsChannel` on `@vii-labs/core`; `FormDiagnosticsEmitter` in `@vii-labs/form` emitting value-free `form.tree.*`, `form.validation.*`, `form.submission.*` events; `inspectTrace()` verification; 41/41 performance gates.
-   - **Stop Condition:** Duck-typing removed, privacy sentinel & `inspectTrace()` tests pass, all 41 HARD gates pass.
+2. **P3b — Form Diagnostics & `vii.trace` Producer Integration** *(Architecture gate in PR #211; implementation not authorized)*
+   - **Dependencies:** Owner approval of this design, Draft RFC 0025, and Proposed ADR 0004. Form publication also depends on a later Core release that exports `createDiagnosticsChannel`.
+   - **Scope:** Public `createDiagnosticsChannel` on `@vii-labs/core`; `FormDiagnosticsEmitter` in `@vii-labs/form` emitting schema-validated value-free events; `inspectTrace()` verification; 41/41 performance gates.
+   - **Stop Condition:** Duck-typing removed, privacy sentinel & `inspectTrace()` tests pass, all 41 HARD gates pass. Implementation must not start from this documentation PR.
 3. **P3c — React 19 Form Actions & RSC Boundary Hygiene**
    - **Dependencies:** P3b (or independent if Core diagnostics is deferred, though sequential P3b -> P3c is recommended).
    - **Scope:** `"use client"` directive preservation in `@vii-labs/form/react`; `useFormAction` bridge; React 18 & 19 packed consumer + browser verification.
@@ -506,7 +510,7 @@ Relevant RFC / ADR: RFC 0004 Draft; RFC 0023 Accepted; RFC 0025 Draft; ADR 0004 
 Ubiquitous language: Diagnostics, DiagnosticsChannel, DiagnosticEvent, DiagnosticTrace, vii.trace 0.1, inspectTrace, causeId, traceId, SubmissionStatus, validation wave
 Dependency direction: Form -> public Core diagnostics contracts; Core does not import Form; CLI inspectTrace consumes exported traces
 Public API impact: Proposed additive experimental Core API; DiagnosticEvent.package widens; no Form public API change required
-Security / trust boundary: producer identity, reserved event types, payload keys/values, causeId, sink isolation, value-free Form traces
+Security / trust boundary: declared producer label (not authentication), reserved event types, exact payload schemas, getter/Proxy isolation, sink isolation, value-free Form traces
 Lifecycle concerns: channel bind at form creation; emit is synchronous and observational; off/omitted diagnostics allocate no channel work
 File-size budget: diagnostics.ts is already 272 lines; P3b implementation must extract channel validation rather than grow that file
 Function-size budget: <=40 preferred; >80 requires approved exception
@@ -535,7 +539,9 @@ The owner task asked for recommended decisions, not silent approval. Shared unde
 | --- | --- | --- |
 | Q1 | Factory shape? | Standalone `createDiagnosticsChannel()` |
 | Q2 | May Core learn Form event names? | No. Core validates structure; Form owns schemas |
-| Q3 | Package/namespace contract? | Finite allowlist; P3b only `@vii-labs/form` + `form` |
+| Q3 | Package/namespace contract? | Finite label allowlist; P3b only `@vii-labs/form` + `form`; not authentication |
+| Q8 | Public `causeId` in P3b? | Defer; no id-history retention |
+| Q9 | Factory failure? | Disable diagnostics; Form continues |
 | Q4 | Validation event granularity? | Wave-level only |
 | Q5 | Keep `vii.trace` `0.1`? | Yes, if P3b `inspectTrace()` proof passes |
 | Q6 | React 19 Actions in P3b? | No. Remain P3c |
@@ -581,7 +587,7 @@ flowchart TB
     Trace["inspectTrace()"]
   end
 
-  Emitter -->|"emit(eventName, bounded payload, causeId?)"| Channel
+  Emitter -->|"emit(eventName, schema-valid payload)"| Channel
   Collector -->|"exportTrace()"| Trace
 ```
 
@@ -596,16 +602,16 @@ sequenceDiagram
   participant Channel as DiagnosticsChannel
   participant Collector as Core collector
 
-  Form->>Channel: createDiagnosticsChannel(diagnostics, { package, namespace })
+  Form->>Channel: createDiagnosticsChannel(...) or disable diagnostics on failure
   Form->>Coord: submit()
   Coord->>Emitter: submission.started { revision }
   Emitter->>Channel: emit("submission.started", payload)
   Channel->>Collector: attributed DiagnosticEvent package=@vii-labs/form
   Coord->>Coord: validateTree("submit")
-  alt diagnostics off or omitted
+  alt diagnostics off, omitted, or unsupported Core
     Emitter-->>Coord: no-op; submission continues
-  else invalid payload
-    Channel-->>Emitter: drop event; submission continues
+  else invalid payload, getter, or Proxy
+    Channel-->>Emitter: reject event; do not increment droppedEvents; submission continues
   else valid
     Channel->>Collector: buffer + sink; sink errors isolated
   end
@@ -613,8 +619,8 @@ sequenceDiagram
 
 ### 12.8 DDD, dependency direction, lifecycle
 
-- **Diagnostics** owns envelope, modes, buffer, redaction, producer allowlist, reserved types.
-- **Form** owns `form.*` names, finite payload tokens, and when events fire.
+- **Diagnostics** owns envelope, modes, buffer, redaction, producer labels, reserved types, and structural schema checks.
+- **Form** owns `form.*` names, exact domain schemas, finite payload tokens, and when events fire.
 - **CLI** owns read-only `inspectTrace()`.
 - Dependency remains Adapters → Form public API → Core public API. Core never imports Form.
 - Channel lifetime follows the form: create when `diagnostics` is provided; emit during existing lifecycle; no extra disposal beyond form dispose.
@@ -622,29 +628,35 @@ sequenceDiagram
 
 ### 12.9 Security and privacy threat model
 
+Diagnostics execute in one JavaScript runtime. A package allowlist labels a channel; it does not authenticate the caller.
+
 | Threat | Control |
 | --- | --- |
-| Event/package spoofing | Allowlisted package; Core stamps `package`; callers cannot pass `@vii-labs/core` |
-| Core/security event forgery | Reserved namespaces blocked; `security.event` only via `recordSecurity()` |
-| Unauthorized producer channels | Factory binds only to `createDiagnostics` collectors; unknown objects throw at construction |
-| Payload / event-name / `causeId` leakage | Typed schemas; token grammar; finite Form values; `causeId` must be same-collector `diagnostic-N`; no values, messages, or `Error.name` |
-| Prototype pollution | Plain objects only; reject `__proto__`, `constructor`, `prototype`; copy own keys |
-| Malformed payloads / resource exhaustion | Max 8 keys, key/token length limits, finite numbers, existing ring buffer |
+| Event/package spoofing | Declared label cannot be `@vii-labs/core`; reserved types blocked. Same-runtime hostile code can still create a labeled channel |
+| Core/security event forgery | Channel cannot emit `security.event`; that type remains `recordSecurity()` only |
+| Unsupported or hostile collector objects | Form catches factory failure and disables diagnostics; business behavior unchanged |
+| Payload / event-name leakage | Exact schemas, allowed keys, finite enums, numeric ranges. Regex and length limits are not privacy controls |
+| Getters / Proxy / inspection throws | Own data descriptors only; exceptions reject the event and never enter Form |
+| Prototype pollution | Reject inherited keys and `__proto__` / `constructor` / `prototype`; copy accepted values |
+| Malformed payloads / resource exhaustion | Exact key sets, numeric caps, existing ring buffer |
 | Diagnostic sink errors | Existing isolation; emit never throws into Form |
-| Primitive-string fallacy | Strings accepted only as allowlisted tokens, never as free text |
+| `causeId` leakage | Public `causeId` linking deferred; P3b channel events omit `causeId` |
 
 Current Form `reason: err.name` is an observed privacy gap. P3b implementation must replace it with finite tokens.
 
 ### 12.10 API contract, compatibility, performance
 
-See RFC 0025 for the normative sketch. Compatibility intent:
+See RFC 0025 for the normative contract. Compatibility intent:
 
 - Additive experimental Core exports.
 - `DiagnosticEvent.package` becomes `"@vii-labs/core" \| "@vii-labs/form"`.
+- Published Core `0.1.0-experimental.2` does not export `createDiagnosticsChannel`. Form currently peers `>=0.1.0-experimental.2`. This docs PR changes no versions. Future Form publication requires a Core release that exports the factory and a later peer-range bump.
+- If the factory is absent, Form disables diagnostics and continues.
 - `inspectTrace()` remains a `0.1` consumer if P3b tests prove mixed traces inspect cleanly.
 - Form `diagnostics?: Diagnostics` option remains.
 - All 41 Form HARD gates stay unchanged.
 - Implementation must extract channel logic; `diagnostics.ts` is already over the 250-line preference.
+- `causeId` public linking remains deferred.
 
 ### 12.11 SWOT, RAID, RACI, effort
 
@@ -669,7 +681,11 @@ The next implementation PR, after explicit owner approval, must:
 7. Keep all 41 Form performance gates and unchanged thresholds.
 8. Keep packed consumer and Chromium/Firefox/WebKit compatibility.
 9. Avoid regressions in Core, React, Angular, Vue, and Vanilla.
-10. Keep diagnostics observational: sink, clock, and validation failures must not change Form behavior.
+10. Keep diagnostics observational: sink, clock, schema, getter, Proxy, and factory failures must not change Form behavior.
+11. Cover privacy sentinel, getters, Proxy, malformed payloads, and inspection exceptions.
+12. Distinguish duplicate `drop` from active cancellation; prevent double terminal events.
+13. Keep rejected events out of `droppedEvents`.
+14. Tolerate Core builds that lack `createDiagnosticsChannel`.
 
 ### 12.13 Verification matrix for this docs PR
 
@@ -683,8 +699,8 @@ The next implementation PR, after explicit owner approval, must:
 ### 12.14 Open questions for owner review
 
 1. Accept standalone `createDiagnosticsChannel`?
-2. Accept P3b allowlist of only `@vii-labs/form`?
+2. Accept P3b allowlist of only `@vii-labs/form` as a label, not authentication?
 3. Accept wave-level validation events only?
-4. Require `causeId` linking in the first implementation, or reserve it?
-5. Count rejected channel events in `droppedEvents` or a separate counter?
-6. Confirm Form publication stays after P3d.
+4. Confirm public `causeId` linking stays deferred?
+5. Confirm rejected events do not increment `droppedEvents`?
+6. Confirm Form publication stays after P3d and after a Core release that exports the factory?

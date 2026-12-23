@@ -109,6 +109,33 @@ P3b binds only `package: "@vii-labs/form"` and `namespace: "form"`. Later offici
 
 P3b `emit()` does **not** accept `causeId`. Public causal linking is deferred. Channel events omit envelope `causeId`. Core must not retain an unbounded issued-id history to validate caller-supplied cause identifiers.
 
+### Schema resource limits and immutable snapshot
+
+`Readonly` TypeScript types are not runtime immutability. At channel creation Core must validate the caller-supplied `events` map and store a frozen snapshot. Later mutation of the caller's object, arrays, or nested schema records must not change channel behavior.
+
+Runtime limits, inclusive:
+
+| Limit | Maximum |
+| --- | --- |
+| Event names in the schema map | 32 |
+| Required plus optional keys on one event | 8 |
+| Enum members on one field | 16 |
+| Event-name length | 64 |
+| Payload key length | 32 |
+| Enum token length | 64 |
+| Total field schemas across the map | 128 |
+
+Creation fails closed to an inactive channel, without throwing into Form, when:
+
+- `events` is missing, not a plain object, a Proxy that throws, or larger than the event-count limit;
+- an event name or key is empty, too long, or uses a reserved prototype name;
+- a field schema is not `boolean`, `count`, or `enum`;
+- a `count` range is not a pair of safe integers with `min <= max`;
+- an enum is empty, oversized, contains duplicates, or contains a non-string / oversized token;
+- total field schemas exceed 128.
+
+The snapshot copies only own data properties. Accessors are rejected. Core never retains the caller's schema objects or enum arrays.
+
 ### Factory and Form isolation
 
 Channel creation must never break Form.
@@ -116,11 +143,41 @@ Channel creation must never break Form.
 Recommended behavior:
 
 1. If `options.diagnostics` is omitted, Form creates no channel.
-2. If `createDiagnosticsChannel` is missing, throws, or the collector is unsupported, Form catches the failure, disables diagnostics, and continues with unchanged business behavior.
-3. The Core factory should prefer returning an inactive no-op channel over throwing. If a future implementation still throws, Form's catch path remains mandatory.
+2. If the factory is missing, throws, or the collector/schema is unsupported, Form disables diagnostics and continues with unchanged business behavior.
+3. The Core factory should prefer returning an inactive no-op channel over throwing. If a future implementation still throws, Form's catch path remains mandatory for call-time failures.
 4. After a channel exists, `emit()` never throws into Form control flow.
 
 An inactive channel has `isActive === false`. `emit()` is a no-op.
+
+### ESM compatibility with published Core
+
+`@vii-labs/form` is ESM. A static named import of a missing export fails at module evaluation:
+
+```ts
+import { createDiagnosticsChannel } from "@vii-labs/core";
+```
+
+That failure happens before any Form `try/catch` can run. Form must not use a static named import of `createDiagnosticsChannel` while it still supports Core builds that lack the export.
+
+Required capability detection:
+
+```ts
+import * as ViiCore from "@vii-labs/core";
+
+function resolveDiagnosticsChannelFactory():
+  | typeof ViiCore.createDiagnosticsChannel
+  | undefined {
+  const candidate = (ViiCore as { createDiagnosticsChannel?: unknown })
+    .createDiagnosticsChannel;
+  return typeof candidate === "function"
+    ? (candidate as typeof ViiCore.createDiagnosticsChannel)
+    : undefined;
+}
+```
+
+A namespace import succeeds when the export is absent; the property is then `undefined`. Form calls the factory only after that check. Existing named imports of `createDiagnostics`, State, and Scope remain valid because those exports already exist on published Core `0.1.0-experimental.2`.
+
+Dynamic `import()` is not required for this synchronous factory check. A mock that deletes the function from a current Core module is not sufficient compatibility evidence.
 
 ### Envelope attribution
 
@@ -250,7 +307,9 @@ Future P3b Form implementation may use the new API only inside the workspace aga
 1. Core implementation of RFC 0025 is merged and a Core version containing `createDiagnosticsChannel` is published, or Form remains unpublished.
 2. Form's Core peer range is raised in that later release PR to the first Core version that exports the factory.
 3. Packed Form consumers install that Core version, not `0.1.0-experimental.2` alone.
-4. Until that gate, Form must tolerate a Core build that lacks the factory by disabling diagnostics.
+4. Until that gate, Form must tolerate a Core build that lacks the factory by disabling diagnostics through namespace-import capability detection, not through a static named import.
+
+P3b implementation must add a packed-consumer test that installs packed `@vii-labs/form` together with the real published `@vii-labs/core@0.1.0-experimental.2` artifact. That consumer must load Form, submit successfully, and keep diagnostics disabled. A unit mock of a missing export does not replace this test.
 
 ## Diagnostics and privacy
 
@@ -283,14 +342,14 @@ No consumer migration until the experimental API is implemented. Rollback is rem
 
 P3b implementation, after owner approval, must add:
 
-- Core tests for allowlist labeling, reserved types, exact schema keys, enum membership, numeric ranges, extra/missing keys, prototype keys, getters, Proxy traps, thrown inspection, `off` no-op, sink/clock isolation, and package attribution;
+- Core tests for allowlist labeling, reserved types, exact schema keys, enum membership, numeric ranges, extra/missing keys, prototype keys, getters, Proxy traps, thrown inspection, schema-map size limits, immutable schema snapshots after caller mutation, `off` no-op, sink/clock isolation, and package attribution;
 - tests proving rejected events do not increment `droppedEvents` and do not appear in traces;
 - Form tests proving duck-typing removal, `@vii-labs/form` attribution, value-free payloads, unchanged submission lifecycle, omitted/`off`/unsupported Core diagnostics, and factory failure isolation;
 - privacy sentinel with secrets in values, raw values, issue messages, event names, enum-looking strings, getter return values, and Proxy payloads;
 - lifecycle tests for drop versus cancel, supersede, dispose, reset, and absence of double terminal events;
 - `inspectTrace()` integration on a mixed Core+Form `0.1` trace;
 - Core, React, Angular, Vue, Vanilla, packed consumer, cross-browser, and 41/41 performance continuity;
-- a compatibility test that Form still submits when `createDiagnosticsChannel` is absent.
+- a packed-consumer compatibility test that installs packed Form with real published `@vii-labs/core@0.1.0-experimental.2` and proves Form still submits with diagnostics disabled.
 
 This Draft RFC is documentation only. Those tests are future implementation evidence.
 

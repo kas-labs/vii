@@ -305,7 +305,9 @@ export interface DiagnosticsChannel {
 - **Package label:** `DiagnosticEvent.package` records the channel's declared label (`"@vii-labs/form"`). The allowlist is not authentication of the caller inside one JavaScript runtime.
 - **Payload restrictions:** only schema-declared keys; booleans; safe-integer counts in declared ranges; exact enum members. No `value`, `rawValue`, issue messages, field labels, or `Error.name`.
 - **`causeId`:** public causal linking is deferred. P3b `emit()` does not accept `causeId`.
+- **Schema snapshot:** Core validates schema-map size, key counts, and enum-member counts at channel creation and stores a frozen runtime snapshot. TypeScript `Readonly` is not runtime immutability.
 - **Failure isolation:** missing factory, unsupported collector, or factory throw disables diagnostics. Form continues. `emit()` never throws into Form.
+- **ESM compatibility:** Form must detect `createDiagnosticsChannel` through a namespace import. A static named import of a missing export fails before `try/catch`. Packed Form must be tested with real published Core `0.1.0-experimental.2`.
 - **Disabled-Mode Behavior (`mode === "off"`):** `channel.isActive` is `false` and `channel.emit(...)` is a no-op.
 - **Rejected vs dropped:** schema failures are rejected and do not increment `droppedEvents`. `droppedEvents` remains ring-buffer overflow only.
 - **RFC/ADR Requirement:** RFC 0025 remains Draft and ADR 0004 remains Proposed until owner acceptance.
@@ -651,7 +653,8 @@ See RFC 0025 for the normative contract. Compatibility intent:
 - Additive experimental Core exports.
 - `DiagnosticEvent.package` becomes `"@vii-labs/core" \| "@vii-labs/form"`.
 - Published Core `0.1.0-experimental.2` does not export `createDiagnosticsChannel`. Form currently peers `>=0.1.0-experimental.2`. This docs PR changes no versions. Future Form publication requires a Core release that exports the factory and a later peer-range bump.
-- If the factory is absent, Form disables diagnostics and continues.
+- If the factory is absent, Form detects that through a namespace import, disables diagnostics, and continues. A static named import plus `try/catch` is not sufficient.
+- Future P3b implementation must pack Form against real `@vii-labs/core@0.1.0-experimental.2`, not only a mock.
 - `inspectTrace()` remains a `0.1` consumer if P3b tests prove mixed traces inspect cleanly.
 - Form `diagnostics?: Diagnostics` option remains.
 - All 41 Form HARD gates stay unchanged.
@@ -685,7 +688,9 @@ The next implementation PR, after explicit owner approval, must:
 11. Cover privacy sentinel, getters, Proxy, malformed payloads, and inspection exceptions.
 12. Distinguish duplicate `drop` from active cancellation; prevent double terminal events.
 13. Keep rejected events out of `droppedEvents`.
-14. Tolerate Core builds that lack `createDiagnosticsChannel`.
+14. Tolerate Core builds that lack `createDiagnosticsChannel` through namespace-import capability detection.
+15. Snapshot and bound the schema map at channel creation; later caller mutation must not change validation.
+16. Pass a packed-consumer test that installs packed Form with real published Core `0.1.0-experimental.2`.
 
 ### 12.13 Verification matrix for this docs PR
 

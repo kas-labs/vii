@@ -37,6 +37,38 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-23 21:18 CET | Form P3b diagnostics final clarification
+
+Status: completed (documentation clarification; final review pending)
+Branch: `docs/form-p3b-diagnostics-design`
+PR: https://github.com/kas-labs/vii/pull/211
+
+### Scope
+
+- Final bounded clarification of existing PR #211. No architecture redesign.
+- Documentation-only. No production code, versions, dependencies, implementation, or merge.
+
+### Changes
+
+- RFC 0025 now bounds schema-map size, event count, keys, and enum members, and requires runtime validation plus an immutable schema snapshot.
+- RFC 0025, ADR 0004, and the P3b design now require namespace-import capability detection for old Core and a packed-consumer test against real `@vii-labs/core@0.1.0-experimental.2`.
+
+### Validation
+
+- `git diff --check`: PASS
+- `CI=true pnpm format:check`: PASS
+- `CI=true pnpm lint`: PASS (12/12 projects)
+- `pnpm typecheck`, `pnpm test`, `pnpm validate`, `pnpm test:browser`, Form performance, packed consumers: not run (documentation-only)
+- Required PR CI on the clarification head: pending at commit time
+
+### Architecture / compatibility
+
+- RFC 0025 remains Draft. ADR 0004 remains Proposed. Form remains Preview, private, unpublished.
+
+### Remaining / recovery
+
+- Final independent review of Draft PR #211. Do not start P3b implementation or merge.
+
 ## 2026-12-23 21:16 CET | Form P3b diagnostics architecture correction
 
 Status: completed (documentation correction; independent re-review pending)

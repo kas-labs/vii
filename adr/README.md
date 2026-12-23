@@ -35,3 +35,10 @@ Each ADR uses one of:
 Accepted ADRs are not silently rewritten. Material changes require a new ADR that supersedes the old record.
 
 See `docs/governance/ADR_PROCESS.md` for the full process.
+
+## Current records
+
+- `0001-use-pnpm-workspaces.md`
+- `0002-use-nx-for-task-orchestration.md`
+- `0003-esm-first-packages.md`
+- `0004-restricted-diagnostics-producer-channel.md` — Proposed

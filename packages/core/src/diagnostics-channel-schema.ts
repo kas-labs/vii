@@ -70,8 +70,8 @@ function snapshotEventSchemasUnsafe(
     return undefined;
   }
 
-  const eventNames = readOwnKeys(events);
-  if (eventNames === undefined || eventNames.length === 0 || eventNames.length > MAX_EVENTS) {
+  const eventNames = readOwnKeys(events, MAX_EVENTS);
+  if (eventNames === undefined || eventNames.length === 0) {
     return undefined;
   }
 
@@ -133,7 +133,7 @@ function snapshotFieldMap(value: unknown): Map<string, DiagnosticFieldSchema> | 
     return undefined;
   }
 
-  const keys = readOwnKeys(value);
+  const keys = readOwnKeys(value, MAX_KEYS_PER_EVENT);
   if (keys === undefined) {
     return undefined;
   }
@@ -180,13 +180,18 @@ function snapshotFieldSchema(value: unknown): DiagnosticFieldSchema | undefined 
 }
 
 function snapshotEnumValues(value: unknown): readonly string[] | undefined {
-  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_ENUM_MEMBERS) {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+
+  const length = readOwnData(value, "length");
+  if (!isSafeInteger(length) || length < 1 || length > MAX_ENUM_MEMBERS) {
     return undefined;
   }
 
   const tokens: string[] = [];
   const seen = new Set<string>();
-  for (let i = 0; i < value.length; i++) {
+  for (let i = 0; i < length; i++) {
     const token = readOwnData(value, String(i));
     if (
       typeof token !== "string" ||

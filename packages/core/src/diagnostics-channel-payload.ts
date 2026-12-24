@@ -28,7 +28,7 @@ function validateChannelPayloadUnsafe(
     return undefined;
   }
 
-  const keys = readOwnKeys(payload);
+  const keys = readOwnKeys(payload, 8);
   if (keys === undefined) {
     return undefined;
   }

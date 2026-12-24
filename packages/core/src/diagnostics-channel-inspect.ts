@@ -9,8 +9,11 @@ export function isPlainObject(value: unknown): value is Record<string, unknown> 
   return proto === Object.prototype || proto === null;
 }
 
-export function readOwnKeys(value: object): string[] | undefined {
+export function readOwnKeys(value: object, maxKeys?: number): string[] | undefined {
   const keys = Reflect.ownKeys(value);
+  if (maxKeys !== undefined && keys.length > maxKeys) {
+    return undefined;
+  }
   const names: string[] = [];
   for (const key of keys) {
     if (typeof key !== "string") {

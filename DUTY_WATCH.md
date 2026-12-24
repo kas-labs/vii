@@ -37,6 +37,38 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-24 23:01 CET | Form P3b delivery-policy commit trailers
+
+Status: completed (CI policy fix; independent review pending)
+Branch: `feat/form-p3b-diagnostics-integration`
+PR: https://github.com/kas-labs/vii/pull/212
+
+### Scope
+
+- Restore required Governance / delivery-policy on draft PR #212.
+- Do not change P3b implementation, start P3c, publish, or merge.
+
+### Changes
+
+- Rewrote the five P3b commits to remove `Co-Authored-By` trailers. Commit trees are unchanged.
+- Recorded this handoff. Implementation evidence remains in the 22:55 CET P3b entry.
+
+### Validation
+
+- Local commit-message scan against the delivery-policy pattern: PASS after rewrite
+- `git diff --check`: PASS
+- GitHub Governance / delivery-policy: pending after force-with-lease push
+- `pnpm validate`, browser, performance, and benchmark: not re-run; production trees unchanged
+
+### Architecture / compatibility
+
+- None. Message-only history rewrite plus this Duty Watch entry.
+
+### Remaining / recovery
+
+- Independent review of the draft P3b PR. Do not start P3c, publish, or merge.
+- If delivery-policy fails again, inspect `git log origin/main..HEAD` for attribution trailers.
+
 ## 2026-12-24 22:55 CET | Form P3b diagnostics integration
 
 Status: completed (implementation; independent review pending)

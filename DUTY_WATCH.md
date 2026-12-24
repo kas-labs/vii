@@ -37,6 +37,44 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-24 22:55 CET | Form P3b diagnostics integration
+
+Status: completed (implementation; independent review pending)
+Branch: `feat/form-p3b-diagnostics-integration`
+PR: pending draft
+
+### Scope
+
+- Implement owner-approved P3b only: Core `createDiagnosticsChannel()` and Form diagnostics integration.
+- Record 2026-12-24 owner approval of the P3b System Design, RFC 0025, and ADR 0004.
+- Do not start P3c, publish packages, change versions/peers/CI, or merge.
+
+### Changes
+
+- Accepted RFC 0025 and ADR 0004. Acceptance is recorded separately from implementation evidence.
+- Added experimental Core `createDiagnosticsChannel()` with immutable schema snapshots, resource limits, reserved-type rejection, and inactive fallback.
+- Replaced Form duck-typing with an internal emitter, namespace-import capability detection, and RFC 0025 event schemas.
+- Added packed-consumer coverage against published `@vii-labs/core@0.1.0-experimental.2` and mixed `vii.trace` `0.1` `inspectTrace()` proof.
+
+### Validation
+
+- `git diff --check`: PASS
+- `pnpm validate`: PASS
+- `pnpm test:browser`: PASS (138/138; Chromium, Firefox, WebKit)
+- `pnpm nx performance form`: PASS (41/41 HARD)
+- `pnpm benchmark:core`: PASS (`diagnostics-off-write` median 1.452 ms / 10,000 writes)
+- Packed Form + published Core `0.1.0-experimental.2`: PASS, diagnostics disabled, submit succeeded
+
+### Architecture / compatibility
+
+- Core remains Form-ignorant. `DiagnosticEvent.package` widens to `"@vii-labs/core" | "@vii-labs/form"`.
+- Form public API unchanged. Versions, peers, and publication config unchanged.
+- `packages/form/src/core/form.ts` remains above 300 lines; diagnostics wiring was kept local to avoid a brotli regression. Follow-up: extract form diagnostics hooks without exceeding HARD bundle gates.
+
+### Remaining / recovery
+
+- Independent review of the draft P3b PR. Do not start P3c, publish, or merge.
+
 ## 2026-12-23 21:18 CET | Form P3b diagnostics final clarification
 
 Status: completed (documentation clarification; final review pending)

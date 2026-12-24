@@ -9,5 +9,6 @@ test("Core exposes State, Computed, Batch, Scope, and Diagnostics APIs from its 
     "createScope",
     "ScopeDisposalError",
     "createDiagnostics",
+    "createDiagnosticsChannel",
   ]);
 });

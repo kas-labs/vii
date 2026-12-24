@@ -86,6 +86,11 @@ without interpreting or exposing security metadata. The boundary uses a finite c
 reason in an immutable payload and excludes raw input, credentials, complete malicious payloads, and
 other sensitive data by construction. This does not stabilize the event or trace protocol.
 
+The accepted experimental producer channel in [`RFC 0025`](../../rfcs/0025-diagnostics-producer-channel.md)
+adds `createDiagnosticsChannel()` so official packages can emit schema-validated events into the
+same collector. Channel events keep the `vii.trace` `0.1` envelope. `DiagnosticEvent.package` is
+`"@vii-labs/core" | "@vii-labs/form"`. RFC 0004 remains Draft.
+
 ## Event envelope
 
 ```ts

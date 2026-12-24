@@ -1,7 +1,5 @@
 export type DiagnosticsMode = "off" | "development" | "production-safe";
 
-const securityMetadataLimit = 128;
-
 export type SecurityDiagnosticCode =
   | "VII-SEC-001"
   | "VII-SEC-002"
@@ -50,13 +48,15 @@ export interface SecurityDiagnosticInput {
   readonly causeId?: string;
 }
 
+export type DiagnosticEventPackage = "@vii-labs/core" | "@vii-labs/form";
+
 export interface DiagnosticEvent {
   protocolVersion: "0.1";
   id: string;
   type: string;
   timestamp: number;
   traceId?: string;
-  package: "@vii-labs/core";
+  package: DiagnosticEventPackage;
   causeId?: string;
   payload: Readonly<Record<string, unknown>>;
 }
@@ -98,14 +98,35 @@ export interface Diagnostics {
 
 export interface DiagnosticsRuntime extends Diagnostics {
   allocateId(prefix: string): string;
-  record(type: string, payload: Readonly<Record<string, unknown>>, causeId?: string): void;
+  record(
+    type: string,
+    payload: Readonly<Record<string, unknown>>,
+    causeId?: string,
+    producerPackage?: DiagnosticEventPackage,
+  ): void;
 }
 
 import { isThenable, suppressUnhandledRejection } from "./async-guard.js";
+import { normalizeSecurityMetadata, redactPayload } from "./diagnostics-payload.js";
+
 let activeDiagnostics: DiagnosticsRuntime | undefined;
+const diagnosticsRuntimes = new WeakMap<Diagnostics, DiagnosticsRuntime>();
 
 export function getActiveDiagnostics(): DiagnosticsRuntime | undefined {
   return activeDiagnostics;
+}
+
+export function getDiagnosticsRuntime(diagnostics: Diagnostics): DiagnosticsRuntime | undefined {
+  return diagnosticsRuntimes.get(diagnostics);
+}
+
+export function recordChannelEvent(
+  runtime: DiagnosticsRuntime,
+  producerPackage: DiagnosticEventPackage,
+  type: string,
+  payload: Readonly<Record<string, unknown>>,
+): void {
+  runtime.record(type, payload, undefined, producerPackage);
 }
 
 export function withDiagnostics<T>(diagnostics: DiagnosticsRuntime, work: () => T): T {
@@ -205,7 +226,7 @@ export function createDiagnostics(options: DiagnosticsOptions = {}): Diagnostics
       events.length = 0;
       droppedEvents = 0;
     },
-    record: (type, payload, causeId) => {
+    record: (type, payload, causeId, producerPackage = "@vii-labs/core") => {
       if (mode === "off") {
         return;
       }
@@ -224,7 +245,7 @@ export function createDiagnostics(options: DiagnosticsOptions = {}): Diagnostics
         type,
         timestamp,
         ...(traceId === undefined ? {} : { traceId }),
-        package: "@vii-labs/core",
+        package: producerPackage,
         payload: Object.freeze(redactPayload(mode, type, payload)),
         ...(causeId === undefined ? {} : { causeId }),
       };
@@ -245,28 +266,6 @@ export function createDiagnostics(options: DiagnosticsOptions = {}): Diagnostics
     },
   };
 
+  diagnosticsRuntimes.set(diagnostics, diagnostics);
   return diagnostics;
-}
-
-function redactPayload(
-  mode: DiagnosticsMode,
-  type: string,
-  payload: Readonly<Record<string, unknown>>,
-): Readonly<Record<string, unknown>> {
-  if (mode !== "production-safe" || type !== "scope.created" || !("name" in payload)) {
-    return { ...payload };
-  }
-
-  const redactedPayload = { ...payload };
-  delete redactedPayload["name"];
-  return redactedPayload;
-}
-
-function normalizeSecurityMetadata(value: string | undefined): string | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-
-  const normalized = value.replace(/[\r\n]/g, "").slice(0, securityMetadataLimit);
-  return normalized.length === 0 ? undefined : normalized;
 }

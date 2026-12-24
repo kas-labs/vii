@@ -1,4 +1,5 @@
 import type { Scope } from "@vii-labs/core";
+import type { FormDiagnosticsEmitter } from "../diagnostics/runtime.js";
 import type { ServerIssue } from "../submission/types.js";
 import type { ValidationTriggerMode } from "../validation/types.js";
 import type { FieldState, FormFieldsRecord, FormNode } from "./types.js";
@@ -35,6 +36,7 @@ export interface FormNodeInternal<T = unknown> {
   scheduleDependentValidation?: (trigger: ValidationTriggerMode) => void;
   cancelActiveValidation?: () => void;
   treeRoot?: unknown;
+  diagnosticsHost?: FormDiagnosticsEmitter;
 }
 
 /**

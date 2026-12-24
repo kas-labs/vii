@@ -1,12 +1,6 @@
-import {
-  computed,
-  state,
-  type Computed,
-  type Diagnostics,
-  type Scope,
-  type WritableState,
-} from "@vii-labs/core";
+import { computed, state, type Computed, type Scope, type WritableState } from "@vii-labs/core";
 import { deepCloneSnapshot } from "../core/snapshot.js";
+import type { FormDiagnosticsEmitter } from "../diagnostics/runtime.js";
 import type { FormNode } from "../core/tree-types.js";
 import type { FieldIssue, ValidationTriggerMode } from "../validation/types.js";
 import { collectArraySnapshots } from "./array-snapshot.js";
@@ -34,28 +28,12 @@ export interface SubmissionHostCallbacks<TValues> {
   readonly getIssues: () => readonly FieldIssue[];
   readonly isInvalid: () => boolean;
   readonly rootNode: () => FormNode;
-  readonly getDiagnostics?: () => Diagnostics | undefined;
+  readonly getDiagnosticsEmitter?: () => FormDiagnosticsEmitter | undefined;
   readonly getTreeRevision?: () => number;
 }
 
-/**
- * Safely records value-free structural telemetry if diagnostics sink is active.
- */
-function recordDiagnostic(
-  diag: Diagnostics | undefined,
-  type: string,
-  payload: Readonly<Record<string, unknown>>,
-): void {
-  if (
-    diag &&
-    "record" in diag &&
-    typeof (diag as Record<string, unknown>)["record"] === "function"
-  ) {
-    (diag as { record(t: string, p: Readonly<Record<string, unknown>>): void }).record(
-      type,
-      payload,
-    );
-  }
+function emitterOf(host: SubmissionHostCallbacks<unknown>): FormDiagnosticsEmitter | undefined {
+  return host.getDiagnosticsEmitter?.();
 }
 
 /**
@@ -90,12 +68,10 @@ export class SubmissionCoordinator<TValues> {
         this.activeAbortController.abort();
         this.activeAbortController = null;
       }
+      const cancelledRevision = this.currentSubmissionRevision;
       this.currentSubmissionRevision++;
       this.submissionStatusState.set("cancelled");
-      const diag = this.host.getDiagnostics?.();
-      recordDiagnostic(diag, "form.submission.cancelled", {
-        revision: this.currentSubmissionRevision,
-      });
+      emitterOf(this.host)?.cancel(cancelledRevision);
     }
   }
 
@@ -139,6 +115,7 @@ export class SubmissionCoordinator<TValues> {
           this.activeAbortController.abort();
           this.activeAbortController = null;
         }
+        emitterOf(this.host)?.cancel(this.currentSubmissionRevision);
       }
     }
 
@@ -148,8 +125,8 @@ export class SubmissionCoordinator<TValues> {
     this.activeAbortController = ac;
     this.submissionStatusState.set("validating");
 
-    const diag = this.host.getDiagnostics?.();
-    recordDiagnostic(diag, "form.submission.started", { revision });
+    const emitter = emitterOf(this.host);
+    emitter?.start(revision);
 
     const root = this.host.rootNode();
     this.formServerIssuesState.set([]);
@@ -173,9 +150,7 @@ export class SubmissionCoordinator<TValues> {
         if (this.activeAbortController === ac) {
           this.activeAbortController = null;
         }
-        recordDiagnostic(diag, "form.submission.failed", {
-          reason: valErr instanceof Error ? valErr.name : typeof valErr,
-        });
+        emitter?.fail("validation_error");
       }
       throw valErr;
     }
@@ -192,7 +167,7 @@ export class SubmissionCoordinator<TValues> {
         this.activeAbortController = null;
       }
       this.submissionStatusState.set("cancelled");
-      recordDiagnostic(diag, "form.submission.cancelled", { revision });
+      emitter?.cancel(revision);
       return { status: "cancelled" };
     }
 
@@ -201,7 +176,7 @@ export class SubmissionCoordinator<TValues> {
       if (this.activeAbortController === ac) {
         this.activeAbortController = null;
       }
-      recordDiagnostic(diag, "form.submission.validation_blocked", {
+      emitter?.terminalEmit("submission.validation_blocked", {
         issueCount: this.host.getIssues().length,
       });
       return { status: "invalid", issues: this.host.getIssues() };
@@ -216,22 +191,20 @@ export class SubmissionCoordinator<TValues> {
         this.activeAbortController = null;
       }
       this.submissionStatusState.set("failed");
-      recordDiagnostic(diag, "form.submission.failed", {
-        reason: outputErr instanceof Error ? outputErr.name : typeof outputErr,
-      });
+      emitter?.fail("snapshot_error");
       throw outputErr;
     }
     const arraySnapshots = collectArraySnapshots(root);
 
     this.submissionStatusState.set("submitting");
-    recordDiagnostic(diag, "form.submission.submitting", { revision });
+    emitter?.emit("submission.submitting", { revision });
 
     if (!action) {
       if (this.activeAbortController === ac) {
         this.activeAbortController = null;
       }
       this.submissionStatusState.set("succeeded");
-      recordDiagnostic(diag, "form.submission.succeeded", { revision });
+      emitter?.terminalEmit("submission.succeeded", { revision });
       return { status: "succeeded", result: undefined as unknown as TResult };
     }
 
@@ -256,15 +229,12 @@ export class SubmissionCoordinator<TValues> {
         );
         this.formServerIssuesState.set(unmatched);
         this.submissionStatusState.set("failed");
-        recordDiagnostic(diag, "form.submission.failed", {
-          reason: "server_validation",
-          issueCount: parsedResult.sanitizedIssues.length,
-        });
+        emitter?.fail("server_validation", parsedResult.sanitizedIssues.length);
         return { status: "server-invalid", issues: parsedResult.sanitizedIssues };
       }
 
       this.submissionStatusState.set("succeeded");
-      recordDiagnostic(diag, "form.submission.succeeded", { revision });
+      emitter?.terminalEmit("submission.succeeded", { revision });
       return { status: "succeeded", result: parsedResult.result };
     } catch (actionErr: unknown) {
       if (revision !== this.currentSubmissionRevision || this.host.isDisposed()) {
@@ -273,14 +243,12 @@ export class SubmissionCoordinator<TValues> {
 
       if (isAbortCancellation(actionErr, ac.signal)) {
         this.submissionStatusState.set("cancelled");
-        recordDiagnostic(diag, "form.submission.cancelled", { revision });
+        emitter?.cancel(revision);
         return { status: "cancelled" };
       }
 
       this.submissionStatusState.set("failed");
-      recordDiagnostic(diag, "form.submission.failed", {
-        reason: actionErr instanceof Error ? actionErr.name : typeof actionErr,
-      });
+      emitter?.fail("action_error");
       throw actionErr;
     } finally {
       if (this.activeAbortController === ac) {

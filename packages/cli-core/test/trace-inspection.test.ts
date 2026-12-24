@@ -194,6 +194,29 @@ test("inspectTrace rejects non-array events with house error message", () => {
   ).toThrow("Invalid diagnostics trace events: events must be an array");
 });
 
+test("inspectTrace accepts mixed Core and Form vii.trace 0.1 events", () => {
+  const inspection = inspectTrace({
+    protocol: "vii.trace",
+    version: "0.1",
+    createdAt: "2026-12-24T00:00:00.000Z",
+    events: [
+      { type: "state.created", payload: { stateId: "state-1" } },
+      {
+        type: "form.submission.succeeded",
+        payload: { revision: 1 },
+      },
+    ],
+    droppedEvents: 0,
+  });
+
+  expect(inspection.version).toBe("0.1");
+  expect(inspection.eventCount).toBe(2);
+  expect(inspection.eventTypes).toEqual([
+    { type: "state.created", count: 1 },
+    { type: "form.submission.succeeded", count: 1 },
+  ]);
+});
+
 test("inspectTrace rejects unsafe integer dropped-event count (e.g. 1e21)", () => {
   expect(() =>
     inspectTrace({

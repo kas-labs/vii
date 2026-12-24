@@ -1,4 +1,10 @@
 import { batch, computed, createScope, state } from "@vii-labs/core";
+import {
+  attachFormDiagnostics,
+  bindDiagnosticsHost,
+  countLeafFields,
+  observeValidation,
+} from "../diagnostics/runtime.js";
 import { SubmissionCoordinator } from "../submission/state-machine.js";
 import type { FieldIssue, ValidationTriggerMode } from "../validation/types.js";
 import type { FormReinitializeInput } from "./baseline-types.js";
@@ -57,6 +63,9 @@ export function createForm<TFields extends FormFieldsRecord>(
     detachFns.set(keys[i]!, initialDetachFns[i]!);
   }
 
+  const diagnosticsBinding: {
+    emitter?: ReturnType<typeof attachFormDiagnostics>["emitter"];
+  } = {};
   const coordinator = new SubmissionCoordinator<FormValues<TFields>>(formScope, {
     isDisposed: () => disposed,
     assertActive,
@@ -65,22 +74,33 @@ export function createForm<TFields extends FormFieldsRecord>(
     getIssues: () => issuesComputed.get(),
     isInvalid: () => invalidComputed.get(),
     rootNode: () => formInstance,
-    getDiagnostics: () => options.diagnostics,
+    getDiagnosticsEmitter: () => diagnosticsBinding.emitter,
     getTreeRevision: () => treeMutationRevision,
   });
 
   let detachFromParent: (() => void) | undefined;
 
+  const cancelActiveDiagnostics = (): void => {
+    const emitter = diagnosticsBinding.emitter;
+    const status = coordinator.submissionStatusState.get();
+    if (emitter && (status === "validating" || status === "submitting")) {
+      emitter.cancel(emitter.activeRevision);
+    }
+  };
+
   const performDisposal = (): void => {
     if (disposed) {
       return;
     }
+    cancelActiveDiagnostics();
+    const fieldCount = countLeafFields(formInstance);
     disposed = true;
     ownership = "disposed";
     internal.ownership = "disposed";
     coordinator.dispose();
     detachFromParent?.();
     formScope.dispose();
+    diagnosticsBinding.emitter?.tree("disposed", fieldCount);
   };
 
   const dispose = (): void => {
@@ -189,6 +209,11 @@ export function createForm<TFields extends FormFieldsRecord>(
 
   const validate = (
     trigger: ValidationTriggerMode = "manual",
+  ): Promise<readonly FieldIssue[]> | readonly FieldIssue[] =>
+    observeValidation(formInstance, trigger, () => validateTree(trigger));
+
+  const validateTree = (
+    trigger: ValidationTriggerMode = "manual",
   ): Promise<readonly FieldIssue[]> | readonly FieldIssue[] => {
     assertActive();
     const promises: Promise<readonly FieldIssue[]>[] = [];
@@ -207,21 +232,25 @@ export function createForm<TFields extends FormFieldsRecord>(
 
   const reset = (): void => {
     assertActive();
+    cancelActiveDiagnostics();
     batch(() => {
       coordinator.reset();
       for (let i = 0; i < fieldKeysState.get().length; i++) {
         fields[fieldKeysState.get()[i]!]!.reset();
       }
     });
+    diagnosticsBinding.emitter?.tree("reset", countLeafFields(formInstance));
   };
 
   const reinitialize = (nextBaseline: FormReinitializeInput<TFields>): void => {
     assertActive();
+    cancelActiveDiagnostics();
     const plan = prepareReinitializePlan(fields, fieldKeysState.get(), nextBaseline);
     batch(() => {
       coordinator.reset();
       commitReinitializePlan(plan);
     });
+    diagnosticsBinding.emitter?.tree("reinitialized", countLeafFields(formInstance));
   };
 
   const register = <K extends OptionalKeys<TFields>>(
@@ -247,6 +276,10 @@ export function createForm<TFields extends FormFieldsRecord>(
     });
 
     ++treeMutationRevision;
+    if (diagnosticsBinding.emitter) {
+      bindDiagnosticsHost(node, diagnosticsBinding.emitter);
+    }
+    diagnosticsBinding.emitter?.tree("registered", countLeafFields(formInstance));
   };
 
   const unregister = <K extends OptionalKeys<TFields>>(key: K): void => {
@@ -271,6 +304,7 @@ export function createForm<TFields extends FormFieldsRecord>(
     });
 
     ++treeMutationRevision;
+    diagnosticsBinding.emitter?.tree("unregistered", countLeafFields(formInstance));
   };
 
   const formInstance: FormInstance<TFields> = {
@@ -329,5 +363,7 @@ export function createForm<TFields extends FormFieldsRecord>(
 
   attachInternalNode(formInstance, internal);
 
-  return formInstance;
+  const attached = attachFormDiagnostics(formInstance, options.diagnostics);
+  diagnosticsBinding.emitter = attached.emitter;
+  return attached.form;
 }

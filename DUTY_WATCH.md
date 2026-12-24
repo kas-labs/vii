@@ -37,6 +37,49 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-25 00:46 CET | Form P3b independent-review fixes
+
+Status: completed (review fixes; independent re-review pending)
+Branch: `feat/form-p3b-diagnostics-integration`
+PR: https://github.com/kas-labs/vii/pull/212
+
+### Scope
+
+- Fix the six blocking independent-review findings on P3b without weakening RFC 0025, ADR 0004, or the approved System Design.
+- Preserve public APIs, `vii.trace` `0.1`, and existing Form behavior.
+- Do not merge, publish, or start P3c.
+
+### Changes
+
+- Replaced FieldArray public-method monkey patching with internal register/unregister/mutation hooks, including nested dynamic nodes, reset, and disposal.
+- Replaced global async `waveDepth` suppression with per-emitter walk tracking so independent concurrent validations emit separately.
+- Distinguished completed and cancelled validation waves from revision/abort/disposal semantics. Diagnostics emission failures do not change business results or errors.
+- `reinitialize()` now preflights the baseline before emitting submission cancellation.
+- Omitted, `off`, and unsupported diagnostics no longer allocate a per-form emitter or bind the tree.
+- Core schema snapshots read enum `length` once through an own data descriptor and reject oversized key sets before field processing.
+
+### Validation
+
+Evidence recorded against implementation commit `c002d3fa49c9d7ddcb755bf54b549f188a159542` (Core snapshot commit `92eb1b2c7ceae328c55e45c44537aa4bb4560eb4`):
+
+- `git diff --check`: PASS
+- `pnpm validate`: PASS (`format:check`, lint, typecheck, test, build, `pack:check`)
+- `pnpm test:browser`: PASS 138/138 Chromium/Firefox/WebKit
+- `pnpm nx performance form`: PASS 41/41 HARD checks; root bundle 58,943 B minified / 13,839 B gzip / 11,997 B brotli
+- `pnpm benchmark:core`: PASS
+- Packed Form consumer with published `@vii-labs/core@0.1.0-experimental.2`: PASS
+- Mixed Core/Form `vii.trace` `0.1` `inspectTrace()`: PASS
+
+### Architecture / compatibility
+
+- Public Form and Core APIs unchanged. Trace protocol remains `0.1`.
+- Diagnostics remain observational. HARD Form thresholds unchanged.
+- `form.ts` remains above 300 lines; diagnostics stay in `packages/form/src/diagnostics/runtime.ts`.
+
+### Remaining / recovery
+
+- Independent re-review of PR #212. Do not start P3c, publish, or merge.
+
 ## 2026-12-24 23:01 CET | Form P3b delivery-policy commit trailers
 
 Status: completed (CI policy fix; independent review pending)

@@ -1,4 +1,5 @@
 import { batch, computed, createScope, state } from "@vii-labs/core";
+import { notifyRegisteredChild, notifyUnregisteredChild } from "../diagnostics/runtime.js";
 import type { ServerIssue } from "../submission/types.js";
 import type { FieldIssue, ValidationTriggerMode } from "../validation/types.js";
 import type { InternalGroupReinitializeInput } from "./baseline-types.js";
@@ -227,6 +228,7 @@ export function createFieldGroup<TFields extends FormFieldsRecord>(
     });
 
     internal.notifyMutation?.();
+    notifyRegisteredChild(groupState, node);
   };
 
   const unregister = <K extends OptionalKeys<TFields>>(key: K): void => {
@@ -237,6 +239,7 @@ export function createFieldGroup<TFields extends FormFieldsRecord>(
     if (index === -1) return; // Idempotent teardown
 
     const detach = detachFns.get(strKey);
+    const removed = fields[key];
 
     batch(() => {
       if (detach) {
@@ -251,6 +254,7 @@ export function createFieldGroup<TFields extends FormFieldsRecord>(
     });
 
     internal.notifyMutation?.();
+    if (removed) notifyUnregisteredChild(removed);
   };
 
   const reinitialize = (nextBaseline: InternalGroupReinitializeInput<TFields>): void => {

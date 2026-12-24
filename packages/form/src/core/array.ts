@@ -1,4 +1,5 @@
 import { batch, computed, createScope, state, type Scope } from "@vii-labs/core";
+import { notifyArrayMutation, notifyUnregisteredChild } from "../diagnostics/runtime.js";
 import type { ServerIssue } from "../submission/types.js";
 import type { FieldIssue, ValidationTriggerMode } from "../validation/types.js";
 import {
@@ -162,7 +163,11 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
     }),
   );
 
-  const insert = (index: number, node: TItemNode): FieldArrayItem<TItemNode> => {
+  const insert = (
+    index: number,
+    node: TItemNode,
+    operation: "append" | "prepend" | "insert" = "insert",
+  ): FieldArrayItem<TItemNode> => {
     assertActive();
     const current = itemsState.get();
     assertIntegerIndex(index, current.length, true);
@@ -182,8 +187,7 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       next.splice(index, 0, item);
       itemsState.set(Object.freeze(next));
     });
-    internal.notifyMutation?.();
-
+    noteArray(operation);
     return item;
   };
 
@@ -200,7 +204,8 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       itemsState.set(Object.freeze(next));
       baselineTracker.handleItemRemoval(item, itemScope, scopesMap);
     });
-    internal.notifyMutation?.();
+    notifyUnregisteredChild(item.node);
+    noteArray("remove");
   };
 
   const move = (fromIndex: number, toIndex: number): void => {
@@ -215,7 +220,7 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       next.splice(toIndex, 0, item);
       itemsState.set(Object.freeze(next));
     });
-    internal.notifyMutation?.();
+    noteArray("move");
   };
 
   const swap = (indexA: number, indexB: number): void => {
@@ -231,7 +236,7 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       next[indexB] = itemA;
       itemsState.set(Object.freeze(next));
     });
-    internal.notifyMutation?.();
+    noteArray("swap");
   };
 
   const clear = (): void => {
@@ -242,11 +247,11 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       itemsState.set(Object.freeze([]));
       for (let i = 0; i < current.length; i++) {
         const item = current[i]!;
-        const itemScope = scopesMap.get(item.id);
-        baselineTracker.handleItemRemoval(item, itemScope, scopesMap);
+        baselineTracker.handleItemRemoval(item, scopesMap.get(item.id), scopesMap);
+        notifyUnregisteredChild(item.node);
       }
     });
-    internal.notifyMutation?.();
+    noteArray("clear");
   };
 
   const validate = (
@@ -269,12 +274,19 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
 
   const reset = (): void => {
     assertActive();
+    const current = itemsState.get();
     batch(() => {
       serverIssuesState.set([]);
-      const current = itemsState.get();
       const restored = baselineTracker.performReset(current, scopesMap);
       itemsState.set(restored);
     });
+    for (let i = 0; i < current.length; i++) notifyUnregisteredChild(current[i]!.node);
+    notifyArrayMutation(arrayState);
+  };
+
+  const noteArray = (operation: string): void => {
+    internal.notifyMutation?.();
+    notifyArrayMutation(arrayState, operation);
   };
 
   const reinitialize = (): void => {
@@ -304,8 +316,8 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       assertActive();
       return rawValueComputed.get();
     },
-    append: (node) => insert(itemsState.get().length, node),
-    prepend: (node) => insert(0, node),
+    append: (node) => insert(itemsState.get().length, node, "append"),
+    prepend: (node) => insert(0, node, "prepend"),
     insert,
     remove,
     move,

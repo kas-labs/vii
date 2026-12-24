@@ -32,10 +32,6 @@ export interface SubmissionHostCallbacks<TValues> {
   readonly getTreeRevision?: () => number;
 }
 
-function emitterOf(host: SubmissionHostCallbacks<unknown>): FormDiagnosticsEmitter | undefined {
-  return host.getDiagnosticsEmitter?.();
-}
-
 /**
  * Coordinates the Model A submission state machine, duplicate submission policies,
  * snapshotting, async submission cancellation, and server issue routing.
@@ -71,7 +67,7 @@ export class SubmissionCoordinator<TValues> {
       const cancelledRevision = this.currentSubmissionRevision;
       this.currentSubmissionRevision++;
       this.submissionStatusState.set("cancelled");
-      emitterOf(this.host)?.cancel(cancelledRevision);
+      this.host.getDiagnosticsEmitter?.()?.cancel(cancelledRevision);
     }
   }
 
@@ -115,7 +111,7 @@ export class SubmissionCoordinator<TValues> {
           this.activeAbortController.abort();
           this.activeAbortController = null;
         }
-        emitterOf(this.host)?.cancel(this.currentSubmissionRevision);
+        this.host.getDiagnosticsEmitter?.()?.cancel(this.currentSubmissionRevision);
       }
     }
 
@@ -125,7 +121,7 @@ export class SubmissionCoordinator<TValues> {
     this.activeAbortController = ac;
     this.submissionStatusState.set("validating");
 
-    const emitter = emitterOf(this.host);
+    const emitter = this.host.getDiagnosticsEmitter?.();
     emitter?.start(revision);
 
     const root = this.host.rootNode();

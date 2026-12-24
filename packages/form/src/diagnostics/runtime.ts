@@ -16,7 +16,6 @@ const OPERATION = {
   kind: "enum" as const,
   values: ["append", "prepend", "insert", "remove", "move", "swap", "clear"],
 };
-
 const EVENTS = {
   "submission.started": { required: { revision: REVISION } },
   "submission.validation_blocked": { required: { issueCount: COUNT } },
@@ -37,124 +36,55 @@ const EVENTS = {
   "array.mutated": { required: { operation: OPERATION, count: COUNT } },
 };
 
-const INACTIVE: DiagnosticsChannel = { isActive: false, emit() {} };
-const ARRAY_METHODS = OPERATION.values;
-
 export class FormDiagnosticsEmitter {
-  waveDepth = 0;
+  walking = 0;
   activeRevision = 0;
   terminal = true;
   disposed = false;
-
   constructor(readonly channel: DiagnosticsChannel) {}
-
   get isActive(): boolean {
     return this.channel.isActive && !this.disposed;
   }
-
   emit(name: string, payload: Record<string, boolean | number | string>): void {
-    if (!this.isActive) return;
+    if (!this.channel.isActive || (this.disposed && name[0] !== "v")) return;
     try {
       this.channel.emit(name, payload);
     } catch {
-      // Diagnostics remain observational.
+      /* observational */
     }
   }
-
   terminalEmit(name: string, payload: Record<string, boolean | number | string>): void {
     if (this.terminal) return;
     this.terminal = true;
     this.emit(name, payload);
   }
-
   start(revision: number): void {
     this.activeRevision = revision;
     this.terminal = false;
     this.emit("submission.started", { revision });
   }
-
   cancel(revision: number): void {
-    if (revision === this.activeRevision) {
-      this.terminalEmit("submission.cancelled", { revision });
-    }
+    if (revision === this.activeRevision) this.terminalEmit("submission.cancelled", { revision });
   }
-
   fail(reason: string, issueCount?: number): void {
     this.terminalEmit(
       "submission.failed",
       reason === "server_validation" ? { reason, issueCount: issueCount ?? 0 } : { reason },
     );
   }
-
   tree(event: string, fieldCount: number): void {
     if (event === "disposed" && this.disposed) return;
     this.emit(`tree.${event}`, { fieldCount });
     if (event === "disposed") this.disposed = true;
   }
-
-  runWave<T>(
-    trigger: ValidationTriggerMode,
-    run: () => T,
-    issues: () => number,
-    pending: () => number,
-  ): T {
-    if (!this.isActive || this.waveDepth > 0) return run();
-    this.waveDepth += 1;
-    this.emit("validation.started", { trigger });
-    const finish = (ok: boolean) => {
-      if (ok) {
-        this.emit("validation.completed", {
-          trigger,
-          issueCount: issues(),
-          pendingCount: pending(),
-        });
-      } else {
-        this.emit("validation.cancelled", { trigger });
-      }
-      this.waveDepth = Math.max(0, this.waveDepth - 1);
-    };
-    try {
-      const result = run();
-      if (result !== null && typeof result === "object" && "then" in result) {
-        return (result as unknown as Promise<unknown>).then(
-          (value) => {
-            finish(true);
-            return value;
-          },
-          (error: unknown) => {
-            finish(false);
-            throw error;
-          },
-        ) as T;
-      }
-      finish(true);
-      return result;
-    } catch (error) {
-      finish(false);
-      throw error;
-    }
-  }
 }
 
-export function bindFormDiagnostics(diagnostics: Diagnostics | undefined): FormDiagnosticsEmitter {
-  if (diagnostics === undefined) return new FormDiagnosticsEmitter(INACTIVE);
-  try {
-    const factory = (ViiCore as { createDiagnosticsChannel?: unknown }).createDiagnosticsChannel;
-    if (typeof factory !== "function") return new FormDiagnosticsEmitter(INACTIVE);
-    return new FormDiagnosticsEmitter(
-      (factory as (d: Diagnostics, o: object) => DiagnosticsChannel)(diagnostics, {
-        package: "@vii-labs/form",
-        namespace: "form",
-        events: EVENTS,
-      }) ?? INACTIVE,
-    );
-  } catch {
-    return new FormDiagnosticsEmitter(INACTIVE);
-  }
+export function countLeafFields(node: FormNode): number {
+  return walkCount(node, false);
 }
 
-function walkCount(node: FormNode, pending: boolean): number {
-  if (node.kind === "field") return pending ? (node.pending.get() ? 1 : 0) : 1;
+export function walkCount(node: FormNode, pending: boolean): number {
+  if (node.kind === "field") return pending ? +node.pending.get() : 1;
   const internal = getInternalNode(node);
   if (!internal) return 0;
   let count = 0;
@@ -162,53 +92,109 @@ function walkCount(node: FormNode, pending: boolean): number {
   return count;
 }
 
-export function countLeafFields(node: FormNode): number {
-  return walkCount(node, false);
+function bindHost(node: FormNode, emitter: FormDiagnosticsEmitter): void {
+  const internal = getInternalNode(node);
+  if (!internal) return;
+  internal.diag = emitter;
+  for (const child of internal.getDirectChildNodes()) bindHost(child, emitter);
+}
+
+function unbindHost(node: FormNode): void {
+  const internal = getInternalNode(node);
+  if (!internal) return;
+  for (const child of internal.getDirectChildNodes()) unbindHost(child);
+  internal.diag = undefined;
+}
+
+function hostOf(node: FormNode): FormDiagnosticsEmitter | undefined {
+  const emitter = getInternalNode(node)?.diag;
+  return emitter?.isActive ? emitter : undefined;
+}
+
+export function notifyRegisteredChild(parent: FormNode, child: FormNode): void {
+  const emitter = hostOf(parent);
+  if (emitter) bindHost(child, emitter);
+}
+
+export function notifyUnregisteredChild(child: FormNode): void {
+  unbindHost(child);
+}
+
+export function notifyArrayMutation(array: FieldArray, operation?: string): void {
+  const emitter = hostOf(array);
+  if (!emitter) return;
+  bindHost(array, emitter);
+  if (operation) emitter.emit("array.mutated", { operation, count: array.items.get().length });
+}
+
+export function attachFormDiagnostics<TFields extends Record<string, unknown>>(
+  form: FormInstance<TFields>,
+  diagnostics: Diagnostics | undefined,
+): FormDiagnosticsEmitter | undefined {
+  if (diagnostics === undefined) return undefined;
+  try {
+    if (diagnostics.mode === "off") return undefined;
+    const factory = (ViiCore as { createDiagnosticsChannel?: unknown }).createDiagnosticsChannel;
+    if (typeof factory !== "function") return undefined;
+    const channel = (factory as (d: Diagnostics, o: object) => DiagnosticsChannel)(diagnostics, {
+      package: "@vii-labs/form",
+      namespace: "form",
+      events: EVENTS,
+    });
+    if (!channel?.isActive) return undefined;
+    const emitter = new FormDiagnosticsEmitter(channel);
+    bindHost(form, emitter);
+    return emitter;
+  } catch {
+    return undefined;
+  }
 }
 
 export function observeValidation<T>(
   node: FormNode,
   trigger: ValidationTriggerMode,
   run: () => T,
+  isCancelled: (asyncWave: boolean) => boolean,
+  pendingCount?: () => number,
 ): T {
-  const emitter = getInternalNode(node)?.diagnosticsHost;
-  if (!emitter?.isActive) return run();
-  return emitter.runWave(
-    trigger,
-    run,
-    () => node.issues.get().length,
-    () => walkCount(node, true),
-  );
-}
-
-export function bindDiagnosticsHost(node: FormNode, emitter: FormDiagnosticsEmitter): void {
-  const internal = getInternalNode(node);
-  if (!internal) return;
-  internal.diagnosticsHost = emitter;
-  if (internal.kind === "array") wrapArray(node as FieldArray, emitter);
-  for (const child of internal.getDirectChildNodes()) bindDiagnosticsHost(child, emitter);
-}
-
-function wrapArray(array: FieldArray, emitter: FormDiagnosticsEmitter): void {
-  const marked = array as FieldArray & { __viiDiag?: boolean };
-  if (marked.__viiDiag) return;
-  marked.__viiDiag = true;
-  for (const method of ARRAY_METHODS) {
-    const original = array[method as keyof FieldArray] as (...args: never[]) => unknown;
-    (array as unknown as Record<string, unknown>)[method] = (...args: never[]) => {
-      const result = original.apply(array, args);
-      emitter.emit("array.mutated", { operation: method, count: array.items.get().length });
-      return result;
-    };
+  const emitter = hostOf(node);
+  if (!emitter || emitter.walking) return run();
+  emitter.walking = 1;
+  try {
+    emitter.emit("validation.started", { trigger });
+  } catch {
+    /* observational */
   }
-}
-
-export function attachFormDiagnostics<TFields extends Record<string, unknown>>(
-  form: FormInstance<TFields>,
-  diagnostics: Diagnostics | undefined,
-): { form: FormInstance<TFields>; emitter: FormDiagnosticsEmitter } {
-  const emitter = bindFormDiagnostics(diagnostics);
-  if (!emitter.isActive) return { form, emitter };
-  bindDiagnosticsHost(form, emitter);
-  return { form, emitter };
+  const finish = (failed: boolean, asyncWave: boolean): void => {
+    try {
+      if (failed || isCancelled(asyncWave)) emitter.emit("validation.cancelled", { trigger });
+      else
+        emitter.emit("validation.completed", {
+          trigger,
+          issueCount: node.issues.get().length,
+          pendingCount: pendingCount ? pendingCount() : +node.pending.get(),
+        });
+    } catch {
+      /* observational */
+    }
+  };
+  try {
+    const result = run();
+    emitter.walking = 0;
+    if (result !== null && typeof result === "object" && "then" in result) {
+      return (result as unknown as Promise<unknown>).then(
+        (value) => (finish(false, true), value),
+        (error: unknown) => {
+          finish(true, true);
+          throw error;
+        },
+      ) as T;
+    }
+    finish(false, false);
+    return result;
+  } catch (error) {
+    emitter.walking = 0;
+    finish(true, false);
+    throw error;
+  }
 }

@@ -36,7 +36,7 @@ export interface FormNodeInternal<T = unknown> {
   scheduleDependentValidation?: (trigger: ValidationTriggerMode) => void;
   cancelActiveValidation?: () => void;
   treeRoot?: unknown;
-  diagnosticsHost?: FormDiagnosticsEmitter;
+  diag?: FormDiagnosticsEmitter | undefined;
 }
 
 /**
@@ -78,24 +78,20 @@ export function safeDefineProperty(target: object, propertyKey: string, value: u
  * Safely checks whether target object has an own property matching propertyKey.
  */
 export function safeHasProperty(target: unknown, propertyKey: string): boolean {
-  if (target === null || typeof target !== "object") {
-    return false;
-  }
-  return Object.prototype.hasOwnProperty.call(target, propertyKey);
+  return (
+    target !== null &&
+    typeof target === "object" &&
+    Object.prototype.hasOwnProperty.call(target, propertyKey)
+  );
 }
 
 /**
  * Validates that a candidate child node is adoptable without mutating its ownership.
  */
 export function validateAdoptableChild(child: unknown, label = "node"): FormNodeInternal {
-  if (
-    child === null ||
-    typeof child !== "object" ||
-    !("kind" in (child as Record<string, unknown>)) ||
-    ((child as Record<string, unknown>)["kind"] !== "field" &&
-      (child as Record<string, unknown>)["kind"] !== "group" &&
-      (child as Record<string, unknown>)["kind"] !== "array")
-  ) {
+  const kind =
+    child !== null && typeof child === "object" ? (child as { kind?: unknown }).kind : undefined;
+  if (kind !== "field" && kind !== "group" && kind !== "array") {
     throw new TypeError(
       `Invalid form node at "${label}": expected a FieldState, FieldGroup, or FieldArray`,
     );

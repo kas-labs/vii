@@ -1,9 +1,12 @@
 import { batch, computed, createScope, state } from "@vii-labs/core";
 import {
   attachFormDiagnostics,
-  bindDiagnosticsHost,
   countLeafFields,
+  notifyRegisteredChild,
+  notifyUnregisteredChild,
   observeValidation,
+  walkCount,
+  type FormDiagnosticsEmitter,
 } from "../diagnostics/runtime.js";
 import { SubmissionCoordinator } from "../submission/state-machine.js";
 import type { FieldIssue, ValidationTriggerMode } from "../validation/types.js";
@@ -63,9 +66,7 @@ export function createForm<TFields extends FormFieldsRecord>(
     detachFns.set(keys[i]!, initialDetachFns[i]!);
   }
 
-  const diagnosticsBinding: {
-    emitter?: ReturnType<typeof attachFormDiagnostics>["emitter"];
-  } = {};
+  let diagnosticsEmitter: FormDiagnosticsEmitter | undefined = undefined;
   const coordinator = new SubmissionCoordinator<FormValues<TFields>>(formScope, {
     isDisposed: () => disposed,
     assertActive,
@@ -74,17 +75,16 @@ export function createForm<TFields extends FormFieldsRecord>(
     getIssues: () => issuesComputed.get(),
     isInvalid: () => invalidComputed.get(),
     rootNode: () => formInstance,
-    getDiagnosticsEmitter: () => diagnosticsBinding.emitter,
+    getDiagnosticsEmitter: () => diagnosticsEmitter,
     getTreeRevision: () => treeMutationRevision,
   });
 
   let detachFromParent: (() => void) | undefined;
 
   const cancelActiveDiagnostics = (): void => {
-    const emitter = diagnosticsBinding.emitter;
     const status = coordinator.submissionStatusState.get();
-    if (emitter && (status === "validating" || status === "submitting")) {
-      emitter.cancel(emitter.activeRevision);
+    if (diagnosticsEmitter && (status === "validating" || status === "submitting")) {
+      diagnosticsEmitter.cancel(diagnosticsEmitter.activeRevision);
     }
   };
 
@@ -93,14 +93,13 @@ export function createForm<TFields extends FormFieldsRecord>(
       return;
     }
     cancelActiveDiagnostics();
-    const fieldCount = countLeafFields(formInstance);
+    diagnosticsEmitter?.tree("disposed", countLeafFields(formInstance));
     disposed = true;
     ownership = "disposed";
     internal.ownership = "disposed";
     coordinator.dispose();
     detachFromParent?.();
     formScope.dispose();
-    diagnosticsBinding.emitter?.tree("disposed", fieldCount);
   };
 
   const dispose = (): void => {
@@ -210,7 +209,13 @@ export function createForm<TFields extends FormFieldsRecord>(
   const validate = (
     trigger: ValidationTriggerMode = "manual",
   ): Promise<readonly FieldIssue[]> | readonly FieldIssue[] =>
-    observeValidation(formInstance, trigger, () => validateTree(trigger));
+    observeValidation(
+      formInstance,
+      trigger,
+      () => validateTree(trigger),
+      () => disposed,
+      () => walkCount(formInstance, true),
+    );
 
   const validateTree = (
     trigger: ValidationTriggerMode = "manual",
@@ -239,18 +244,18 @@ export function createForm<TFields extends FormFieldsRecord>(
         fields[fieldKeysState.get()[i]!]!.reset();
       }
     });
-    diagnosticsBinding.emitter?.tree("reset", countLeafFields(formInstance));
+    diagnosticsEmitter?.tree("reset", countLeafFields(formInstance));
   };
 
   const reinitialize = (nextBaseline: FormReinitializeInput<TFields>): void => {
     assertActive();
-    cancelActiveDiagnostics();
     const plan = prepareReinitializePlan(fields, fieldKeysState.get(), nextBaseline);
+    cancelActiveDiagnostics();
     batch(() => {
       coordinator.reset();
       commitReinitializePlan(plan);
     });
-    diagnosticsBinding.emitter?.tree("reinitialized", countLeafFields(formInstance));
+    diagnosticsEmitter?.tree("reinitialized", countLeafFields(formInstance));
   };
 
   const register = <K extends OptionalKeys<TFields>>(
@@ -276,10 +281,8 @@ export function createForm<TFields extends FormFieldsRecord>(
     });
 
     ++treeMutationRevision;
-    if (diagnosticsBinding.emitter) {
-      bindDiagnosticsHost(node, diagnosticsBinding.emitter);
-    }
-    diagnosticsBinding.emitter?.tree("registered", countLeafFields(formInstance));
+    notifyRegisteredChild(formInstance, node);
+    diagnosticsEmitter?.tree("registered", countLeafFields(formInstance));
   };
 
   const unregister = <K extends OptionalKeys<TFields>>(key: K): void => {
@@ -290,6 +293,7 @@ export function createForm<TFields extends FormFieldsRecord>(
     if (index === -1) return;
 
     const detach = detachFns.get(strKey);
+    const removed = fields[key];
 
     batch(() => {
       if (detach) {
@@ -304,7 +308,8 @@ export function createForm<TFields extends FormFieldsRecord>(
     });
 
     ++treeMutationRevision;
-    diagnosticsBinding.emitter?.tree("unregistered", countLeafFields(formInstance));
+    if (removed) notifyUnregisteredChild(removed);
+    diagnosticsEmitter?.tree("unregistered", countLeafFields(formInstance));
   };
 
   const formInstance: FormInstance<TFields> = {
@@ -363,7 +368,6 @@ export function createForm<TFields extends FormFieldsRecord>(
 
   attachInternalNode(formInstance, internal);
 
-  const attached = attachFormDiagnostics(formInstance, options.diagnostics);
-  diagnosticsBinding.emitter = attached.emitter;
-  return attached.form;
+  diagnosticsEmitter = attachFormDiagnostics(formInstance, options.diagnostics);
+  return formInstance;
 }

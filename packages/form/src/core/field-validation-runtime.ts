@@ -164,8 +164,14 @@ export function createValidationRuntime<TValue>(
         const result =
           field === undefined
             ? executeValidation(trigger, revision, controller)
-            : observeValidation(field, trigger, () =>
-                executeValidation(trigger, revision, controller),
+            : observeValidation(
+                field,
+                trigger,
+                () => executeValidation(trigger, revision, controller),
+                (asyncWave) =>
+                  isDisposed() ||
+                  revisionCtrl.currentRevision !== revision ||
+                  (asyncWave && controller.signal.aborted),
               );
         if (isPromiseLike(result)) {
           result.catch((err) => {
@@ -223,8 +229,14 @@ export function createValidationRuntime<TValue>(
     if (field === undefined) {
       return executeValidation(trigger, revision, controller);
     }
-    return observeValidation(field, trigger, () =>
-      executeValidation(trigger, revision, controller),
+    return observeValidation(
+      field,
+      trigger,
+      () => executeValidation(trigger, revision, controller),
+      (asyncWave) =>
+        isDisposed() ||
+        revisionCtrl.currentRevision !== revision ||
+        (asyncWave && controller.signal.aborted),
     );
   };
 

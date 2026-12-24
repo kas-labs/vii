@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (implementation; independent review pending)
 Branch: `feat/form-p3b-diagnostics-integration`
-PR: pending draft
+PR: https://github.com/kas-labs/vii/pull/212
 
 ### Scope
 

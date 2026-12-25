@@ -1,16 +1,31 @@
 # RFC 0026: React 19 Form Actions Bridge
 
-- Status: Draft
+- Status: Accepted
 - Authors: Kas Labs
 - Created: 2026-12-25
-- Updated: 2026-12-25 (fourth review revision)
-- Related: ADR P2-1, ADR P2-4, proposed ADR P3-2, `docs/designs/form-p3c/DESIGN.md`, PR #213
+- Updated: 2026-12-25 (owner acceptance)
+- Related: ADR P2-1, ADR P2-4, ADR 0005 (ADR P3-2), `docs/designs/form-p3c/DESIGN.md`, PR #213
 
 ## Summary
 
 Propose an additive Preview API on `@vii-labs/form/react`: `useFormAction` returns `{ action, formRef }`. `action` is a React 19-compatible form action `(formData: FormData) => Promise<void>`. `formRef` is a callback ref whose identity is constant for the component lifetime. The bridge ignores `FormData`, delegates to Model A `FormInstance.submit()`, and leaves `FormSubmitResult` on the existing `form.submit()` / `useForm().submit()` APIs. The callback ref attaches a native `reset` listener so React 19's post-Action form reset cannot desynchronize controlled checkbox, radio, and select controls, including when the form mounts after the hook or is replaced. Optional `onSubmitException` contains unexpected rejections. The React adapter entry also gains a `"use client"` marker.
 
-This RFC is required by `CONTRIBUTING.md` because P3c would add a new public API. Draft status does not authorize implementation, acceptance, publication, or a peer-range change.
+This RFC is required by `CONTRIBUTING.md` because P3c adds a new public API.
+
+## Governance decision
+
+Accepted on 2026-12-25 by an explicit maintainer governance decision.
+
+The owner approved this RFC, ADR 0005 (ADR P3-2), and the P3c System Design from PR #213, including the recommendations in `docs/designs/form-p3c/DESIGN.md` §12. Acceptance covers:
+
+- additive Preview `useFormAction` returning `{ action, formRef }`;
+- ignored `FormData` and Model A as the only submission engine;
+- constant callback-ref identity and one module-level reset listener that stays attached on `null`;
+- optional `onSubmitException` containment;
+- `"use client"` on `@vii-labs/form/react` only;
+- React peer `>=18.0.0` and unchanged HARD budgets.
+
+Acceptance approves the experimental contract. It is not implementation evidence. P3c implementation is authorized separately. This RFC does not publish packages, bump versions, authorize merge, or authorize P3d.
 
 ## Motivation
 
@@ -45,10 +60,7 @@ Vii Form already exposes `FormSubmitResult` through `form.submit()`. The React 1
 ## Proposed design
 
 ```ts
-export interface UseFormActionOptions<
-  TFields extends FormFieldsRecord,
-  TResult = void,
-> {
+export interface UseFormActionOptions<TFields extends FormFieldsRecord, TResult = void> {
   readonly form: FormInstance<TFields>;
   readonly formRef?: Ref<HTMLFormElement>;
   readonly action?: SubmitAction<FormValues<TFields>, TResult>;
@@ -71,10 +83,9 @@ export interface UseFormActionResult {
  * FormData is accepted for host compatibility and is not read.
  * Canonical values and FormSubmitResult remain on FormInstance.
  */
-export function useFormAction<
-  TFields extends FormFieldsRecord,
-  TResult = void,
->(options: UseFormActionOptions<TFields, TResult>): UseFormActionResult;
+export function useFormAction<TFields extends FormFieldsRecord, TResult = void>(
+  options: UseFormActionOptions<TFields, TResult>,
+): UseFormActionResult;
 ```
 
 Runtime contract:
@@ -161,22 +172,22 @@ HARD React adapter ceilings stay 7,000 B minified / 2,000 B gzip / 1,800 B brotl
 
 ## Alternatives considered
 
-| Alternative | Decision |
-| --- | --- |
-| Return `Promise<FormSubmitResult>` from the bridge | Rejected. Fails the pinned React 19 action return contract. |
-| Cast or augment React types | Rejected. Hides the contract mismatch. |
-| Wrap `useActionState` | Rejected. Dual state, React 19-only import, second duplicate-submit queue. |
-| Re-export `useFormStatus` | Rejected. Requires `react-dom` and React 19. |
-| Ingest `FormData` | Rejected. Second source of truth. |
-| React 19-only subpath | Rejected. Unnecessary if the hook stays React 18-safe. |
-| Keep documenting `onSubmit` only | Rejected as the only path. Remains the React 18 path and a React 19 alternative. |
-| React `onReset` preventDefault | Rejected for the Action reset. Reproduction showed that reset still desynchronized checkbox, radio, and select. The same handler cancelled a later user `form.reset()`. |
-| Re-synchronize after reset | Rejected as the primary strategy. It repairs a completed reset. |
-| Effect keyed on `formRef` | Rejected. Reproduction showed the listener missing after late mount and key replacement. |
-| Attach the listener when the Action runs | Rejected. A reset button or `form.reset()` before the first submit desynchronized checkbox, radio, and select. |
-| Callback ref identity tied to `action` | Rejected. A state update before `await`, with an inline Action, inline `options.formRef`, or inline composition, desynchronized the controls. |
-| Constant callback ref that removes the listener on `null` | Rejected. Inline composition still desynchronized the controls. |
-| Always rethrow unexpected errors | Rejected as the only policy. The form unmounts, so in-form failure UI never renders. |
+| Alternative                                               | Decision                                                                                                                                                                |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Return `Promise<FormSubmitResult>` from the bridge        | Rejected. Fails the pinned React 19 action return contract.                                                                                                             |
+| Cast or augment React types                               | Rejected. Hides the contract mismatch.                                                                                                                                  |
+| Wrap `useActionState`                                     | Rejected. Dual state, React 19-only import, second duplicate-submit queue.                                                                                              |
+| Re-export `useFormStatus`                                 | Rejected. Requires `react-dom` and React 19.                                                                                                                            |
+| Ingest `FormData`                                         | Rejected. Second source of truth.                                                                                                                                       |
+| React 19-only subpath                                     | Rejected. Unnecessary if the hook stays React 18-safe.                                                                                                                  |
+| Keep documenting `onSubmit` only                          | Rejected as the only path. Remains the React 18 path and a React 19 alternative.                                                                                        |
+| React `onReset` preventDefault                            | Rejected for the Action reset. Reproduction showed that reset still desynchronized checkbox, radio, and select. The same handler cancelled a later user `form.reset()`. |
+| Re-synchronize after reset                                | Rejected as the primary strategy. It repairs a completed reset.                                                                                                         |
+| Effect keyed on `formRef`                                 | Rejected. Reproduction showed the listener missing after late mount and key replacement.                                                                                |
+| Attach the listener when the Action runs                  | Rejected. A reset button or `form.reset()` before the first submit desynchronized checkbox, radio, and select.                                                          |
+| Callback ref identity tied to `action`                    | Rejected. A state update before `await`, with an inline Action, inline `options.formRef`, or inline composition, desynchronized the controls.                           |
+| Constant callback ref that removes the listener on `null` | Rejected. Inline composition still desynchronized the controls.                                                                                                         |
+| Always rethrow unexpected errors                          | Rejected as the only policy. The form unmounts, so in-form failure UI never renders.                                                                                    |
 
 ## Migration and rollback
 
@@ -194,8 +205,6 @@ Future implementation, after acceptance and owner approval, must add unit, SSR, 
 
 ## Unresolved questions
 
-1. Owner acceptance of this Draft RFC.
-2. Owner architecture approval of `docs/designs/form-p3c/DESIGN.md`.
-3. Whether proposed ADR P3-2 should be recorded as a separate ADR file at acceptance time.
+None remaining for acceptance. ADR P3-2 is recorded as `adr/0005-react-19-form-actions-delegate-to-submit.md`.
 
-Implementation remains unauthorized while this RFC is Draft.
+Acceptance is not implementation evidence. Merge, publication, version changes, and P3d remain unauthorized.

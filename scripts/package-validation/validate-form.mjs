@@ -379,6 +379,10 @@ try {
     "package/dist/adapters/react/use-form.d.ts.map",
     "package/dist/adapters/react/use-form.js",
     "package/dist/adapters/react/use-form.js.map",
+    "package/dist/adapters/react/use-form-action.d.ts",
+    "package/dist/adapters/react/use-form-action.d.ts.map",
+    "package/dist/adapters/react/use-form-action.js",
+    "package/dist/adapters/react/use-form-action.js.map",
     "package/dist/adapters/react/context.d.ts",
     "package/dist/adapters/react/context.d.ts.map",
     "package/dist/adapters/react/context.js",
@@ -482,6 +486,30 @@ try {
   ]);
 
   assertPackageEntries(formArtifactPath, expectedFormEntries, "Form");
+  const packedReactEntry = execFileSync(
+    "tar",
+    ["-xOzf", formArtifactPath, "package/dist/adapters/react/index.js"],
+    {
+      encoding: "utf8",
+    },
+  );
+  assert.equal(
+    packedReactEntry.startsWith('"use client";') || packedReactEntry.startsWith("'use client';"),
+    true,
+    "packed React adapter entry must preserve the use client directive after the real package build",
+  );
+  const packedRootEntry = execFileSync(
+    "tar",
+    ["-xOzf", formArtifactPath, "package/dist/index.js"],
+    {
+      encoding: "utf8",
+    },
+  );
+  assert.equal(
+    packedRootEntry.startsWith('"use client";') || packedRootEntry.startsWith("'use client';"),
+    false,
+    "root Form entry must remain free of the React client directive",
+  );
 
   // Create clean consumer fixture source
   const consumerSource = `
@@ -899,6 +927,7 @@ import * as formReact from "@vii-labs/form/react";
 import {
   useField,
   useForm,
+  useFormAction,
   useFieldArray,
   FormProvider,
   useFormContext,
@@ -946,6 +975,11 @@ export function runReactApp() {
     );
   }
 
+  function ActionView({ target }: { target: typeof form }) {
+    const formAction = useFormAction({ form: target });
+    return createElement("span", { "data-action": typeof formAction.action }, "action");
+  }
+
   function App({ target }: { target: typeof form }) {
     const formBinding = useForm(target);
     return createElement(
@@ -963,6 +997,7 @@ export function runReactApp() {
         }),
         createElement(ContextView, null),
         createElement(ListView, { target: target.fields.items }),
+        createElement(ActionView, { target }),
         createElement("span", { "data-status": formBinding.submissionStatus }, formBinding.submissionStatus),
       ),
     );
@@ -1010,9 +1045,10 @@ export function runReactApp() {
       "useField",
       "useFieldArray",
       "useForm",
+      "useFormAction",
       "useFormContext",
     ].sort(),
-    "clean React consumer subpath export must contain P1h and P2e exports",
+    "clean React consumer subpath export must contain P1h, P2e, and P3c exports",
   );
 
   const reactScenarioResult = reactConsumer.runReactApp();
@@ -1027,6 +1063,10 @@ export function runReactApp() {
   assert.ok(
     reactScenarioResult.markup.includes("idle"),
     "React consumer should render useForm output",
+  );
+  assert.ok(
+    reactScenarioResult.markup.includes("action"),
+    "React 19 consumer should render useFormAction output",
   );
 
   // React 18 clean consumer smoke validation
@@ -1069,9 +1109,10 @@ export function runReactApp() {
       "useField",
       "useFieldArray",
       "useForm",
+      "useFormAction",
       "useFormContext",
     ].sort(),
-    "clean React 18 consumer subpath export must contain P1h and P2e exports",
+    "clean React 18 consumer subpath export must contain P1h, P2e, and P3c exports",
   );
 
   const react18ScenarioResult = react18Consumer.runReactApp();
@@ -1086,6 +1127,10 @@ export function runReactApp() {
   assert.ok(
     react18ScenarioResult.markup.includes("idle"),
     "React 18 consumer should render useForm output",
+  );
+  assert.ok(
+    react18ScenarioResult.markup.includes("action"),
+    "React 18 consumer should import and render useFormAction without React 19-only APIs",
   );
 
   // Angular and Vue clean consumer validation helpers

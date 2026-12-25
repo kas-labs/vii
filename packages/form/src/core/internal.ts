@@ -1,6 +1,7 @@
 import type { Scope } from "@vii-labs/core";
+import type { FormDiagnosticsEmitter } from "../diagnostics/runtime.js";
 import type { ServerIssue } from "../submission/types.js";
-import type { ValidationTriggerMode } from "../validation/types.js";
+import type { FieldIssue, ValidationTriggerMode } from "../validation/types.js";
 import type { FieldState, FormFieldsRecord, FormNode } from "./types.js";
 
 /**
@@ -35,6 +36,8 @@ export interface FormNodeInternal<T = unknown> {
   scheduleDependentValidation?: (trigger: ValidationTriggerMode) => void;
   cancelActiveValidation?: () => void;
   treeRoot?: unknown;
+  diag?: FormDiagnosticsEmitter | undefined;
+  validationCtrl?: { wave?: number[] | undefined };
 }
 
 /**
@@ -76,24 +79,48 @@ export function safeDefineProperty(target: object, propertyKey: string, value: u
  * Safely checks whether target object has an own property matching propertyKey.
  */
 export function safeHasProperty(target: unknown, propertyKey: string): boolean {
-  if (target === null || typeof target !== "object") {
-    return false;
+  return (
+    target !== null &&
+    typeof target === "object" &&
+    Object.prototype.hasOwnProperty.call(target, propertyKey)
+  );
+}
+
+export function collectThenable<T>(promises: Promise<T>[], result: unknown): void {
+  if (result && typeof (result as Promise<unknown>).then === "function") {
+    promises.push(result as Promise<T>);
   }
-  return Object.prototype.hasOwnProperty.call(target, propertyKey);
+}
+
+export function appendIssues(collected: FieldIssue[], issues: readonly FieldIssue[]): void {
+  for (let i = 0; i < issues.length; i++) collected.push(issues[i]!);
+}
+
+export function settleValidation<T>(
+  promises: Promise<unknown>[],
+  issues: { get(): T },
+): Promise<T> | T {
+  return promises.length > 0 ? Promise.all(promises).then(() => issues.get()) : issues.get();
+}
+
+export function prefixIssues(
+  collected: FieldIssue[],
+  prefix: string | number,
+  childIssues: readonly FieldIssue[],
+): void {
+  for (let j = 0; j < childIssues.length; j++) {
+    const iss = childIssues[j]!;
+    collected.push({ ...iss, path: Object.freeze([prefix, ...(iss.path ?? [])]) });
+  }
 }
 
 /**
  * Validates that a candidate child node is adoptable without mutating its ownership.
  */
 export function validateAdoptableChild(child: unknown, label = "node"): FormNodeInternal {
-  if (
-    child === null ||
-    typeof child !== "object" ||
-    !("kind" in (child as Record<string, unknown>)) ||
-    ((child as Record<string, unknown>)["kind"] !== "field" &&
-      (child as Record<string, unknown>)["kind"] !== "group" &&
-      (child as Record<string, unknown>)["kind"] !== "array")
-  ) {
+  const kind =
+    child !== null && typeof child === "object" ? (child as { kind?: unknown }).kind : undefined;
+  if (kind !== "field" && kind !== "group" && kind !== "array") {
     throw new TypeError(
       `Invalid form node at "${label}": expected a FieldState, FieldGroup, or FieldArray`,
     );

@@ -1,4 +1,5 @@
 import type { FieldIssue, ValidationTriggerMode } from "../validation/types.js";
+import { collectThenable, settleValidation } from "./internal.js";
 import type { FormFieldsRecord, FormNode } from "./tree-types.js";
 
 /**
@@ -40,15 +41,9 @@ export function validateNode(
     const keys = Object.keys(group.fields);
     const promises: Promise<readonly FieldIssue[]>[] = [];
     for (let i = 0; i < keys.length; i++) {
-      const childRes = validateNode(group.fields[keys[i]!]!, trigger);
-      if (childRes && typeof (childRes as Promise<unknown>).then === "function") {
-        promises.push(childRes as Promise<readonly FieldIssue[]>);
-      }
+      collectThenable(promises, validateNode(group.fields[keys[i]!]!, trigger));
     }
-    if (promises.length > 0) {
-      return Promise.all(promises).then(() => group.issues.get());
-    }
-    return group.issues.get();
+    return settleValidation(promises, group.issues);
   }
   return [];
 }

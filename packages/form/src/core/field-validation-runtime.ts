@@ -1,4 +1,5 @@
 import { batch, type Scope } from "@vii-labs/core";
+import { observeValidation } from "../diagnostics/runtime.js";
 import type { ParseIssue, ParseStatus } from "../parsers/types.js";
 import type { DependencyManager } from "../validation/dependencies.js";
 import { executeFieldValidation, type ValidationHostCallbacks } from "../validation/executor.js";
@@ -159,7 +160,19 @@ export function createValidationRuntime<TValue>(
     const run = (): void => {
       if (!revisionCtrl.isCurrent(revision, controller.signal) || isDisposed()) return;
       try {
-        const result = executeValidation(trigger, revision, controller);
+        const field = hostField?.();
+        const result =
+          field === undefined
+            ? executeValidation(trigger, revision, controller)
+            : observeValidation(
+                field,
+                trigger,
+                () => executeValidation(trigger, revision, controller),
+                (asyncWave) =>
+                  isDisposed() ||
+                  revisionCtrl.currentRevision !== revision ||
+                  (asyncWave && controller.signal.aborted),
+              );
         if (isPromiseLike(result)) {
           result.catch((err) => {
             if (
@@ -212,7 +225,19 @@ export function createValidationRuntime<TValue>(
     trigger: ValidationTriggerMode = "manual",
   ): Promise<readonly FieldIssue[]> | readonly FieldIssue[] => {
     const { revision, controller } = revisionCtrl.nextGeneration();
-    return executeValidation(trigger, revision, controller);
+    const field = hostField?.();
+    if (field === undefined) {
+      return executeValidation(trigger, revision, controller);
+    }
+    return observeValidation(
+      field,
+      trigger,
+      () => executeValidation(trigger, revision, controller),
+      (asyncWave) =>
+        isDisposed() ||
+        revisionCtrl.currentRevision !== revision ||
+        (asyncWave && controller.signal.aborted),
+    );
   };
 
   return { revisionCtrl, scheduleValidation, scheduleDependentValidation, validate };

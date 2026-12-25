@@ -56,6 +56,147 @@ function readPackageManifest(artifactPath) {
   );
 }
 
+async function validatePublishedCoreCompatibility({
+  formArtifactPath,
+  repositoryRoot,
+  pnpm,
+  temporaryRoot,
+}) {
+  const consumerDirectory = path.join(temporaryRoot, "published-core-consumer");
+  const fixtureDirectory = path.join(temporaryRoot, "published-core-fixture");
+  await mkdir(consumerDirectory, { recursive: true });
+  await mkdir(path.join(fixtureDirectory, "src"), { recursive: true });
+  await import("node:fs/promises").then((fs) =>
+    fs.writeFile(
+      path.join(fixtureDirectory, "src/main.ts"),
+      `import * as ViiCore from "@vii-labs/core";
+import { createField, createForm } from "@vii-labs/form";
+
+export async function runPublishedCoreCompatibility() {
+  const diagnostics = ViiCore.createDiagnostics({ mode: "development" });
+  const form = createForm({
+    diagnostics,
+    fields: { name: createField({ initialValue: "published-core" }) },
+  });
+  const result = await form.submit();
+  return {
+    hasFactory: typeof (ViiCore as { createDiagnosticsChannel?: unknown }).createDiagnosticsChannel === "function",
+    status: result.status,
+    formEventCount: diagnostics.getEvents().filter((event) => event.type.startsWith("form.")).length,
+  };
+}
+`,
+      "utf8",
+    ),
+  );
+
+  await prepareConsumer({
+    directory: consumerDirectory,
+    fixtureDirectory,
+    packageJson: {
+      name: "vii-packed-form-published-core-consumer",
+      private: true,
+      type: "module",
+      dependencies: {
+        "@vii-labs/form": `file:${formArtifactPath}`,
+        "@vii-labs/core": "0.1.0-experimental.2",
+      },
+    },
+    repositoryRoot,
+    pnpm,
+  });
+
+  const consumer = await import(path.join(consumerDirectory, "dist/main.js"));
+  const result = await consumer.runPublishedCoreCompatibility();
+  assert.equal(
+    result.hasFactory,
+    false,
+    "published Core 0.1.0-experimental.2 must lack createDiagnosticsChannel",
+  );
+  assert.equal(
+    result.status,
+    "succeeded",
+    "Form must submit against published Core without the factory",
+  );
+  assert.equal(
+    result.formEventCount,
+    0,
+    "Form diagnostics must stay disabled against published Core",
+  );
+  console.log(
+    "[validate-form] Packed Form consumer with published @vii-labs/core@0.1.0-experimental.2 passed.",
+  );
+}
+
+async function validateMixedTraceInspection({
+  repositoryRoot,
+  pnpm,
+  temporaryRoot,
+  formArtifactPath,
+  coreArtifactPath,
+}) {
+  const consumerDirectory = path.join(temporaryRoot, "mixed-trace-consumer");
+  const fixtureDirectory = path.join(temporaryRoot, "mixed-trace-fixture");
+  await mkdir(consumerDirectory, { recursive: true });
+  await mkdir(path.join(fixtureDirectory, "src"), { recursive: true });
+  run(pnpm, ["--filter", "@vii-labs/cli-core", "build"]);
+  await import("node:fs/promises").then((fs) =>
+    fs.writeFile(
+      path.join(fixtureDirectory, "src/main.ts"),
+      `import { createDiagnostics, state } from "@vii-labs/core";
+import { createField, createForm } from "@vii-labs/form";
+
+export async function exportMixedTrace() {
+  const diagnostics = createDiagnostics({ mode: "development" });
+  diagnostics.run(() => {
+    state(0);
+  });
+  const form = createForm({
+    diagnostics,
+    fields: { name: createField({ initialValue: "trace" }) },
+  });
+  await form.submit();
+  return diagnostics.exportTrace();
+}
+`,
+      "utf8",
+    ),
+  );
+
+  await prepareConsumer({
+    directory: consumerDirectory,
+    fixtureDirectory,
+    packageJson: {
+      name: "vii-packed-form-mixed-trace-consumer",
+      private: true,
+      type: "module",
+      dependencies: {
+        "@vii-labs/form": `file:${formArtifactPath}`,
+        "@vii-labs/core": `file:${coreArtifactPath}`,
+      },
+    },
+    repositoryRoot,
+    pnpm,
+  });
+
+  const consumer = await import(path.join(consumerDirectory, "dist/main.js"));
+  const trace = await consumer.exportMixedTrace();
+  const { inspectTrace } = await import(
+    path.join(repositoryRoot, "packages/cli-core/dist/index.js")
+  );
+  const inspection = inspectTrace(trace);
+  assert.equal(inspection.version, "0.1");
+  assert.equal(
+    inspection.eventTypes.some((entry) => entry.type === "form.submission.succeeded"),
+    true,
+  );
+  assert.equal(
+    trace.events.some((event) => event.package === "@vii-labs/form"),
+    true,
+  );
+  console.log("[validate-form] Mixed Core/Form vii.trace 0.1 inspectTrace() compatibility passed.");
+}
+
 try {
   await mkdir(artifactDirectory, { recursive: true });
   await mkdir(coreArtifactDirectory, { recursive: true });
@@ -162,6 +303,10 @@ try {
     "package/dist/core/types.d.ts.map",
     "package/dist/core/types.js",
     "package/dist/core/types.js.map",
+    "package/dist/diagnostics/runtime.d.ts",
+    "package/dist/diagnostics/runtime.d.ts.map",
+    "package/dist/diagnostics/runtime.js",
+    "package/dist/diagnostics/runtime.js.map",
     "package/dist/submission/array-snapshot.d.ts",
     "package/dist/submission/array-snapshot.d.ts.map",
     "package/dist/submission/array-snapshot.js",
@@ -1232,6 +1377,21 @@ export function runVueSmoke() {
     consumerDir: vue35ConsumerDirectory,
     fixtureDir: vue35FixtureDirectory,
     label: "vue-35",
+  });
+
+  await validatePublishedCoreCompatibility({
+    formArtifactPath,
+    repositoryRoot,
+    pnpm,
+    temporaryRoot,
+  });
+
+  await validateMixedTraceInspection({
+    repositoryRoot,
+    pnpm,
+    temporaryRoot,
+    formArtifactPath,
+    coreArtifactPath,
   });
 
   // Sanity size logging

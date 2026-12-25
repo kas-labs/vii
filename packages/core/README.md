@@ -160,3 +160,11 @@ accepts only finite codes, surfaces, and reasons; development metadata is stripp
 capped at 128 characters, while `production-safe` omits `field`, `route`, and caller-provided trace
 correlation. The method uses the existing bounded buffer and sink, and does not enforce policies or
 send diagnostics anywhere.
+
+Official packages can emit schema-validated events through the experimental
+`createDiagnosticsChannel(diagnostics, options)` factory. The P3b allowlist accepts only
+`package: "@vii-labs/form"` and `namespace: "form"`. The factory snapshots the caller schema,
+rejects reserved Core and `security.event` types, and never exposes unrestricted `record()`.
+Unsupported configuration returns an inactive channel. Channel events omit `causeId`.
+`DiagnosticEvent.package` is `"@vii-labs/core" | "@vii-labs/form"`. TypeScript consumers that
+assumed the package field was only `"@vii-labs/core"` must accept the widened union.

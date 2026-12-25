@@ -1,11 +1,16 @@
 import { batch, computed, createScope, state } from "@vii-labs/core";
+import { notifyRegisteredChild, notifyUnregisteredChild } from "../diagnostics/runtime.js";
 import type { ServerIssue } from "../submission/types.js";
 import type { FieldIssue, ValidationTriggerMode } from "../validation/types.js";
 import type { InternalGroupReinitializeInput } from "./baseline-types.js";
 import {
   adoptChildNodes,
   adoptChildNode,
+  appendIssues,
   attachInternalNode,
+  collectThenable,
+  prefixIssues,
+  settleValidation,
   safeDefineProperty,
   type FormNodeInternal,
   type NodeOwnership,
@@ -158,20 +163,9 @@ export function createFieldGroup<TFields extends FormFieldsRecord>(
       const collected: FieldIssue[] = [];
       for (let i = 0; i < fieldKeysState.get().length; i++) {
         const key = fieldKeysState.get()[i]!;
-        const childIssues = fields[key]!.issues.get();
-        for (let j = 0; j < childIssues.length; j++) {
-          const iss = childIssues[j]!;
-          const prefix = [key, ...(iss.path ?? [])];
-          collected.push({
-            ...iss,
-            path: Object.freeze(prefix),
-          });
-        }
+        prefixIssues(collected, key, fields[key]!.issues.get());
       }
-      const ownServer = serverIssuesState.get();
-      for (let i = 0; i < ownServer.length; i++) {
-        collected.push(ownServer[i]!);
-      }
+      appendIssues(collected, serverIssuesState.get());
       return Object.freeze(collected);
     }),
   );
@@ -183,15 +177,9 @@ export function createFieldGroup<TFields extends FormFieldsRecord>(
     const promises: Promise<readonly FieldIssue[]>[] = [];
     for (let i = 0; i < fieldKeysState.get().length; i++) {
       const child = fields[fieldKeysState.get()[i]!]!;
-      const res = child.validate(trigger);
-      if (res && typeof (res as Promise<unknown>).then === "function") {
-        promises.push(res as Promise<readonly FieldIssue[]>);
-      }
+      collectThenable(promises, child.validate(trigger));
     }
-    if (promises.length > 0) {
-      return Promise.all(promises).then(() => issuesComputed.get());
-    }
-    return issuesComputed.get();
+    return settleValidation(promises, issuesComputed);
   };
 
   const reset = (): void => {
@@ -227,6 +215,7 @@ export function createFieldGroup<TFields extends FormFieldsRecord>(
     });
 
     internal.notifyMutation?.();
+    notifyRegisteredChild(groupState, node);
   };
 
   const unregister = <K extends OptionalKeys<TFields>>(key: K): void => {
@@ -237,6 +226,7 @@ export function createFieldGroup<TFields extends FormFieldsRecord>(
     if (index === -1) return; // Idempotent teardown
 
     const detach = detachFns.get(strKey);
+    const removed = fields[key];
 
     batch(() => {
       if (detach) {
@@ -251,6 +241,7 @@ export function createFieldGroup<TFields extends FormFieldsRecord>(
     });
 
     internal.notifyMutation?.();
+    if (removed) notifyUnregisteredChild(removed);
   };
 
   const reinitialize = (nextBaseline: InternalGroupReinitializeInput<TFields>): void => {

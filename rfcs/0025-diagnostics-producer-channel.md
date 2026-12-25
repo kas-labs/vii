@@ -1,16 +1,29 @@
 # RFC 0025: Restricted Diagnostics Producer Channel
 
-- Status: Draft
+- Status: Accepted
 - Authors: Kas Labs
 - Created: 2026-12-23
-- Updated: 2026-12-23
-- Related: RFC 0004 (Draft), RFC 0023 (Accepted), ADR 0004 (Proposed), `docs/designs/form-phase3/DESIGN.md`
+- Updated: 2026-12-24
+- Related: RFC 0004 (Draft), RFC 0023 (Accepted), ADR 0004 (Accepted), `docs/designs/form-phase3/DESIGN.md`
 
 ## Summary
 
 Propose an experimental, Form-ignorant producer seam on `@vii-labs/core` so official Vii packages can emit value-free `DiagnosticEvent`s into an existing collector without exposing unrestricted `record()`, without treating regexes as a privacy control, and without changing Form business behavior.
 
-This RFC is **Draft**. It does not authorize implementation, public API publication, or `vii.trace` stabilization.
+## Governance decision
+
+Accepted on 2026-12-24 by an explicit maintainer governance decision.
+
+The owner approved this RFC, ADR 0004, and the P3b System Design from PR #211. Acceptance covers:
+
+- standalone `createDiagnosticsChannel()`;
+- strict immutable event schemas and runtime resource limits;
+- wave-level validation events only;
+- `vii.trace` `0.1` retention if P3b compatibility evidence confirms it;
+- deferred public `causeId` linking and no retained event-id history;
+- Form publication remaining after P3d and after a Core release that exports the factory.
+
+Acceptance approves the experimental contract. It is not implementation evidence. P3b implementation is authorized separately. This RFC does not stabilize RFC 0004 or `vii.trace`, publish packages, or authorize P3c.
 
 ## Motivation
 
@@ -115,15 +128,15 @@ P3b `emit()` does **not** accept `causeId`. Public causal linking is deferred. C
 
 Runtime limits, inclusive:
 
-| Limit | Maximum |
-| --- | --- |
-| Event names in the schema map | 32 |
-| Required plus optional keys on one event | 8 |
-| Enum members on one field | 16 |
-| Event-name length | 64 |
-| Payload key length | 32 |
-| Enum token length | 64 |
-| Total field schemas across the map | 128 |
+| Limit                                    | Maximum |
+| ---------------------------------------- | ------- |
+| Event names in the schema map            | 32      |
+| Required plus optional keys on one event | 8       |
+| Enum members on one field                | 16      |
+| Event-name length                        | 64      |
+| Payload key length                       | 32      |
+| Enum token length                        | 64      |
+| Total field schemas across the map       | 128     |
 
 Creation fails closed to an inactive channel, without throwing into Form, when:
 
@@ -164,11 +177,8 @@ Required capability detection:
 ```ts
 import * as ViiCore from "@vii-labs/core";
 
-function resolveDiagnosticsChannelFactory():
-  | typeof ViiCore.createDiagnosticsChannel
-  | undefined {
-  const candidate = (ViiCore as { createDiagnosticsChannel?: unknown })
-    .createDiagnosticsChannel;
+function resolveDiagnosticsChannelFactory(): typeof ViiCore.createDiagnosticsChannel | undefined {
+  const candidate = (ViiCore as { createDiagnosticsChannel?: unknown }).createDiagnosticsChannel;
   return typeof candidate === "function"
     ? (candidate as typeof ViiCore.createDiagnosticsChannel)
     : undefined;
@@ -209,12 +219,12 @@ Regexes, string length limits, and "is a primitive" checks are **not** privacy c
 
 These outcomes are distinct:
 
-| Outcome | Meaning | Buffered / sunk / exported | Counter |
-| --- | --- | --- | --- |
-| Accepted | Schema-valid event in an active collector | Yes | none |
-| Inactive | `mode === "off"` or inactive/no-op channel | No | none |
-| Rejected | Failed structural or schema validation, getter/Proxy/throw during inspection | No | does **not** increment `droppedEvents` |
-| Dropped | Ring buffer overflow of an accepted event | Oldest accepted event removed | increments existing `droppedEvents` |
+| Outcome  | Meaning                                                                      | Buffered / sunk / exported    | Counter                                |
+| -------- | ---------------------------------------------------------------------------- | ----------------------------- | -------------------------------------- |
+| Accepted | Schema-valid event in an active collector                                    | Yes                           | none                                   |
+| Inactive | `mode === "off"` or inactive/no-op channel                                   | No                            | none                                   |
+| Rejected | Failed structural or schema validation, getter/Proxy/throw during inspection | No                            | does **not** increment `droppedEvents` |
+| Dropped  | Ring buffer overflow of an accepted event                                    | Oldest accepted event removed | increments existing `droppedEvents`    |
 
 `inspectTrace()` already treats `droppedEvents` as the buffer-overflow count. P3b must not reuse that counter for rejected events. Rejected events are silent at runtime. Tests must prove they never appear in `getEvents()` or `exportTrace()`. A separate public rejection counter is out of scope unless a later decision requires it.
 
@@ -228,23 +238,23 @@ Submission `reason` enum: `validation_error` | `snapshot_error` | `action_error`
 
 Array `operation` enum: `append` | `prepend` | `insert` | `remove` | `move` | `swap` | `clear`.
 
-| Event | Required keys | Optional keys | Notes |
-| --- | --- | --- | --- |
-| `submission.started` | `revision` | — | Existing |
-| `submission.validation_blocked` | `issueCount` | — | Existing; terminal for that attempt |
-| `submission.submitting` | `revision` | — | Existing |
-| `submission.succeeded` | `revision` | — | Existing; terminal |
-| `submission.failed` | `reason` | `issueCount` | Core schema lists `issueCount` as optional. Form requires `issueCount` when `reason` is `server_validation` and forbids it otherwise |
-| `submission.cancelled` | `revision` | — | Terminal; see lifecycle rules |
-| `tree.registered` | `fieldCount` | — | Leaf-field count after registration |
-| `tree.unregistered` | `fieldCount` | — | Leaf-field count after unregistration |
-| `tree.reinitialized` | `fieldCount` | — | Leaf-field count after reinitialize |
-| `tree.reset` | `fieldCount` | — | Leaf-field count after reset |
-| `tree.disposed` | `fieldCount` | — | Emitted once |
-| `validation.started` | `trigger` | — | Once per validation wave |
-| `validation.completed` | `trigger`, `issueCount`, `pendingCount` | — | Once per completed wave |
-| `validation.cancelled` | `trigger` | — | Once per cancelled wave |
-| `array.mutated` | `operation`, `count` | — | `count` is item count after the mutation |
+| Event                           | Required keys                           | Optional keys | Notes                                                                                                                                |
+| ------------------------------- | --------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `submission.started`            | `revision`                              | —             | Existing                                                                                                                             |
+| `submission.validation_blocked` | `issueCount`                            | —             | Existing; terminal for that attempt                                                                                                  |
+| `submission.submitting`         | `revision`                              | —             | Existing                                                                                                                             |
+| `submission.succeeded`          | `revision`                              | —             | Existing; terminal                                                                                                                   |
+| `submission.failed`             | `reason`                                | `issueCount`  | Core schema lists `issueCount` as optional. Form requires `issueCount` when `reason` is `server_validation` and forbids it otherwise |
+| `submission.cancelled`          | `revision`                              | —             | Terminal; see lifecycle rules                                                                                                        |
+| `tree.registered`               | `fieldCount`                            | —             | Leaf-field count after registration                                                                                                  |
+| `tree.unregistered`             | `fieldCount`                            | —             | Leaf-field count after unregistration                                                                                                |
+| `tree.reinitialized`            | `fieldCount`                            | —             | Leaf-field count after reinitialize                                                                                                  |
+| `tree.reset`                    | `fieldCount`                            | —             | Leaf-field count after reset                                                                                                         |
+| `tree.disposed`                 | `fieldCount`                            | —             | Emitted once                                                                                                                         |
+| `validation.started`            | `trigger`                               | —             | Once per validation wave                                                                                                             |
+| `validation.completed`          | `trigger`, `issueCount`, `pendingCount` | —             | Once per completed wave                                                                                                              |
+| `validation.cancelled`          | `trigger`                               | —             | Once per cancelled wave                                                                                                              |
+| `array.mutated`                 | `operation`, `count`                    | —             | `count` is item count after the mutation                                                                                             |
 
 No tree, validation, or array payload includes field keys, item ids, paths, or values.
 
@@ -254,16 +264,16 @@ Validation events are wave-level only.
 
 Diagnostics observe Model A; they do not change it.
 
-| Situation | Business result | Diagnostic rule |
-| --- | --- | --- |
-| `duplicatePolicy: "drop"` while a submission is active | Incoming call returns `{ status: "cancelled" }` without aborting the active operation | Emit **no** event for the dropped call. Do **not** emit `submission.cancelled` for the still-active revision |
-| `duplicatePolicy: "reject"` | Throws; active operation continues | Emit no event |
-| `duplicatePolicy: "supersede"` | Active operation is aborted; new revision starts | Emit `submission.cancelled` once for the superseded revision, then `submission.started` for the new revision |
-| `cancelSubmit()` | Active validating/submitting revision becomes `cancelled` | Emit `submission.cancelled` once |
-| Dispose or reset during an active submission | In-flight work is aborted | Emit `submission.cancelled` once if that revision has not already recorded a terminal event; `reset` may also emit `tree.reset`; `dispose` emits `tree.disposed` once |
-| Validation throw / snapshot throw / action throw | Status `failed`; error rethrown | Emit `submission.failed` once with a finite `reason` |
-| Server issues | Status `failed`; result `server-invalid` | Emit `submission.failed` once with `reason: "server_validation"` and `issueCount` |
-| Success | Status `succeeded` | Emit `submission.succeeded` once |
+| Situation                                              | Business result                                                                       | Diagnostic rule                                                                                                                                                       |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `duplicatePolicy: "drop"` while a submission is active | Incoming call returns `{ status: "cancelled" }` without aborting the active operation | Emit **no** event for the dropped call. Do **not** emit `submission.cancelled` for the still-active revision                                                          |
+| `duplicatePolicy: "reject"`                            | Throws; active operation continues                                                    | Emit no event                                                                                                                                                         |
+| `duplicatePolicy: "supersede"`                         | Active operation is aborted; new revision starts                                      | Emit `submission.cancelled` once for the superseded revision, then `submission.started` for the new revision                                                          |
+| `cancelSubmit()`                                       | Active validating/submitting revision becomes `cancelled`                             | Emit `submission.cancelled` once                                                                                                                                      |
+| Dispose or reset during an active submission           | In-flight work is aborted                                                             | Emit `submission.cancelled` once if that revision has not already recorded a terminal event; `reset` may also emit `tree.reset`; `dispose` emits `tree.disposed` once |
+| Validation throw / snapshot throw / action throw       | Status `failed`; error rethrown                                                       | Emit `submission.failed` once with a finite `reason`                                                                                                                  |
+| Server issues                                          | Status `failed`; result `server-invalid`                                              | Emit `submission.failed` once with `reason: "server_validation"` and `issueCount`                                                                                     |
+| Success                                                | Status `succeeded`                                                                    | Emit `submission.succeeded` once                                                                                                                                      |
 
 A submission revision may record at most one terminal diagnostic among `validation_blocked`, `succeeded`, `failed`, and `cancelled`. Later stale completions must not emit a second terminal event.
 
@@ -340,7 +350,7 @@ No consumer migration until the experimental API is implemented. Rollback is rem
 
 ## Testing strategy
 
-P3b implementation, after owner approval, must add:
+P3b implementation must add:
 
 - Core tests for allowlist labeling, reserved types, exact schema keys, enum membership, numeric ranges, extra/missing keys, prototype keys, getters, Proxy traps, thrown inspection, schema-map size limits, immutable schema snapshots after caller mutation, `off` no-op, sink/clock isolation, and package attribution;
 - tests proving rejected events do not increment `droppedEvents` and do not appear in traces;
@@ -351,13 +361,15 @@ P3b implementation, after owner approval, must add:
 - Core, React, Angular, Vue, Vanilla, packed consumer, cross-browser, and 41/41 performance continuity;
 - a packed-consumer compatibility test that installs packed Form with real published `@vii-labs/core@0.1.0-experimental.2` and proves Form still submits with diagnostics disabled.
 
-This Draft RFC is documentation only. Those tests are future implementation evidence.
+Those tests are P3b implementation evidence. Acceptance of this RFC is not a substitute for that evidence.
 
-## Unresolved questions
+## Resolved questions
 
-1. Confirm standalone `createDiagnosticsChannel` versus `diagnostics.channel()`.
-2. Confirm P3b allowlist contains only `@vii-labs/form`, understanding that the allowlist is a label, not authentication.
-3. Confirm wave-level validation events only.
-4. Confirm `vii.trace` `0.1` retention after P3b `inspectTrace()` proof.
-5. Confirm that public `causeId` linking stays deferred.
-6. Confirm Form publication stays after P3d and after the Core release dependency gate.
+The owner resolved the former open questions on 2026-12-24:
+
+1. Standalone `createDiagnosticsChannel()` is accepted.
+2. The P3b allowlist contains only `@vii-labs/form`; the allowlist is a label, not authentication.
+3. Validation events are wave-level only.
+4. `vii.trace` `0.1` is retained if P3b `inspectTrace()` proof succeeds.
+5. Public `causeId` linking stays deferred.
+6. Form publication stays after P3d and after the Core release dependency gate.

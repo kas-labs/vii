@@ -37,6 +37,211 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-25 04:02 CET | Form P3b third independent-review fixes
+
+Status: completed (review fixes; independent re-review pending)
+Branch: `feat/form-p3b-diagnostics-integration`
+PR: https://github.com/kas-labs/vii/pull/212
+
+### Scope
+
+- Remove the `revisionCtrl.cancelActive()` monkey patch and replace emitter-wide root-wave cancellation with participating validation revisions and internal lifecycle hooks.
+- Add a regression where a root wave has one pending async field and one completed synchronous field; independently validating the synchronous field must leave the original root wave completed.
+- Preserve reset, reinitialize, supersede, and disposal cancellation tests.
+- Clear the remaining `diagnosticsEmitter` reference after form disposal.
+- Avoid additional per-field allocations when diagnostics are disabled.
+- Keep HARD performance thresholds. Do not merge, publish, or start P3c.
+
+### Changes
+
+- Field creation no longer patches `cancelActive()`. Each field internal stores a reference to its existing `ValidationRevisionController`.
+- After an async form walk, still-pending leaf controllers are stamped with that root wave token. `cancelActive()` marks the stamped wave cancelled; successful async `releaseController()` clears the token only for the still-active controller.
+- Root `validate()` treats form disposal or a cancelled participating wave as cancellation. Reset, reinitialize, supersede, field-value cancel, and disposal still cancel a pending root wave.
+- Independent revalidation of an already completed synchronous field, or of a finished participating async field, does not cancel the original pending root wave.
+- Direct form disposal clears descendant diagnostics hosts and then clears the form-local `diagnosticsEmitter` reference.
+- Root public export order in `packages/form/src/index.ts` was adjusted only to keep the HARD brotli gate after the required disposal clear. Named exports and runtime behavior are unchanged.
+
+### Validation
+
+Evidence recorded against implementation commit `fc2e110850cd2f91c2ef9ff069b4798268377cce`:
+
+- `git diff --check`: PASS
+- Focused Form diagnostics review regressions: PASS 16/16
+- Form typecheck: PASS
+- Form unit tests: PASS 530/530
+- `pnpm validate`: PASS (`format:check`, lint, typecheck, test, build, `pack:check`)
+- `pnpm test:browser`: PASS 138/138 Chromium/Firefox/WebKit
+- `pnpm nx performance form`: PASS 41/41 HARD checks; root bundle 58,224 B minified / 13,654 B gzip / 11,974 B brotli; createFieldOnly 17,107 / 4,925 / 4,408
+- `pnpm benchmark:core`: PASS
+- Packed Form consumer with published `@vii-labs/core@0.1.0-experimental.2`: PASS
+- Mixed Core/Form `vii.trace` `0.1` `inspectTrace()`: PASS
+
+### Architecture / compatibility
+
+- Public Form and Core APIs unchanged. Trace protocol remains `0.1`.
+- Diagnostics remain observational. HARD Form thresholds unchanged.
+- When diagnostics are omitted, fields store only a reference to the already-created revision controller and do not allocate a cancel callback.
+- `form.ts` remains above 300 lines; diagnostics stay in `packages/form/src/diagnostics/runtime.ts`.
+
+### Remaining / recovery
+
+- Independent re-review of PR #212. Do not start P3c, publish, or merge.
+
+## 2026-12-25 01:32 CET | Form P3b second independent-review fixes
+
+Status: completed (review fixes; independent re-review pending)
+Branch: `feat/form-p3b-diagnostics-integration`
+PR: https://github.com/kas-labs/vii/pull/212
+
+### Scope
+
+- Fix the three remaining independent-review blockers on P3b: root validation-wave cancellation, diagnostics ownership cleanup on direct form disposal, and unconditional diagnostics subtree traversal when diagnostics are omitted, off, or unsupported.
+- Preserve public APIs, `vii.trace` `0.1`, Form business behavior, and HARD performance thresholds.
+- Do not merge, publish, or start P3c.
+
+### Changes
+
+- Root `validate()` waves now cancel when reset, successful reinitialize, superseding validation, or a participating field revision cancel occurs. Each wave still emits exactly one terminal event. Failed reinitialize preflight still leaves the pending wave intact.
+- Direct form disposal now clears diagnostics references on the form and descendants after emitting pending-wave cancellation and `tree.disposed`.
+- `notifyUnregisteredChild()`, unbind traversal, and `FieldArray.reset()` skip diagnostics subtree walks when no host is bound.
+
+### Validation
+
+Evidence recorded against implementation commit `fe71159e126329cdd73ac0066d82f71cd91b9d43`:
+
+- `git diff --check`: PASS
+- Focused Form diagnostics tests: PASS 19/19
+- Form unit tests: PASS 528/528
+- `pnpm validate`: PASS (`format:check`, lint, typecheck, test, build, `pack:check`)
+- `pnpm test:browser`: PASS 138/138 Chromium/Firefox/WebKit
+- `pnpm nx performance form`: PASS 41/41 HARD checks; root bundle 58,128 B minified / 13,755 B gzip / 11,996 B brotli
+- `pnpm benchmark:core`: PASS
+- Packed Form consumer with published `@vii-labs/core@0.1.0-experimental.2`: PASS
+- Mixed Core/Form `vii.trace` `0.1` `inspectTrace()`: PASS
+
+### Architecture / compatibility
+
+- Public Form and Core APIs unchanged. Trace protocol remains `0.1`.
+- Diagnostics remain observational. HARD Form thresholds unchanged.
+- `form.ts` remains above 300 lines; diagnostics stay in `packages/form/src/diagnostics/runtime.ts`.
+
+### Remaining / recovery
+
+- Independent re-review of PR #212. Do not start P3c, publish, or merge.
+
+## 2026-12-25 00:46 CET | Form P3b independent-review fixes
+
+Status: completed (review fixes; independent re-review pending)
+Branch: `feat/form-p3b-diagnostics-integration`
+PR: https://github.com/kas-labs/vii/pull/212
+
+### Scope
+
+- Fix the six blocking independent-review findings on P3b without weakening RFC 0025, ADR 0004, or the approved System Design.
+- Preserve public APIs, `vii.trace` `0.1`, and existing Form behavior.
+- Do not merge, publish, or start P3c.
+
+### Changes
+
+- Replaced FieldArray public-method monkey patching with internal register/unregister/mutation hooks, including nested dynamic nodes, reset, and disposal.
+- Replaced global async `waveDepth` suppression with per-emitter walk tracking so independent concurrent validations emit separately.
+- Distinguished completed and cancelled validation waves from revision/abort/disposal semantics. Diagnostics emission failures do not change business results or errors.
+- `reinitialize()` now preflights the baseline before emitting submission cancellation.
+- Omitted, `off`, and unsupported diagnostics no longer allocate a per-form emitter or bind the tree.
+- Core schema snapshots read enum `length` once through an own data descriptor and reject oversized key sets before field processing.
+
+### Validation
+
+Evidence recorded against implementation commit `c002d3fa49c9d7ddcb755bf54b549f188a159542` (Core snapshot commit `92eb1b2c7ceae328c55e45c44537aa4bb4560eb4`):
+
+- `git diff --check`: PASS
+- `pnpm validate`: PASS (`format:check`, lint, typecheck, test, build, `pack:check`)
+- `pnpm test:browser`: PASS 138/138 Chromium/Firefox/WebKit
+- `pnpm nx performance form`: PASS 41/41 HARD checks; root bundle 58,943 B minified / 13,839 B gzip / 11,997 B brotli
+- `pnpm benchmark:core`: PASS
+- Packed Form consumer with published `@vii-labs/core@0.1.0-experimental.2`: PASS
+- Mixed Core/Form `vii.trace` `0.1` `inspectTrace()`: PASS
+
+### Architecture / compatibility
+
+- Public Form and Core APIs unchanged. Trace protocol remains `0.1`.
+- Diagnostics remain observational. HARD Form thresholds unchanged.
+- `form.ts` remains above 300 lines; diagnostics stay in `packages/form/src/diagnostics/runtime.ts`.
+
+### Remaining / recovery
+
+- Independent re-review of PR #212. Do not start P3c, publish, or merge.
+
+## 2026-12-24 23:01 CET | Form P3b delivery-policy commit trailers
+
+Status: completed (CI policy fix; independent review pending)
+Branch: `feat/form-p3b-diagnostics-integration`
+PR: https://github.com/kas-labs/vii/pull/212
+
+### Scope
+
+- Restore required Governance / delivery-policy on draft PR #212.
+- Do not change P3b implementation, start P3c, publish, or merge.
+
+### Changes
+
+- Rewrote the five P3b commits to remove `Co-Authored-By` trailers. Commit trees are unchanged.
+- Recorded this handoff. Implementation evidence remains in the 22:55 CET P3b entry.
+
+### Validation
+
+- Local commit-message scan against the delivery-policy pattern: PASS after rewrite
+- `git diff --check`: PASS
+- GitHub Governance / delivery-policy: pending after force-with-lease push
+- `pnpm validate`, browser, performance, and benchmark: not re-run; production trees unchanged
+
+### Architecture / compatibility
+
+- None. Message-only history rewrite plus this Duty Watch entry.
+
+### Remaining / recovery
+
+- Independent review of the draft P3b PR. Do not start P3c, publish, or merge.
+- If delivery-policy fails again, inspect `git log origin/main..HEAD` for attribution trailers.
+
+## 2026-12-24 22:55 CET | Form P3b diagnostics integration
+
+Status: completed (implementation; independent review pending)
+Branch: `feat/form-p3b-diagnostics-integration`
+PR: https://github.com/kas-labs/vii/pull/212
+
+### Scope
+
+- Implement owner-approved P3b only: Core `createDiagnosticsChannel()` and Form diagnostics integration.
+- Record 2026-12-24 owner approval of the P3b System Design, RFC 0025, and ADR 0004.
+- Do not start P3c, publish packages, change versions/peers/CI, or merge.
+
+### Changes
+
+- Accepted RFC 0025 and ADR 0004. Acceptance is recorded separately from implementation evidence.
+- Added experimental Core `createDiagnosticsChannel()` with immutable schema snapshots, resource limits, reserved-type rejection, and inactive fallback.
+- Replaced Form duck-typing with an internal emitter, namespace-import capability detection, and RFC 0025 event schemas.
+- Added packed-consumer coverage against published `@vii-labs/core@0.1.0-experimental.2` and mixed `vii.trace` `0.1` `inspectTrace()` proof.
+
+### Validation
+
+- `git diff --check`: PASS
+- `pnpm validate`: PASS
+- `pnpm test:browser`: PASS (138/138; Chromium, Firefox, WebKit)
+- `pnpm nx performance form`: PASS (41/41 HARD)
+- `pnpm benchmark:core`: PASS (`diagnostics-off-write` median 1.452 ms / 10,000 writes)
+- Packed Form + published Core `0.1.0-experimental.2`: PASS, diagnostics disabled, submit succeeded
+
+### Architecture / compatibility
+
+- Core remains Form-ignorant. `DiagnosticEvent.package` widens to `"@vii-labs/core" | "@vii-labs/form"`.
+- Form public API unchanged. Versions, peers, and publication config unchanged.
+- `packages/form/src/core/form.ts` remains above 300 lines; diagnostics wiring was kept local to avoid a brotli regression. Follow-up: extract form diagnostics hooks without exceeding HARD bundle gates.
+
+### Remaining / recovery
+
+- Independent review of the draft P3b PR. Do not start P3c, publish, or merge.
+
 ## 2026-12-23 21:18 CET | Form P3b diagnostics final clarification
 
 Status: completed (documentation clarification; final review pending)

@@ -1,9 +1,9 @@
 # Vii Form Phase 3 — Discovery & System Design (P3a) with P3b Architecture Gate
 
-- **Status:** Proposed (Architecture & Design First — **not** authorized for implementation)
+- **Status:** P3b System Design approved for implementation on 2026-12-24; P3c and later slices remain unauthorized
 - **Owner:** Kas Labs / Vii Maintainers
-- **Date:** 2026-11-15 (P3a); 2026-12-23 (P3b architecture gate)
-- **Slice:** P3a (Phase 3 Discovery & System Design); P3b design gate only
+- **Date:** 2026-11-15 (P3a); 2026-12-23 (P3b architecture gate); 2026-12-24 (P3b owner approval)
+- **Slice:** P3a (Phase 3 Discovery & System Design); P3b implementation authorized; P3c not authorized
 - **Target Package:** `@vii-labs/form` (`packages/form/`) and bounded diagnostics contract in `@vii-labs/core` (`packages/core/`)
 - **Authoritative Baselines:**
   - [FORM_ARCHITECTURE.md](../../architecture/FORM_ARCHITECTURE.md) (Phase 1 baseline)
@@ -13,11 +13,11 @@
   - [DOMAIN_DRIVEN_ARCHITECTURE.md](../../architecture/DOMAIN_DRIVEN_ARCHITECTURE.md)
   - [SYSTEM_DESIGN_GUIDELINES.md](../../architecture/SYSTEM_DESIGN_GUIDELINES.md)
   - [ARCHITECTURE_PREFLIGHT.md](../../governance/ARCHITECTURE_PREFLIGHT.md)
-  - [RFC 0025](../../../rfcs/0025-diagnostics-producer-channel.md) (Draft)
-  - [ADR 0004](../../../adr/0004-restricted-diagnostics-producer-channel.md) (Proposed)
+  - [RFC 0025](../../../rfcs/0025-diagnostics-producer-channel.md) (Accepted)
+  - [ADR 0004](../../../adr/0004-restricted-diagnostics-producer-channel.md) (Accepted)
 
 > [!IMPORTANT]
-> **Approval Gate:** This document is a **proposed architecture** for Vii Form Phase 3. It does **not** authorize production code implementation, public API changes, dependency additions, Changeset consumption, version bumps, or npm publication. Implementation of any Phase 3 slice requires explicit owner approval of this design, RFC 0025, and ADR 0004.
+> **Approval Gate:** On 2026-12-24 the owner approved the P3b System Design, RFC 0025, and ADR 0004. That approval authorizes **P3b implementation only**. It does **not** authorize P3c, package publication, version bumps, peer-range changes, or treating architecture acceptance as implementation evidence.
 
 ---
 
@@ -34,7 +34,7 @@ Approval: explicit owner approval required before any Phase 3 implementation sli
 Budget: documentation-only PR on docs/form-p3a-system-design · Stop when: DESIGN.md, DUTY_WATCH.md, validation checks, and PR are ready for review
 ```
 
-*Smallest change to lower the score:* Narrowing Phase 3 evaluation to a single candidate (e.g., Form Diagnostics only) would reduce ambiguity and unknowns from 2 to 1.
+_Smallest change to lower the score:_ Narrowing Phase 3 evaluation to a single candidate (e.g., Form Diagnostics only) would reduce ambiguity and unknowns from 2 to 1.
 
 ### 1.2 Architecture Preflight
 
@@ -129,7 +129,7 @@ An inspection of `packages/form/src/`, `packages/core/src/diagnostics.ts`, and `
 
 ### 3.4 Actual Consumer & Ecosystem Gaps
 
-1. **Observability & Devtools Readiness (High Evidence):** Vii Roadmap Phase 3 is *Devtools and explainability foundation* (`vii.trace`, `inspectTrace()`, causal explanations). Form currently relies on duck-typing Core's internal `DiagnosticsRuntime.record()`, misattributes `form.submission.*` events to `"@vii-labs/core"`, and lacks `form.tree.*`, `form.validation.*`, and `form.array.*` lifecycle coverage.
+1. **Observability & Devtools Readiness (High Evidence):** Vii Roadmap Phase 3 is _Devtools and explainability foundation_ (`vii.trace`, `inspectTrace()`, causal explanations). Form currently relies on duck-typing Core's internal `DiagnosticsRuntime.record()`, misattributes `form.submission.*` events to `"@vii-labs/core"`, and lacks `form.tree.*`, `form.validation.*`, and `form.array.*` lifecycle coverage.
 2. **React 19 Server/Form Actions Interop (Moderate Evidence):** React 19 (`19.2.8` is already in `devDependencies` and tested in the packed consumer matrix) makes `<form action={...}>` and `useActionState` standard for progressive enhancement and Next.js Server Actions. Currently, React consumers must bypass native `action` or manually wire `onSubmit`.
 3. **Angular 22+ Signal Forms Coexistence (Moderate Evidence):** Angular 22.1.4 is already in `devDependencies` and the packed consumer matrix. As Angular teams adopt Signal Forms (`@angular/forms/signals` in v21/v22+), they need clarity or a non-breaking bridge to Vii Form without breaking Angular 17.3.12–20 consumers.
 4. **RSC `"use client"` Packaging Marker (Low-Effort Hygiene):** Noted in `FORM_PHASE2_ARCHITECTURE.md` G24 / ADR P2-4 (`"use client"` at React adapter boundary) — currently absent from `packages/form/src/adapters/react/index.ts`.
@@ -147,38 +147,41 @@ An inspection of `packages/form/src/`, `packages/core/src/diagnostics.ts`, and `
 
 ## 4. Phase 3 Candidate Evaluation Matrix
 
-| ID | Candidate | Priority | Architectural Impact | Decision |
-| :--- | :--- | :--- | :--- | :--- |
-| **C1** | Form Diagnostics & Vii Devtools Integration | **P0 (High)** | Moderate (Core RFC/ADR for restricted producer channel + Form Core emission; value-free) | **ACCEPT** (requires Core RFC/ADR alignment before P3b) |
-| **C2** | React 19 Form Actions (`<form action>` / `useActionState` bridge) | **P1 (Medium)** | Low (isolated to `@vii-labs/form/react`; zero Core impact) | **ACCEPT (Provisional)** (pending React 18/19 compatibility review) |
-| **C3** | Angular Signal Forms Interoperability (preserving Angular 17) | **P2 (Low/Medium)** | High build/peer risk if in `./angular`; needs separate subpath or v22+ peer | **DEFER** (Re-evaluate as optional `./angular/signal-forms` only after consumer demand) |
-| **C4** | Consumer-Driven Validation & Ergonomics (`visited`, per-rule triggers, codecs) | **P2 (Low)** | Moderate Core surface expansion; risks bundle budget | **DEFER** (Wait for external alpha consumer friction) |
-| **C5** | Framework Interop & Lifecycle Hygiene (RSC `"use client"`, `aria-errormessage`, `select[multiple]`) | **P1 (Medium)** | Minimal (`"use client"` in `/react`); `select[multiple]` stays rejected | **PARTIAL ACCEPT** (`"use client"` Accept; `aria-errormessage` & `select[multiple]` Defer/Reject) |
-| **C6** | Package Publication & Stability Graduation (`preview` -> `stable`) | **Separate Gate** | Governance/release only (`FORM_RELEASE_GATE.md` Stage B) | **DEFER** (Owned by explicit maintainer release approval, not P3 runtime) |
+| ID     | Candidate                                                                                           | Priority            | Architectural Impact                                                                     | Decision                                                                                          |
+| :----- | :-------------------------------------------------------------------------------------------------- | :------------------ | :--------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
+| **C1** | Form Diagnostics & Vii Devtools Integration                                                         | **P0 (High)**       | Moderate (Core RFC/ADR for restricted producer channel + Form Core emission; value-free) | **ACCEPT** (requires Core RFC/ADR alignment before P3b)                                           |
+| **C2** | React 19 Form Actions (`<form action>` / `useActionState` bridge)                                   | **P1 (Medium)**     | Low (isolated to `@vii-labs/form/react`; zero Core impact)                               | **ACCEPT (Provisional)** (pending React 18/19 compatibility review)                               |
+| **C3** | Angular Signal Forms Interoperability (preserving Angular 17)                                       | **P2 (Low/Medium)** | High build/peer risk if in `./angular`; needs separate subpath or v22+ peer              | **DEFER** (Re-evaluate as optional `./angular/signal-forms` only after consumer demand)           |
+| **C4** | Consumer-Driven Validation & Ergonomics (`visited`, per-rule triggers, codecs)                      | **P2 (Low)**        | Moderate Core surface expansion; risks bundle budget                                     | **DEFER** (Wait for external alpha consumer friction)                                             |
+| **C5** | Framework Interop & Lifecycle Hygiene (RSC `"use client"`, `aria-errormessage`, `select[multiple]`) | **P1 (Medium)**     | Minimal (`"use client"` in `/react`); `select[multiple]` stays rejected                  | **PARTIAL ACCEPT** (`"use client"` Accept; `aria-errormessage` & `select[multiple]` Defer/Reject) |
+| **C6** | Package Publication & Stability Graduation (`preview` -> `stable`)                                  | **Separate Gate**   | Governance/release only (`FORM_RELEASE_GATE.md` Stage B)                                 | **DEFER** (Owned by explicit maintainer release approval, not P3 runtime)                         |
 
 ### Detailed Candidate Analysis
 
 #### C1: Form Diagnostics & Integration with Vii Devtools — **ACCEPT (Priority: P0, requires Core RFC/ADR)**
+
 - **Benefits:** Eliminates the fragile `"record" in diag` duck-typing in `packages/form/src/submission/state-machine.ts`; fixes `package` attribution (`"@vii-labs/form"` instead of `"@vii-labs/core"`); aligns Form with Vii Roadmap Phase 3 (`vii.trace` `0.1`, `inspectTrace()`); extends value-free causal visibility to `form.tree.*`, `form.validation.*`, and `form.array.*` lifecycles.
 - **Risks:** Adding a public producer seam to `@vii-labs/core` touches Core (which had zero modifications in Form Phase 1–2) and, if exposed as an unrestricted emitter, could let arbitrary callers spoof Core/security event types or leak sensitive payloads. Must preserve Core's `off` mode zero-overhead budget ($\le 20\%$) and `production-safe` redaction.
 - **Architectural Impact:** Introduces a restricted, schema-bound `DiagnosticsChannel` (see §5.4 and RFC 0025) so official packages emit `DiagnosticEvent`s with declared `package` labels and exact payload schemas. Public `causeId` linking is deferred.
 - **Alternatives:**
-  1. *Unrestricted `diagnostics.record(type, payload)` on public `Diagnostics`:* Rejected — allows arbitrary callers to spoof `"@vii-labs/core"` or `"security.event"`, emit unbounded payloads, or bypass `production-safe` redaction.
-  2. *Domain-specific `recordFormEvent()` on Core (like `recordSecurity`):* Rejected — couples `@vii-labs/core` to Form domain vocabulary, violating Core's Form-ignorant boundary.
-  3. *Form-local event emitter:* Rejected — fragments tracing and cannot correlate Form events with Core `Scope`/`State`/`Batch` events in `vii.trace`.
-  4. *Keep duck-typing `DiagnosticsRuntime`:* Rejected — breaks TypeScript encapsulation and misattributes events to `"@vii-labs/core"`.
+  1. _Unrestricted `diagnostics.record(type, payload)` on public `Diagnostics`:_ Rejected — allows arbitrary callers to spoof `"@vii-labs/core"` or `"security.event"`, emit unbounded payloads, or bypass `production-safe` redaction.
+  2. _Domain-specific `recordFormEvent()` on Core (like `recordSecurity`):_ Rejected — couples `@vii-labs/core` to Form domain vocabulary, violating Core's Form-ignorant boundary.
+  3. _Form-local event emitter:_ Rejected — fragments tracing and cannot correlate Form events with Core `Scope`/`State`/`Batch` events in `vii.trace`.
+  4. _Keep duck-typing `DiagnosticsRuntime`:_ Rejected — breaks TypeScript encapsulation and misattributes events to `"@vii-labs/core"`.
 - **Recommendation:** **ACCEPT** as the primary Phase 3 slice, gated on Core RFC/ADR approval for the restricted `DiagnosticsChannel` seam.
 
 #### C2: React 19 Form Actions Integration — **ACCEPT (Provisional, Priority: P1)**
+
 - **Benefits:** Enables idiomatic React 19 `<form action={...}>` and `useActionState` progressive-enhancement workflows while preserving Vii Form as the canonical client validation/state engine (Model A submission, Raw/Value retention, ServerIssue routing).
 - **Risks:** React 18 compatibility must not break (`@vii-labs/form` supports `react >= 18.0.0`, and React 18 lacks `useActionState` / `<form action={fn}>` transition semantics). Mixing React's `isPending` with Form's `submitting` or non-JS progressive enhancement expectations can create dual sources of truth or subtle hydration/SSR mismatches if not reviewed.
 - **Architectural Impact:** Strictly isolated to `@vii-labs/form/react`. Zero Form Core changes. Exact hook/component signature remains **unapproved** pending a dedicated React 18/19 compatibility review.
 - **Alternatives:**
-  1. *Let consumers manually write `onSubmit` + `startTransition`:* Works today, but causes boilerplate and misses `formAction` / `useFormStatus` integration.
-  2. *Replace Model A `SubmissionCoordinator` with React `useActionState`:* Rejected — violates headless Core ownership and breaks Angular/Vue/Vanilla parity.
+  1. _Let consumers manually write `onSubmit` + `startTransition`:_ Works today, but causes boilerplate and misses `formAction` / `useFormStatus` integration.
+  2. _Replace Model A `SubmissionCoordinator` with React `useActionState`:_ Rejected — violates headless Core ownership and breaks Angular/Vue/Vanilla parity.
 - **Recommendation:** **ACCEPT (Provisional)** as a bounded React adapter slice, gated on a dedicated React 18/19 compatibility review, 100% React 18.3.1 packed-consumer compatibility, and bundle budget ($\le 7,000$ B min / $\le 2,000$ B gzip).
 
 #### C3: Angular Signal Forms Interoperability (Preserving Angular 17) — **DEFER (Priority: P2)**
+
 - **Benefits:** Would allow Angular 21/22+ apps using `@angular/forms/signals` (`form()`, `Field`, `Schema`) to interoperate with Vii Form's headless tree or Standard Schema / Raw-Value pipeline.
 - **Risks:**
   1. Angular Signal Forms (`@angular/forms/signals`) require Angular 21+ (stable in v22+). Importing them in `@vii-labs/form/angular` breaks Angular 17.3.12–20 builds unless isolated to a separate subpath (e.g., `./angular/signal-forms`) and compiled with conditional/v22+ tooling.
@@ -186,11 +189,12 @@ An inspection of `packages/form/src/`, `packages/core/src/diagnostics.ts`, and `
   3. Zero demonstrated Vii consumer demand today; Angular 17–22 consumers already pass cleanly with Signals + `[viiField]` + CVA.
 - **Architectural Impact:** High build/packaging complexity (`tsconfig.angular.build.json`, `api-surface.json`, packed consumer matrix for v17 vs v22) for an unvalidated consumer need.
 - **Alternatives:**
-  1. *Separate `./angular/signal-forms` subpath with `@angular/forms >= 22.0.0` peer:* Cleanest technical path if future demand materializes.
-  2. *Keep `[viiField]` + `ViiControlValueAccessor` + `createAngularField`:* Zero-risk, works identically across Angular 17.3.12 through 22.1.4+.
+  1. _Separate `./angular/signal-forms` subpath with `@angular/forms >= 22.0.0` peer:_ Cleanest technical path if future demand materializes.
+  2. _Keep `[viiField]` + `ViiControlValueAccessor` + `createAngularField`:_ Zero-risk, works identically across Angular 17.3.12 through 22.1.4+.
 - **Recommendation:** **DEFER** until an actual Angular 22+ consumer demonstrates a concrete gap that `createAngularField` + `[viiField]` + CVA cannot solve.
 
 #### C4: Consumer-Driven Validation & Ergonomics Improvements — **DEFER (Priority: P2)**
+
 - **Evaluated sub-items:** `visited` field status, per-rule `triggers` filter, invertible parser/formatter codecs, array item-level helper sugar, two-arg `field.reset(val, raw)`.
 - **Benefits:** Minor DX convenience for specialized UIs (e.g., showing errors only after focus-visit, or formatting currency on blur).
 - **Risks:** Every field-level signal added to `createField` multiplies memory and bundle size (`createFieldOnly` is currently 15,997 B / 18,000 B budget — only ~2 kB headroom!). Adding invertible codecs before Vii Schema exists risks building a throwaway codec layer (violating G6).
@@ -198,11 +202,13 @@ An inspection of `packages/form/src/`, `packages/core/src/diagnostics.ts`, and `
 - **Recommendation:** **DEFER** until real external alpha consumers report measurable friction that existing `context.trigger` and adapter composition cannot handle.
 
 #### C5: Framework Interoperability & Lifecycle Concerns — **PARTIAL ACCEPT (Priority: P1)**
+
 - **`"use client"` directive on `@vii-labs/form/react`:** **ACCEPT.** Trivial, zero runtime overhead, prevents Next.js App Router / RSC build errors when importing React hooks from a barrel. (Must verify bundle/tree-shaking and `removeComments` interaction so `"use client"` is preserved in `dist/adapters/react/index.js`).
 - **`aria-errormessage` in Vanilla adapter:** **DEFER.** `aria-describedby` + `aria-invalid` already achieves 0 WCAG 2.2 AA Axe violations across Chromium, Firefox, and WebKit, and `aria-errormessage` still has inconsistent screen-reader support compared to `aria-describedby`.
 - **`select[multiple]`:** **REJECT** (reaffirm ADR P2-5).
 
 #### C6: Package Publication & Stability Graduation — **DEFER (Separate Governance Gate)**
+
 - **Assessment:** `@vii-labs/form` is Preview-ready (`P2h`), but publication (`Stage B` of `FORM_RELEASE_GATE.md`) and `preview -> stable` promotion are explicit maintainer governance decisions, not Phase 3 engineering slices.
 
 ---
@@ -253,11 +259,11 @@ flowchart TB
 
 ### 5.2 DDD Bounded Contexts & Ubiquitous Language
 
-| Bounded Context | Owns | Does NOT Own | Key Ubiquitous Terms |
-| :--- | :--- | :--- | :--- |
-| **Form** (`@vii-labs/form`) | Field tree state, Raw/Domain pipeline, validation waves, Model A submission, server issue routing | UI rendering, DOM focus, network transport, trace storage/export | `FieldState`, `FieldGroup`, `FieldArray`, `FormInstance`, `RawValue`, `DomainValue`, `ParseIssue`, `ValidationIssue`, `ServerIssue`, `SubmissionStatus` |
-| **Diagnostics** (`@vii-labs/core`) | `vii.trace` `0.1` envelope, ring buffer, `mode` (`off` / `development` / `production-safe`), redaction, `DiagnosticSink` | Form domain semantics, UI devtools rendering | `Diagnostics`, `DiagnosticsMode`, `DiagnosticEvent`, `DiagnosticTrace`, `DiagnosticsChannel` *(proposed)*, `traceId`, `causeId` |
-| **Framework Adapters** (`./react`, `./vanilla`, `./angular`, `./vue`) | Framework reactivity projection, DOM/directive/CVA bindings, focus orchestration, React 19 Action bridge | Canonical form state, validation rules, domain tree lifecycle | `Controller`, `FormAction` *(proposed)*, `ViiFieldDirective`, `ViiControlValueAccessor`, `vViiField`, `VanillaFormBinding` |
+| Bounded Context                                                       | Owns                                                                                                                     | Does NOT Own                                                     | Key Ubiquitous Terms                                                                                                                                    |
+| :-------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Form** (`@vii-labs/form`)                                           | Field tree state, Raw/Domain pipeline, validation waves, Model A submission, server issue routing                        | UI rendering, DOM focus, network transport, trace storage/export | `FieldState`, `FieldGroup`, `FieldArray`, `FormInstance`, `RawValue`, `DomainValue`, `ParseIssue`, `ValidationIssue`, `ServerIssue`, `SubmissionStatus` |
+| **Diagnostics** (`@vii-labs/core`)                                    | `vii.trace` `0.1` envelope, ring buffer, `mode` (`off` / `development` / `production-safe`), redaction, `DiagnosticSink` | Form domain semantics, UI devtools rendering                     | `Diagnostics`, `DiagnosticsMode`, `DiagnosticEvent`, `DiagnosticTrace`, `DiagnosticsChannel` _(proposed)_, `traceId`, `causeId`                         |
+| **Framework Adapters** (`./react`, `./vanilla`, `./angular`, `./vue`) | Framework reactivity projection, DOM/directive/CVA bindings, focus orchestration, React 19 Action bridge                 | Canonical form state, validation rules, domain tree lifecycle    | `Controller`, `FormAction` _(proposed)_, `ViiFieldDirective`, `ViiControlValueAccessor`, `vViiField`, `VanillaFormBinding`                              |
 
 ### 5.3 Dependency Direction
 
@@ -281,7 +287,7 @@ No framework adapter may import another adapter or Core internals. `@vii-labs/co
 
 Rather than exposing an unrestricted `diagnostics.record(type, payload)` method on `Diagnostics` (which would allow arbitrary callers to spoof `"@vii-labs/core"` or `"security.event"`, emit unbounded payloads, or bypass redaction), `@vii-labs/core` should provide a **namespace- and package-bound channel** (requiring a Core RFC/ADR before P3b implementation):
 
-The normative P3b contract is RFC 0025. The sketch below is aligned with that Draft RFC and is not an accepted API.
+The normative P3b contract is RFC 0025. The sketch below is aligned with that Accepted RFC.
 
 ```ts
 // @vii-labs/core (Proposed — RFC 0025 Draft / ADR 0004 Proposed)
@@ -293,14 +299,12 @@ export interface DiagnosticsChannelOptions {
 
 export interface DiagnosticsChannel {
   readonly isActive: boolean;
-  emit(
-    eventName: string,
-    payload: Readonly<Record<string, boolean | number | string>>,
-  ): void;
+  emit(eventName: string, payload: Readonly<Record<string, boolean | number | string>>): void;
 }
 ```
 
 **Governance & Contract Rules for `DiagnosticsChannel`:**
+
 - **Responsibility split:** Core owns envelope fields and structural validation. Form owns `form.*` names and exact payload schemas. Core does not treat regexes, length limits, or primitive types as privacy controls.
 - **Package label:** `DiagnosticEvent.package` records the channel's declared label (`"@vii-labs/form"`). The allowlist is not authentication of the caller inside one JavaScript runtime.
 - **Payload restrictions:** only schema-declared keys; booleans; safe-integer counts in declared ranges; exact enum members. No `value`, `rawValue`, issue messages, field labels, or `Error.name`.
@@ -310,9 +314,10 @@ export interface DiagnosticsChannel {
 - **ESM compatibility:** Form must detect `createDiagnosticsChannel` through a namespace import. A static named import of a missing export fails before `try/catch`. Packed Form must be tested with real published Core `0.1.0-experimental.2`.
 - **Disabled-Mode Behavior (`mode === "off"`):** `channel.isActive` is `false` and `channel.emit(...)` is a no-op.
 - **Rejected vs dropped:** schema failures are rejected and do not increment `droppedEvents`. `droppedEvents` remains ring-buffer overflow only.
-- **RFC/ADR Requirement:** RFC 0025 remains Draft and ADR 0004 remains Proposed until owner acceptance.
+- **RFC/ADR Requirement:** RFC 0025 and ADR 0004 were accepted on 2026-12-24. Acceptance is not implementation evidence.
 
 In `@vii-labs/form`, an internal `FormDiagnosticsEmitter` consumes the channel:
+
 - **Existing `form.submission.*` events:** `started`, `validation_blocked`, `submitting`, `succeeded`, `failed`, `cancelled`. `duplicatePolicy: "drop"` emits no event and does not cancel the active revision. Supersede/cancel/dispose emit at most one `cancelled` terminal event per revision.
 - **New lifecycle coverage:** exact schemas in RFC 0025 for `form.tree.*`, wave-level `form.validation.*`, and `form.array.mutated`.
 
@@ -425,24 +430,24 @@ sequenceDiagram
 
 ## 8. Verification & Acceptance Matrix (For Future Implementation Slices)
 
-| Criterion / Risk | Required Evidence | Target Slice |
-| :--- | :--- | :--- |
-| Core RFC/ADR for restricted `DiagnosticsChannel` | Approved Core RFC/ADR + Core unit tests for namespace, `package` attribution, and `mode === "off"` no-op | P3b |
-| Zero duck-typing of Core `DiagnosticsRuntime` | Static typecheck (`pnpm typecheck`) + removal of `"record" in diag` cast | P3b |
-| Value-free `form.*` trace events & `package: "@vii-labs/form"` | Unit tests in `diagnostics-privacy.test.ts` + `inspectTrace()` integration test | P3b |
-| Zero overhead when diagnostics `off` or omitted | `pnpm --filter @vii-labs/form run performance` (41/41 HARD gates) + Core diagnostics `off` budget | P3b, P3c |
-| React 18/19 compatibility review & Action bridge | Written compatibility review + unit tests + Playwright real-browser test + React 18 & 19 packed consumers | P3c |
-| `"use client"` preserved in emitted React adapter JS | Package boundary test inspecting `dist/adapters/react/index.js` | P3c |
-| Cross-browser & WCAG 2.2 AA continuity | `pnpm test:browser` (Chromium, Firefox, WebKit — 0 Axe violations) | P3b, P3c |
+| Criterion / Risk                                               | Required Evidence                                                                                         | Target Slice |
+| :------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- | :----------- |
+| Core RFC/ADR for restricted `DiagnosticsChannel`               | Approved Core RFC/ADR + Core unit tests for namespace, `package` attribution, and `mode === "off"` no-op  | P3b          |
+| Zero duck-typing of Core `DiagnosticsRuntime`                  | Static typecheck (`pnpm typecheck`) + removal of `"record" in diag` cast                                  | P3b          |
+| Value-free `form.*` trace events & `package: "@vii-labs/form"` | Unit tests in `diagnostics-privacy.test.ts` + `inspectTrace()` integration test                           | P3b          |
+| Zero overhead when diagnostics `off` or omitted                | `pnpm --filter @vii-labs/form run performance` (41/41 HARD gates) + Core diagnostics `off` budget         | P3b, P3c     |
+| React 18/19 compatibility review & Action bridge               | Written compatibility review + unit tests + Playwright real-browser test + React 18 & 19 packed consumers | P3c          |
+| `"use client"` preserved in emitted React adapter JS           | Package boundary test inspecting `dist/adapters/react/index.js`                                           | P3c          |
+| Cross-browser & WCAG 2.2 AA continuity                         | `pnpm test:browser` (Chromium, Firefox, WebKit — 0 Axe violations)                                        | P3b, P3c     |
 
 ---
 
 ## 9. Proposed Phase 3 Roadmap & Slices
 
-1. **P3a — Discovery & System Design** *(Merged as PR #208; design remains Proposed)*
+1. **P3a — Discovery & System Design** _(Merged as PR #208; design remains Proposed)_
    - **Stop Condition:** `DESIGN.md` reviewed and approved by owner.
-2. **P3b — Form Diagnostics & `vii.trace` Producer Integration** *(Architecture gate in PR #211; implementation not authorized)*
-   - **Dependencies:** Owner approval of this design, Draft RFC 0025, and Proposed ADR 0004. Form publication also depends on a later Core release that exports `createDiagnosticsChannel`.
+2. **P3b — Form Diagnostics & `vii.trace` Producer Integration** _(Owner-approved 2026-12-24; implementation in review)_
+   - **Dependencies:** Owner approval of this design, RFC 0025, and ADR 0004. Form publication also depends on a later Core release that exports `createDiagnosticsChannel`.
    - **Scope:** Public `createDiagnosticsChannel` on `@vii-labs/core`; `FormDiagnosticsEmitter` in `@vii-labs/form` emitting schema-validated value-free events; `inspectTrace()` verification; 41/41 performance gates.
    - **Stop Condition:** Duck-typing removed, privacy sentinel & `inspectTrace()` tests pass, all 41 HARD gates pass. Implementation must not start from this documentation PR.
 3. **P3c — React 19 Form Actions & RSC Boundary Hygiene**
@@ -463,7 +468,7 @@ sequenceDiagram
 - [x] All required Phase 3 candidates evaluated with benefits, risks, architectural impact, alternatives, priority, and explicit Accept/Defer/Reject decision.
 - [x] Small-core strategy and DDD bounded contexts / dependency direction preserved.
 - [x] Zero production code, package versions, Changesets, dependencies, or public APIs modified.
-- [ ] Explicit owner approval obtained before starting P3b.
+- [x] Explicit owner approval obtained before starting P3b (2026-12-24).
 
 ---
 
@@ -474,13 +479,13 @@ P3a listed these questions. Section 12 records P3b recommended answers. None of 
 1. **Core `DiagnosticsChannel` RFC/ADR & Shape:** Should `@vii-labs/core` expose `diagnostics.channel({ package, namespace })` directly on `Diagnostics` or via a separate `createDiagnosticsChannel(diagnostics, options)` helper, and what Core RFC/ADR will authorize the `DiagnosticEvent.package` attribution change?
 2. **P3b Validation Event Granularity:** Should `form.validation.*` events be emitted per validation wave (root/field trigger) only, or also per individual rule execution in `development` mode? (Recommendation: wave-level only to avoid noisy traces on 1,000-field forms).
 3. **P3c React 18/19 Compatibility Review:** Before locking any hook signature (`useFormAction` vs `<Form>` vs `useActionState` opt-in), complete the dedicated React 18/19 compatibility review covering `react >= 18.0.0`, `isPending` vs `submitting`, and SSR/progressive enhancement semantics.
-4. **Publication Timing:** Should Stage B publication of `@vii-labs/form` (`0.2.0` or `0.2.0-preview.0`) happen from the current P2h Preview baseline *before* P3b begins, or after Phase 3 completes?
+4. **Publication Timing:** Should Stage B publication of `@vii-labs/form` (`0.2.0` or `0.2.0-preview.0`) happen from the current P2h Preview baseline _before_ P3b begins, or after Phase 3 completes?
 
 ---
 
 ## 12. P3b Architecture Gate — Diagnostics & Trace Integration
 
-This section is the P3b design record. It updates this P3a document instead of creating a second design tree. RFC 0025 and ADR 0004 remain Draft/Proposed.
+This section is the P3b design record. It updates this P3a document instead of creating a second design tree. On 2026-12-24 the owner approved this design, RFC 0025, and ADR 0004 for P3b implementation.
 
 ### 12.1 Task Triage
 
@@ -533,33 +538,33 @@ Observed on current `main` after PR #210:
 
 P3a text that described only `started`/`cancelled` is superseded by this audit: six submission event types are already emitted.
 
-### 12.4 Grilling record (recommendations, not owner answers)
+### 12.4 Grilling record (owner-approved 2026-12-24)
 
-The owner task asked for recommended decisions, not silent approval. Shared understanding for implementation still requires owner confirmation.
+The owner confirmed the recommended answers below on 2026-12-24.
 
-| ID | Question | Recommended answer |
-| --- | --- | --- |
-| Q1 | Factory shape? | Standalone `createDiagnosticsChannel()` |
-| Q2 | May Core learn Form event names? | No. Core validates structure; Form owns schemas |
-| Q3 | Package/namespace contract? | Finite label allowlist; P3b only `@vii-labs/form` + `form`; not authentication |
-| Q8 | Public `causeId` in P3b? | Defer; no id-history retention |
-| Q9 | Factory failure? | Disable diagnostics; Form continues |
-| Q4 | Validation event granularity? | Wave-level only |
-| Q5 | Keep `vii.trace` `0.1`? | Yes, if P3b `inspectTrace()` proof passes |
-| Q6 | React 19 Actions in P3b? | No. Remain P3c |
-| Q7 | Publish Form in P3b? | No. Separate gate after P3d |
+| ID  | Question                         | Recommended answer                                                             |
+| --- | -------------------------------- | ------------------------------------------------------------------------------ |
+| Q1  | Factory shape?                   | Standalone `createDiagnosticsChannel()`                                        |
+| Q2  | May Core learn Form event names? | No. Core validates structure; Form owns schemas                                |
+| Q3  | Package/namespace contract?      | Finite label allowlist; P3b only `@vii-labs/form` + `form`; not authentication |
+| Q8  | Public `causeId` in P3b?         | Defer; no id-history retention                                                 |
+| Q9  | Factory failure?                 | Disable diagnostics; Form continues                                            |
+| Q4  | Validation event granularity?    | Wave-level only                                                                |
+| Q5  | Keep `vii.trace` `0.1`?          | Yes, if P3b `inspectTrace()` proof passes                                      |
+| Q6  | React 19 Actions in P3b?         | No. Remain P3c                                                                 |
+| Q7  | Publish Form in P3b?             | No. Separate gate after P3d                                                    |
 
 ### 12.5 Alternatives
 
-| Alternative | Why not recommended |
-| --- | --- |
+| Alternative                    | Why not recommended                             |
+| ------------------------------ | ----------------------------------------------- |
 | Public unrestricted `record()` | Spoofs Core/security events; unbounded payloads |
-| `diagnostics.channel()` | Workable, but widens every collector consumer |
-| `recordFormEvent()` on Core | Couples Core to Form |
-| Form-local emitter | Splits traces from Scope/State/Batch |
-| Keep duck-typing | Encapsulation break and misattribution |
-| `package: string` | Package spoofing |
-| Immediate `vii.trace` `0.2` | No current consumer requires a version bump |
+| `diagnostics.channel()`        | Workable, but widens every collector consumer   |
+| `recordFormEvent()` on Core    | Couples Core to Form                            |
+| Form-local emitter             | Splits traces from Scope/State/Batch            |
+| Keep duck-typing               | Encapsulation break and misattribution          |
+| `package: string`              | Package spoofing                                |
+| Immediate `vii.trace` `0.2`    | No current consumer requires a version bump     |
 
 ### 12.6 Component view (P3b proposed)
 
@@ -632,17 +637,17 @@ sequenceDiagram
 
 Diagnostics execute in one JavaScript runtime. A package allowlist labels a channel; it does not authenticate the caller.
 
-| Threat | Control |
-| --- | --- |
-| Event/package spoofing | Declared label cannot be `@vii-labs/core`; reserved types blocked. Same-runtime hostile code can still create a labeled channel |
-| Core/security event forgery | Channel cannot emit `security.event`; that type remains `recordSecurity()` only |
-| Unsupported or hostile collector objects | Form catches factory failure and disables diagnostics; business behavior unchanged |
-| Payload / event-name leakage | Exact schemas, allowed keys, finite enums, numeric ranges. Regex and length limits are not privacy controls |
-| Getters / Proxy / inspection throws | Own data descriptors only; exceptions reject the event and never enter Form |
-| Prototype pollution | Reject inherited keys and `__proto__` / `constructor` / `prototype`; copy accepted values |
-| Malformed payloads / resource exhaustion | Exact key sets, numeric caps, existing ring buffer |
-| Diagnostic sink errors | Existing isolation; emit never throws into Form |
-| `causeId` leakage | Public `causeId` linking deferred; P3b channel events omit `causeId` |
+| Threat                                   | Control                                                                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Event/package spoofing                   | Declared label cannot be `@vii-labs/core`; reserved types blocked. Same-runtime hostile code can still create a labeled channel |
+| Core/security event forgery              | Channel cannot emit `security.event`; that type remains `recordSecurity()` only                                                 |
+| Unsupported or hostile collector objects | Form catches factory failure and disables diagnostics; business behavior unchanged                                              |
+| Payload / event-name leakage             | Exact schemas, allowed keys, finite enums, numeric ranges. Regex and length limits are not privacy controls                     |
+| Getters / Proxy / inspection throws      | Own data descriptors only; exceptions reject the event and never enter Form                                                     |
+| Prototype pollution                      | Reject inherited keys and `__proto__` / `constructor` / `prototype`; copy accepted values                                       |
+| Malformed payloads / resource exhaustion | Exact key sets, numeric caps, existing ring buffer                                                                              |
+| Diagnostic sink errors                   | Existing isolation; emit never throws into Form                                                                                 |
+| `causeId` leakage                        | Public `causeId` linking deferred; P3b channel events omit `causeId`                                                            |
 
 Current Form `reason: err.name` is an observed privacy gap. P3b implementation must replace it with finite tokens.
 
@@ -694,18 +699,19 @@ The next implementation PR, after explicit owner approval, must:
 
 ### 12.13 Verification matrix for this docs PR
 
-| Criterion | Evidence |
-| --- | --- |
-| No production code change | Diff contains docs/RFC/ADR/state/handoff only |
-| RFC/ADR remain unaccepted | Status Draft / Proposed |
-| Design updates existing P3a record | This file §12 |
-| Stop before implementation | No `packages/*/src` edits |
+| Criterion                          | Evidence                                      |
+| ---------------------------------- | --------------------------------------------- |
+| No production code change          | Diff contains docs/RFC/ADR/state/handoff only |
+| RFC/ADR remain unaccepted          | Status Draft / Proposed                       |
+| Design updates existing P3a record | This file §12                                 |
+| Stop before implementation         | No `packages/*/src` edits                     |
 
-### 12.14 Open questions for owner review
+### 12.14 Owner decisions (2026-12-24)
 
-1. Accept standalone `createDiagnosticsChannel`?
-2. Accept P3b allowlist of only `@vii-labs/form` as a label, not authentication?
-3. Accept wave-level validation events only?
-4. Confirm public `causeId` linking stays deferred?
-5. Confirm rejected events do not increment `droppedEvents`?
-6. Confirm Form publication stays after P3d and after a Core release that exports the factory?
+1. Standalone `createDiagnosticsChannel()` is accepted.
+2. The P3b allowlist contains only `@vii-labs/form` as a label, not authentication.
+3. Validation events are wave-level only.
+4. Public `causeId` linking stays deferred.
+5. Rejected events do not increment `droppedEvents`.
+6. Form publication stays after P3d and after a Core release that exports the factory.
+7. `vii.trace` `0.1` is retained if P3b compatibility evidence confirms it.

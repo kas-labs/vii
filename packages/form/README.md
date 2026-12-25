@@ -7,7 +7,7 @@ Preview reactive headless form state and validation engine for the Vii ecosystem
 **Preview (Phase 2 product development complete; publication deferred)**
 
 - **Stability Classification:** `preview` (under [`docs/governance/API_STABILITY.md`](../../docs/governance/API_STABILITY.md)). Usable and documented; still subject to refinement. Not Stable.
-- **Phase status:** Phase 2 product development complete (P2a–P2h). Preview readiness confirmed.
+- **Phase status:** Phase 2 product development complete (P2a–P2h). Preview readiness confirmed. P3b diagnostics integration is implemented against the workspace Core channel and remains unpublished.
 - **Publication Status:** **Private / Unpublished.** Publication remains strictly deferred pending explicit maintainer release approval (`"private": true` in `package.json`). Version remains `0.1.0-experimental.1`.
 - **Public API (current, from `api-surface.json`):** 35 runtime exports and 93 public named types across 5 entrypoints (root 7/50, React 7/12, Vanilla 4/9, Angular 8/9, Vue 9/13).
 
@@ -478,10 +478,7 @@ import {
   type OnDestroy,
   type OnInit,
 } from "@angular/core";
-import {
-  ViiControlValueAccessor,
-  ViiFieldDirective,
-} from "@vii-labs/form/angular";
+import { ViiControlValueAccessor, ViiFieldDirective } from "@vii-labs/form/angular";
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from "@angular/forms";
 import type { FieldState } from "@vii-labs/form";
 
@@ -508,14 +505,22 @@ export class MyViiInput implements ControlValueAccessor, OnInit, OnDestroy {
     this.bridge = new ViiControlValueAccessor(this.field, { destroyRef: this.destroyRef });
   }
 
-  writeValue(value: unknown) { this.bridge?.writeValue(value); }
-  registerOnChange(fn: (value: string) => void) { this.bridge?.registerOnChange(fn); }
-  registerOnTouched(fn: () => void) { this.bridge?.registerOnTouched(fn); }
+  writeValue(value: unknown) {
+    this.bridge?.writeValue(value);
+  }
+  registerOnChange(fn: (value: string) => void) {
+    this.bridge?.registerOnChange(fn);
+  }
+  registerOnTouched(fn: () => void) {
+    this.bridge?.registerOnTouched(fn);
+  }
   setDisabledState(isDisabled: boolean) {
     this.bridge?.setDisabledState(isDisabled);
     this.presentationDisabled = isDisabled;
   }
-  ngOnDestroy() { this.bridge?.dispose(); }
+  ngOnDestroy() {
+    this.bridge?.dispose();
+  }
 }
 ```
 

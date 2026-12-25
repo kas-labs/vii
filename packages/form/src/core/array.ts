@@ -1,4 +1,5 @@
 import { batch, computed, createScope, state, type Scope } from "@vii-labs/core";
+import { notifyArrayMutation, notifyUnregisteredChild } from "../diagnostics/runtime.js";
 import type { ServerIssue } from "../submission/types.js";
 import type { FieldIssue, ValidationTriggerMode } from "../validation/types.js";
 import {
@@ -9,7 +10,15 @@ import {
 import { ArrayBaselineTracker } from "./array-baseline.js";
 import { assertIntegerIndex, validateNode } from "./array-operations.js";
 import type { CreateFieldArrayOptions, FieldArray, FieldArrayItem } from "./array-types.js";
-import { attachInternalNode, type FormNodeInternal, type NodeOwnership } from "./internal.js";
+import {
+  appendIssues,
+  attachInternalNode,
+  collectThenable,
+  prefixIssues,
+  settleValidation,
+  type FormNodeInternal,
+  type NodeOwnership,
+} from "./internal.js";
 import type { FormNode, FormRawValueFor, FormValueFor } from "./tree-types.js";
 
 /**
@@ -147,22 +156,18 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       const collected: FieldIssue[] = [];
       const items = itemsState.get();
       for (let i = 0; i < items.length; i++) {
-        const childIssues = items[i]!.node.issues.get();
-        for (let j = 0; j < childIssues.length; j++) {
-          const iss = childIssues[j]!;
-          const prefix = [i, ...(iss.path ?? [])];
-          collected.push({ ...iss, path: Object.freeze(prefix) });
-        }
+        prefixIssues(collected, i, items[i]!.node.issues.get());
       }
-      const ownServer = serverIssuesState.get();
-      for (let i = 0; i < ownServer.length; i++) {
-        collected.push(ownServer[i]!);
-      }
+      appendIssues(collected, serverIssuesState.get());
       return Object.freeze(collected);
     }),
   );
 
-  const insert = (index: number, node: TItemNode): FieldArrayItem<TItemNode> => {
+  const insert = (
+    index: number,
+    node: TItemNode,
+    operation: "append" | "prepend" | "insert" = "insert",
+  ): FieldArrayItem<TItemNode> => {
     assertActive();
     const current = itemsState.get();
     assertIntegerIndex(index, current.length, true);
@@ -182,8 +187,7 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       next.splice(index, 0, item);
       itemsState.set(Object.freeze(next));
     });
-    internal.notifyMutation?.();
-
+    noteArray(operation);
     return item;
   };
 
@@ -200,7 +204,8 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       itemsState.set(Object.freeze(next));
       baselineTracker.handleItemRemoval(item, itemScope, scopesMap);
     });
-    internal.notifyMutation?.();
+    notifyUnregisteredChild(item.node);
+    noteArray("remove");
   };
 
   const move = (fromIndex: number, toIndex: number): void => {
@@ -215,7 +220,7 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       next.splice(toIndex, 0, item);
       itemsState.set(Object.freeze(next));
     });
-    internal.notifyMutation?.();
+    noteArray("move");
   };
 
   const swap = (indexA: number, indexB: number): void => {
@@ -231,7 +236,7 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       next[indexB] = itemA;
       itemsState.set(Object.freeze(next));
     });
-    internal.notifyMutation?.();
+    noteArray("swap");
   };
 
   const clear = (): void => {
@@ -242,11 +247,11 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       itemsState.set(Object.freeze([]));
       for (let i = 0; i < current.length; i++) {
         const item = current[i]!;
-        const itemScope = scopesMap.get(item.id);
-        baselineTracker.handleItemRemoval(item, itemScope, scopesMap);
+        baselineTracker.handleItemRemoval(item, scopesMap.get(item.id), scopesMap);
+        notifyUnregisteredChild(item.node);
       }
     });
-    internal.notifyMutation?.();
+    noteArray("clear");
   };
 
   const validate = (
@@ -256,25 +261,27 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
     const current = itemsState.get();
     const promises: Promise<readonly FieldIssue[]>[] = [];
     for (let i = 0; i < current.length; i++) {
-      const res = validateNode(current[i]!.node, trigger);
-      if (res && typeof (res as Promise<unknown>).then === "function") {
-        promises.push(res as Promise<readonly FieldIssue[]>);
-      }
+      collectThenable(promises, validateNode(current[i]!.node, trigger));
     }
-    if (promises.length > 0) {
-      return Promise.all(promises).then(() => issuesComputed.get());
-    }
-    return issuesComputed.get();
+    return settleValidation(promises, issuesComputed);
   };
 
   const reset = (): void => {
     assertActive();
+    const current = itemsState.get();
     batch(() => {
       serverIssuesState.set([]);
-      const current = itemsState.get();
       const restored = baselineTracker.performReset(current, scopesMap);
       itemsState.set(restored);
     });
+    if (internal.diag)
+      for (let i = 0; i < current.length; i++) notifyUnregisteredChild(current[i]!.node);
+    notifyArrayMutation(arrayState);
+  };
+
+  const noteArray = (operation: string): void => {
+    internal.notifyMutation?.();
+    notifyArrayMutation(arrayState, operation);
   };
 
   const reinitialize = (): void => {
@@ -304,8 +311,8 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       assertActive();
       return rawValueComputed.get();
     },
-    append: (node) => insert(itemsState.get().length, node),
-    prepend: (node) => insert(0, node),
+    append: (node) => insert(itemsState.get().length, node, "append"),
+    prepend: (node) => insert(0, node, "prepend"),
     insert,
     remove,
     move,

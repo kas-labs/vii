@@ -1,8 +1,8 @@
 # ADR 0004: Restricted diagnostics producer channel
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-23
-- Updated: 2026-12-23
+- Updated: 2026-12-24
 
 ## Context
 
@@ -10,11 +10,15 @@ Core diagnostics expose a public collector (`createDiagnostics`) and an internal
 
 RFC 0004 remains Draft. RFC 0023 accepted a finite `recordSecurity()` path and rejected free-form security messages. Form Phase 3 P3a proposed a restricted producer channel and left the factory shape unresolved. A first P3b draft treated regex-bounded strings and factory `TypeError`s as acceptable. Review found both insufficient: regexes do not keep secrets out of traces, and a thrown factory error can break Form.
 
-This ADR is **Proposed**. It does not authorize implementation.
+## Governance decision
+
+Accepted on 2026-12-24 by an explicit maintainer governance decision, together with RFC 0025 and the P3b System Design from PR #211.
+
+Acceptance records the decision. It is not implementation evidence.
 
 ## Decision
 
-If the owner accepts RFC 0025, implement the producer seam as:
+Implement the producer seam as:
 
 1. Standalone `createDiagnosticsChannel(diagnostics, options)` on `@vii-labs/core`.
 2. Declared producer label: P3b accepts only `package: "@vii-labs/form"` and `namespace: "form"`. This label is not caller authentication.
@@ -63,6 +67,6 @@ If the owner accepts RFC 0025, implement the producer seam as:
 
 - RFC 0004 Diagnostics Protocol (Draft)
 - RFC 0023 Security Diagnostics Event Contract (Accepted)
-- RFC 0025 Restricted Diagnostics Producer Channel (Draft)
+- RFC 0025 Restricted Diagnostics Producer Channel (Accepted)
 - `docs/designs/form-phase3/DESIGN.md`
 - `docs/architecture/DIAGNOSTICS_PROTOCOL.md`

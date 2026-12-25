@@ -123,7 +123,7 @@ See `docs/architecture/SCHEMA_ARCHITECTURE.md` and `docs/quality/SCHEMA_BENCHMAR
 
 Vii Form is the reactive, headless form state and validation engine for the Vii ecosystem, reusing State, Scope, diagnostics, and framework adapters.
 
-Research track F0–F10 is complete and accepted via PR #166. Production Form Phase 1 (P1a–P1m) and Phase 2 (P2a–P2h) product development are complete. Preview readiness is confirmed. The package remains Preview, private, and unpublished. Publication remains a separate explicit maintainer gate. No P2i. Phase 3 Form work is not started.
+Research track F0–F10 is complete and accepted via PR #166. Production Form Phase 1 (P1a–P1m) and Phase 2 (P2a–P2h) product development are complete. Preview readiness is confirmed. The package remains Preview, private, and unpublished. Publication remains a separate explicit maintainer gate. No P2i. Form Phase 3 P3a design and P3b diagnostics architecture were recorded first; P3b implementation is authorized and in review. P3c is not started.
 
 Production Phase 1 scope:
 

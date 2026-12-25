@@ -322,6 +322,7 @@ export function createFieldCore<TValue, TRaw>(
     notifyMutation: () => {
       internal.onMutation?.();
     },
+    validationCtrl: revisionCtrl,
   };
 
   attachInternalNode(fieldState, internal);

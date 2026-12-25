@@ -37,6 +37,12 @@ describe("Diagnostics Privacy Sentinel", () => {
       // Verify no sensitive payload data leaked
       expect(payloadStr).not.toContain(secretPassword);
       expect(payloadStr).not.toContain(secretServerErrorMessage);
+      expect(payloadStr).not.toContain("password");
     }
+
+    const formEvents = events.filter((event) => event.type.startsWith("form."));
+    expect(formEvents.length).toBeGreaterThan(0);
+    expect(formEvents.every((event) => event.package === "@vii-labs/form")).toBe(true);
+    expect(JSON.stringify(events)).not.toContain("auth.error");
   });
 });

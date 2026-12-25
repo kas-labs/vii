@@ -1,0 +1,173 @@
+# RFC 0026: React 19 Form Actions Bridge
+
+- Status: Draft
+- Authors: Kas Labs
+- Created: 2026-12-25
+- Updated: 2026-12-25
+- Related: ADR P2-1, ADR P2-4, proposed ADR P3-2, `docs/designs/form-p3c/DESIGN.md`, PR #213
+
+## Summary
+
+Propose an additive Preview API on `@vii-labs/form/react`: `useFormAction` returns a React 19-compatible form action `(formData: FormData) => Promise<void>`. The bridge ignores `FormData`, delegates to Model A `FormInstance.submit()`, and leaves `FormSubmitResult` on the existing `form.submit()` / `useForm().submit()` APIs. The React adapter entry also gains a `"use client"` marker.
+
+This RFC is required by `CONTRIBUTING.md` because P3c would add a new public API. Draft status does not authorize implementation, acceptance, publication, or a peer-range change.
+
+## Motivation
+
+React 19 typed `<form action>` accepts a function `(formData: FormData) => void | Promise<void>`. The repository-pinned declarations are `@types/react@19.2.17` and `@types/react-dom@19.2.3`.
+
+The first P3c design returned `Promise<FormSubmitResult<...>>` from the bridge. That return type is not assignable to the native JSX form action contract. Consumers would need a cast or a wrapper to write `<form action={formAction}>`.
+
+Vii Form already exposes `FormSubmitResult` through `form.submit()`. The React 19 bridge should satisfy the host contract. Canonical outcome, pending state, and structured results stay on Model A.
+
+## Goals
+
+- Add one Preview hook, `useFormAction`, on the existing `@vii-labs/form/react` entry.
+- Make the returned function assignable to React 19 `FormHTMLAttributes<HTMLFormElement>["action"]` without casts or type augmentation.
+- Keep Model A `form.submit()` as the only submission engine and the only `FormSubmitResult` producer.
+- Ignore `FormData` as a value source. Canonical values remain on the Form tree.
+- Preserve React 18 compatibility and the current peer `react >= 18.0.0`.
+- Preserve `"use client"` on the React adapter entry only.
+- Preserve all HARD Form performance budgets and React adapter isolation.
+
+## Non-goals
+
+- Form Core, Vanilla, Angular, Vue, or `@vii-labs/core` changes.
+- Wrapping or re-exporting `useActionState`, `useFormStatus`, or `useOptimistic`.
+- Ingesting `FormData` into field state.
+- Server Functions, Next.js plugins, CSRF tokens, or no-JavaScript progressive enhancement owned by Vii.
+- Returning `FormSubmitResult` from the React 19 action bridge.
+- Bumping the React peer to `>=19`.
+- Package publication, version bumps, or P3d.
+
+## Proposed design
+
+```ts
+export interface UseFormActionOptions<
+  TFields extends FormFieldsRecord,
+  TResult = void,
+> {
+  readonly form: FormInstance<TFields>;
+  readonly action?: SubmitAction<FormValues<TFields>, TResult>;
+  readonly submitOptions?: SubmitOptions;
+}
+
+export type FormAction = (formData: FormData) => Promise<void>;
+
+/**
+ * Returns a stable React 19 form action.
+ * FormData is accepted for host compatibility and is not read.
+ * Canonical values and FormSubmitResult remain on FormInstance.
+ */
+export function useFormAction<
+  TFields extends FormFieldsRecord,
+  TResult = void,
+>(options: UseFormActionOptions<TFields, TResult>): FormAction;
+```
+
+Runtime contract:
+
+1. React 19 calls the returned function with `FormData`.
+2. The bridge ignores `FormData` and awaits `form.submit(action, submitOptions)`.
+3. `succeeded`, `invalid`, `server-invalid`, and `cancelled` resolve the bridge as `void`.
+4. Unexpected submit errors still mark Model A `failed` and rethrow.
+5. Consumers that need `FormSubmitResult` call `form.submit()` or `useForm(form).submit()`.
+6. Pending UI reads `form.submitting` or `useForm(form).submitting`.
+
+The returned function identity stays stable while `form`, `action`, and `submitOptions` stay referentially stable.
+
+## Public API or protocol impact
+
+Additive Preview exports on `@vii-labs/form/react` only:
+
+- runtime: `useFormAction`
+- types: `UseFormActionOptions`, `FormAction`
+
+No Form Core export changes. No protocol change. `api-surface.json` updates only in a later implementation PR after this RFC and the System Design are accepted.
+
+## Lifecycle and resource ownership
+
+- The hook creates no store, subscription, timer, or Scope.
+- Canonical `FormInstance` lifetime remains application-owned. Unmount does not dispose the form or cancel submission.
+- `cancelSubmit()`, `reset()`, `reinitialize()`, supersede, and dispose keep current Form Core semantics.
+- `"use client"` marks the React adapter as a Client Component module. `FormInstance` must not cross the RSC serialization boundary.
+
+## Compatibility
+
+Pinned React 19 contract from `@types/react@19.2.17`:
+
+```ts
+action?:
+  | string
+  | undefined
+  | ((formData: FormData) => void | Promise<void>)
+  | /* experimental form-action augmentation slot */;
+```
+
+The documentation proof in `docs/designs/form-p3c/react19-form-action-contract.proof.ts` typechecks with:
+
+```bash
+pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json
+```
+
+That proof uses the pinned React 19 types, strict mode, no casts, and no type augmentation. It shows:
+
+- `(formData: FormData) => Promise<void>` is assignable to the native function action and to `FormHTMLAttributes<HTMLFormElement>["action"]`;
+- `(formData?: FormData) => Promise<FormSubmitResult>` is not assignable;
+- requiring `FormData` does not repair a `Promise<FormSubmitResult>` return.
+
+React 18:
+
+- `<form action>` remains a URL string. React 18 consumers keep `onSubmit` + `preventDefault` + `form.submit()`.
+- `useFormAction` may still be imported and invoked on React 18. Assigning the function to `<form action>` is React 19 only.
+- The shared adapter must not import `useActionState`, `useFormStatus`, or `react-dom`.
+
+## Diagnostics and privacy
+
+P3c emits no new diagnostic events. Existing P3b Form traces remain value-free. The bridge does not log `FormData`, field values, or submit results.
+
+## Security and privacy
+
+- `FormData` is untrusted browser input and is not written into the canonical tree.
+- Client validation remains UX only. Server endpoints must revalidate.
+- Server Functions, hidden fields, and CSRF remain application-owned.
+- Issue messages stay React-escaped text.
+- `"use client"` keeps hooks off the Server Component graph.
+
+## Performance implications
+
+HARD React adapter ceilings stay 7,000 B minified / 2,000 B gzip / 1,800 B brotli. All 41 HARD gates stay unchanged. The hook must remain a thin delegate.
+
+## Alternatives considered
+
+| Alternative | Decision |
+| --- | --- |
+| Return `Promise<FormSubmitResult>` from the bridge | Rejected. Fails the pinned React 19 action return contract. |
+| Cast or augment React types | Rejected. Hides the contract mismatch. |
+| Wrap `useActionState` | Rejected. Dual state, React 19-only import, second duplicate-submit queue. |
+| Re-export `useFormStatus` | Rejected. Requires `react-dom` and React 19. |
+| Ingest `FormData` | Rejected. Second source of truth. |
+| React 19-only subpath | Rejected. Unnecessary if the hook stays React 18-safe. |
+| Keep documenting `onSubmit` only | Rejected. Leaves the React 19 consumer gap. |
+
+## Migration and rollback
+
+No migration for current consumers: existing `onSubmit` + `submit()` remains supported. Rollback of a later implementation is a React adapter revert. This Draft RFC changes no runtime.
+
+## Testing strategy
+
+Documentation evidence now:
+
+- this RFC;
+- `docs/designs/form-p3c/DESIGN.md`;
+- the pinned React 19 type proof.
+
+Future implementation, after acceptance and owner approval, must add unit, SSR, Playwright, React 18/19 packed-consumer, `"use client"` emission, and HARD-gate evidence listed in the P3c System Design.
+
+## Unresolved questions
+
+1. Owner acceptance of this Draft RFC.
+2. Owner architecture approval of `docs/designs/form-p3c/DESIGN.md`.
+3. Whether proposed ADR P3-2 should be recorded as a separate ADR file at acceptance time.
+
+Implementation remains unauthorized while this RFC is Draft.

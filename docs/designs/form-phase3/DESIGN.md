@@ -15,6 +15,7 @@
   - [ARCHITECTURE_PREFLIGHT.md](../../governance/ARCHITECTURE_PREFLIGHT.md)
   - [RFC 0025](../../../rfcs/0025-diagnostics-producer-channel.md) (Accepted)
   - [ADR 0004](../../../adr/0004-restricted-diagnostics-producer-channel.md) (Accepted)
+  - [RFC 0026](../../../rfcs/0026-react-form-actions.md) (Draft)
 
 > [!IMPORTANT]
 > **Approval Gate:** On 2026-12-24 the owner approved the P3b System Design, RFC 0025, and ADR 0004. P3b implementation merged as PR #212 on 2026-12-25. That history does **not** authorize P3c implementation, package publication, version bumps, peer-range changes, or treating architecture acceptance as implementation evidence. P3c design lives in [docs/designs/form-p3c/DESIGN.md](../form-p3c/DESIGN.md) and awaits independent review plus explicit owner architecture approval.
@@ -321,27 +322,18 @@ In `@vii-labs/form`, an internal `FormDiagnosticsEmitter` consumes the channel:
 - **Existing `form.submission.*` events:** `started`, `validation_blocked`, `submitting`, `succeeded`, `failed`, `cancelled`. `duplicatePolicy: "drop"` emits no event and does not cancel the active revision. Supersede/cancel/dispose emit at most one `cancelled` terminal event per revision.
 - **New lifecycle coverage:** exact schemas in RFC 0025 for `form.tree.*`, wave-level `form.validation.*`, and `form.array.mutated`.
 
-#### P3c: React 19 Form Actions Bridge (`@vii-labs/form/react`) — **Provisional Sketch Only**
+#### P3c: React 19 Form Actions Bridge (`@vii-labs/form/react`) — **Draft RFC 0026**
 
 > [!NOTE]
-> **Not Approved:** The signature below is an exploratory sketch only. React 19 Form Actions integration is pending a dedicated React 18/19 compatibility review covering `useActionState`, `useFormStatus`, `<form action={...}>` vs `onSubmit` progressive enhancement, SSR/hydration, and dual-pending state (`submitting` vs React transition `isPending`).
+> **Not Approved:** The P3c compatibility review is recorded in [docs/designs/form-p3c/DESIGN.md](../form-p3c/DESIGN.md) and [RFC 0026](../../../rfcs/0026-react-form-actions.md). The earlier sketch that returned `Promise<FormSubmitResult>` is withdrawn because pinned `@types/react@19.2.17` requires a form action to return `void | Promise<void>`. `FormSubmitResult` remains on `form.submit()`.
 
 ```ts
-// @vii-labs/form/react (Provisional Sketch — NOT approved)
-export interface UseFormActionOptions<TFields extends FormFieldsRecord, TResult> {
-  readonly form: FormInstance<TFields>;
-  readonly action: SubmitAction<FormValues<TFields>, TResult>;
-  readonly submitOptions?: SubmitOptions;
-}
+// @vii-labs/form/react (Draft RFC 0026 — NOT approved)
+export type FormAction = (formData: FormData) => Promise<void>;
 
-/**
- * Provisional bridge returning a handler for `<form action={...}>` in React 19
- * while keeping `@vii-labs/form` Model A SubmissionCoordinator as the single source of truth.
- * Exact signature and React 18 fallback semantics are subject to the React 18/19 review.
- */
 export function useFormAction<TFields extends FormFieldsRecord, TResult = void>(
   options: UseFormActionOptions<TFields, TResult>,
-): (formData?: FormData) => Promise<FormSubmitResult<TResult, FieldIssue>>;
+): FormAction;
 ```
 
 ### 5.5 Data Flow & Lifecycle (`SubmissionCoordinator` Actual Transitions + Proposed P3b/P3c)
@@ -454,7 +446,8 @@ sequenceDiagram
    - **Dependencies:** P3b merged. Sequential P3b -> P3c is now the recorded baseline.
    - **Scope:** `"use client"` directive preservation in `@vii-labs/form/react`; `useFormAction` bridge; React 18 & 19 packed consumer + browser verification.
    - **Design record:** [docs/designs/form-p3c/DESIGN.md](../form-p3c/DESIGN.md)
-   - **Stop Condition:** Independent review and explicit owner architecture approval before implementation. After implementation: React 18 & 19 packed consumers pass, `"use client"` verified in `dist/`, 41/41 HARD gates pass.
+   - **Draft RFC:** [RFC 0026](../../../rfcs/0026-react-form-actions.md)
+   - **Stop Condition:** Independent re-review, RFC 0026 acceptance, and explicit owner architecture approval before implementation. After implementation: React 18 & 19 packed consumers pass, `"use client"` verified in `dist/`, 41/41 HARD gates pass.
 4. **P3d — Phase 3 Graduation & Release Readiness Review**
    - **Dependencies:** P3b, P3c.
    - **Scope:** API surface audit (`api-surface.json`), docs sync, full cross-browser + packed consumer + performance audit.

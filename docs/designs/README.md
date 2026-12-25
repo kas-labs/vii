@@ -13,4 +13,4 @@ Keep the design's approval evidence and relevant RFC/ADR links in `DESIGN.md`. E
 Current Form Phase 3 design records:
 
 - `docs/designs/form-phase3/DESIGN.md` — P3a discovery and P3b architecture gate
-- `docs/designs/form-p3c/DESIGN.md` — P3c React 19 Form Actions and RSC boundary hygiene (proposed)
+- `docs/designs/form-p3c/DESIGN.md` — P3c React 19 Form Actions and RSC boundary hygiene (proposed; Draft RFC 0026)

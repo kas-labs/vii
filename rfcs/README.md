@@ -71,9 +71,13 @@ Requests for Comments record proposals that affect public APIs, package boundari
 
 - `0025-diagnostics-producer-channel.md` — Accepted
 
+### React Form Actions
+
+- `0026-react-form-actions.md` — Draft
+
 RFCs 0018 through 0022 document Research, Vision, development-governance, or publication-process direction. They do not change the committed first implementation sequence unless accepted decisions explicitly revise it.
 
-RFC 0023 records an accepted experimental security-diagnostics direction. RFC 0024 proposes the Phase 5 Query architecture and does not create a package, stable API, or support promise. RFC 0025 accepts a restricted diagnostics producer channel for official packages such as Form. Acceptance is not implementation evidence; P3b implementation is a separate authorized slice.
+RFC 0023 records an accepted experimental security-diagnostics direction. RFC 0024 proposes the Phase 5 Query architecture and does not create a package, stable API, or support promise. RFC 0025 accepts a restricted diagnostics producer channel for official packages such as Form. Acceptance is not implementation evidence; P3b implementation is a separate authorized slice. RFC 0026 drafts the P3c React 19 Form Actions bridge. Draft status is not acceptance or implementation authorization.
 
 ## When an RFC is required
 

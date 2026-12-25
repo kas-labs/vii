@@ -1,11 +1,12 @@
 # Vii Form P3c — React 19 Form Actions & RSC Boundary Hygiene
 
-- **Status:** Proposed. Awaiting independent review and explicit owner architecture approval.
+- **Status:** Proposed, revised after independent review CHANGES REQUESTED on PR #213. Awaiting re-review and explicit owner architecture approval.
 - **Owner:** Kas Labs / Vii Maintainers
 - **Date:** 2026-12-25
 - **Slice:** P3c (documentation / System Design only)
 - **Target package:** `@vii-labs/form/react` (`packages/form/src/adapters/react/`)
 - **Parent design:** [Form Phase 3 DESIGN.md](../form-phase3/DESIGN.md) candidate C2 and provisional ADR P3-2
+- **Draft RFC:** [RFC 0026](../../../rfcs/0026-react-form-actions.md)
 - **Authoritative baselines:**
   - [FORM_ARCHITECTURE.md](../../architecture/FORM_ARCHITECTURE.md)
   - [FORM_PHASE2_ARCHITECTURE.md](../../architecture/FORM_PHASE2_ARCHITECTURE.md) §15.2 and ADR P2-4
@@ -13,18 +14,22 @@
   - [ARCHITECTURE_PREFLIGHT.md](../../governance/ARCHITECTURE_PREFLIGHT.md)
   - [API_STABILITY.md](../../governance/API_STABILITY.md)
   - [CODE_QUALITY_STANDARDS.md](../../governance/CODE_QUALITY_STANDARDS.md) React and TypeScript rules
+  - [CONTRIBUTING.md](../../../CONTRIBUTING.md) RFC requirement for new public APIs
   - React 19 references: [`<form>`](https://react.dev/reference/react-dom/components/form), [`useActionState`](https://react.dev/reference/react/useActionState), [`useFormStatus`](https://react.dev/reference/react-dom/hooks/useFormStatus), [Server Functions](https://react.dev/reference/rsc/server-functions)
+  - Repository-pinned types: `@types/react@19.2.17`, `@types/react-dom@19.2.3`
 
 > [!IMPORTANT]
-> **Approval gate:** This document proposes P3c architecture. It does **not** authorize implementation, a public API change, a version or peer-range bump, publication, or treating this review as implementation evidence. P3c implementation may start only after independent review and explicit owner architecture approval.
+> **Approval gate:** This document proposes P3c architecture. RFC 0026 remains Draft. Neither this design nor the Draft RFC authorizes implementation, a public API change, a version or peer-range bump, publication, or treating this review as implementation evidence. P3c implementation may start only after independent re-review, RFC acceptance, and explicit owner architecture approval.
 
-Editable diagram sources in this directory:
+Editable diagram and proof sources in this directory:
 
 | File | Purpose |
 | --- | --- |
 | [`context.mmd`](./context.mmd) | C4-style component view and RSC client boundary |
 | [`sequence.mmd`](./sequence.mmd) | React 19 action submission, Model A, and failure paths |
 | [`pending-state.mmd`](./pending-state.mmd) | Canonical Vii pending versus React transition pending |
+| [`react19-form-action-contract.proof.ts`](./react19-form-action-contract.proof.ts) | Strict TypeScript proof against pinned React 19 types |
+| [`tsconfig.proof.json`](./tsconfig.proof.json) | Proof typecheck config |
 
 Mermaid in this file is the review copy of those sources.
 
@@ -35,17 +40,17 @@ Mermaid in this file is the review copy of those sources.
 ### 1.1 Canonical task triage
 
 ```text
-Triage 8/10 (radius 2 · ambiguity 2 · risk 2 · verify 1 · unknowns 1)
-Harness: Cursor Cloud Agent · Model: unknown (role: frontier) · Effort: high
-Delegation: none · Grilling: recommended answers recorded; owner confirmation required · Skills: aif-task-router
-Context/load code: AGENTS.md, ROADMAP.md, PROJECT_STATE.md, DUTY_WATCH.md, docs/designs/form-phase3/DESIGN.md, packages/form/src/adapters/react/**, packages/form/src/submission/state-machine.ts, packages/form/src/submission/types.ts, packages/form/package.json, packages/form/api-surface.json, packages/form/performance-budgets.json, scripts/package-validation/validate-form.mjs, React 19 form / useActionState / useFormStatus primary docs
-Approval: explicit owner architecture approval required before P3c implementation
-Budget: documentation-only PR on docs/form-p3c-react-form-actions · Stop when: DESIGN.md, diagrams, durable state, DUTY_WATCH, and the documentation PR are ready for independent review
+Triage 6/10 (radius 2 · ambiguity 1 · risk 2 · verify 1 · unknowns 0)
+Harness: Cursor Cloud Agent · Model: unknown (role: mid) · Effort: high
+Delegation: none · Grilling: no (review already named the required corrections) · Skills: none
+Context/load code: PR #213, docs/designs/form-p3c/DESIGN.md, CONTRIBUTING.md, docs/governance/RFC_PROCESS.md, packages/form/package.json, packages/form/node_modules/@types/react@19.2.17 FormHTMLAttributes.action, packages/form/src/submission/types.ts
+Approval: independent re-review, RFC 0026 acceptance, and explicit owner architecture approval required before P3c implementation
+Budget: documentation-only update on docs/form-p3c-react-form-actions · Stop when: design, RFC, proof, durable state, and PR #213 are ready for re-review
 ```
 
-Smallest change that would lower the score: owner confirmation of the recommended API, FormData policy, and ADR-versus-RFC path would reduce ambiguity from 2 to 1.
+Smallest change that would lower the score: none remaining in this review cycle; the requested signature, proof, and RFC close the previous ambiguity.
 
-The user request already names the review axes, the Model A invariant, and the React-adapter isolation rule. Recommended answers are recorded in §12. Implementation remains blocked until the owner confirms them.
+Re-triage after independent review CHANGES REQUESTED. Implementation remains blocked.
 
 ### 1.2 Architecture preflight
 
@@ -59,7 +64,7 @@ Canonical architecture sources:
 - docs/architecture/FORM_PHASE2_ARCHITECTURE.md ADR P2-1, ADR P2-4, G24, §15.2
 - docs/designs/form-phase3/DESIGN.md C2, ADR P3-2, §5.4 P3c sketch
 - docs/governance/CODE_QUALITY_STANDARDS.md React and TypeScript
-Relevant RFC / ADR: ADR P2-1 (one canonical state tree); ADR P2-4 ("use client" at React adapter); proposed ADR P3-2. CONTRIBUTING.md lists new public APIs as an RFC trigger. Owner must confirm whether accepting ADR P3-2 with this design is sufficient for a Preview adapter export, or whether a dedicated RFC is required before implementation.
+Relevant RFC / ADR: ADR P2-1 (one canonical state tree); ADR P2-4 ("use client" at React adapter); proposed ADR P3-2; Draft RFC 0026 required by CONTRIBUTING.md for the new public API.
 Ubiquitous language: FormInstance, SubmissionStatus, Model A, SubmitAction, FormSubmitResult, FormData, useFormAction, form.submitting, useFormStatus.pending, useActionState isPending, "use client"
 Dependency direction: React adapter -> public Form API -> @vii-labs/core. React adapter must not import Vanilla, Angular, Vue, Core internals, or react-dom.
 Public API impact: Proposed additive Preview export on existing ./react subpath. No Form Core or package-version change in this docs PR.
@@ -176,7 +181,7 @@ React 19 primary-source facts used by this review:
 
 | API | React 18 | React 19 | Vii recommendation |
 | --- | --- | --- | --- |
-| `<form action={fn}>` | Unsupported as a function action | Supported; calls `fn(formData)` in a Transition | P3c returns a function compatible with this prop on React 19 only |
+| `<form action={fn}>` | Unsupported as a function action | Supported; calls `fn(formData)` in a Transition; pinned types require `void \| Promise<void>` | P3c returns `(formData: FormData) => Promise<void>` |
 | `useActionState` | Absent | Stores last Action result and `isPending` | Do not wrap. Consumers may compose it themselves if they adapt signatures |
 | `useFormStatus` | Absent | Reads parent form Transition pending / `FormData` | Do not wrap or re-export. Consumers import it from `react-dom` |
 | Native URL `action` | Supported | Supported | Application-owned; outside Vii Form |
@@ -229,12 +234,13 @@ Progressive enhancement is split:
 
 Lifecycle contract for the future hook:
 
-1. React 19 calls the returned function with `FormData`.
-2. The hook ignores `FormData` and calls `form.submit(action, submitOptions)`.
+1. React 19 calls the returned function with required `FormData`.
+2. The hook ignores `FormData` and awaits `form.submit(action, submitOptions)`.
 3. Model A runs validation, snapshot, action, server-issue routing, and cancellation exactly as today.
-4. The function resolves with `FormSubmitResult` for `succeeded`, `invalid`, `server-invalid`, and `cancelled`.
-5. Unexpected action errors still mark `failed` and rethrow. On React 19 `<form action>`, that throw reaches the nearest Error Boundary. Direct callers still `try/catch` as they do with `useForm().submit`.
-6. `cancelSubmit()`, `reset()`, `reinitialize()`, supersede, and dispose keep current Form Core semantics. The adapter does not cancel submission on unmount, matching current React adapter ownership: canonical nodes survive unmount.
+4. `form.submit()` still returns `FormSubmitResult`. The React 19 bridge discards that value and resolves `Promise<void>`, matching the native action contract.
+5. Consumers that need `FormSubmitResult` call `form.submit()` or `useForm(form).submit()`.
+6. Unexpected action errors still mark `failed` and rethrow. On React 19 `<form action>`, that throw reaches the nearest Error Boundary.
+7. `cancelSubmit()`, `reset()`, `reinitialize()`, supersede, and dispose keep current Form Core semantics. The adapter does not cancel submission on unmount, matching current React adapter ownership: canonical nodes survive unmount.
 
 React 19 uncontrolled reset interaction:
 
@@ -278,8 +284,8 @@ P3c therefore adds no adapter `isPending` export.
 **Recommended smallest maintainable solution:**
 
 1. Add `"use client"` to the React adapter entry.
-2. Add one hook, `useFormAction`, that returns a stable function `(formData?: FormData) => Promise<FormSubmitResult<...>>`.
-3. Ignore `FormData`. Call `form.submit()`.
+2. Add one hook, `useFormAction`, that returns a stable function `(formData: FormData) => Promise<void>`.
+3. Ignore `FormData`. Await `form.submit()`. Leave `FormSubmitResult` on `form.submit()` and `useForm().submit()`.
 4. Keep React 18 on `onSubmit` + `submit()`.
 5. Keep `form.submitting` and `submissionStatus` canonical.
 6. Leave `useActionState` / `useFormStatus` as optional consumer composition on React 19.
@@ -317,7 +323,7 @@ flowchart TB
 
   CC -->|"imports"| ReactAdapter
   Hooks -->|"useSyncExternalStore"| Submit
-  ActionHook -->|"delegates; ignores FormData"| Submit
+  ActionHook -->|"awaits submit; returns Promise void"| Submit
 ```
 
 Source: [`context.mmd`](./context.mmd). Proposed elements are the `"use client"` marker and `useFormAction`. Everything else exists on `main` after P3b.
@@ -339,21 +345,26 @@ sequenceDiagram
   Hook->>Core: form.submit(action, submitOptions)
   Core->>ModelA: validating then submitting
   alt validation blocked
-    ModelA-->>Hook: status invalid
-    Hook-->>FormEl: resolve; React may reset uncontrolled fields
+    ModelA-->>Core: FormSubmitResult invalid
+    Core-->>Hook: FormSubmitResult invalid
+    Hook-->>FormEl: resolve void; React may reset uncontrolled fields
   else server-invalid
-    ModelA-->>Hook: status server-invalid
-    Hook-->>FormEl: resolve
+    ModelA-->>Core: FormSubmitResult server-invalid
+    Core-->>Hook: FormSubmitResult server-invalid
+    Hook-->>FormEl: resolve void
   else cancelled
-    ModelA-->>Hook: status cancelled
-    Hook-->>FormEl: resolve
+    ModelA-->>Core: FormSubmitResult cancelled
+    Core-->>Hook: FormSubmitResult cancelled
+    Hook-->>FormEl: resolve void
   else succeeded
-    ModelA-->>Hook: status succeeded
-    Hook-->>FormEl: resolve; React resets uncontrolled fields
+    ModelA-->>Core: FormSubmitResult succeeded
+    Core-->>Hook: FormSubmitResult succeeded
+    Hook-->>FormEl: resolve void; React resets uncontrolled fields
   else unexpected throw
     ModelA-->>Hook: rethrow after status failed
     Hook-->>FormEl: throw to Error Boundary or caller
   end
+  Note over Core: FormSubmitResult stays on form.submit(); the React 19 bridge returns Promise<void>
 ```
 
 Source: [`sequence.mmd`](./sequence.mmd).
@@ -403,29 +414,52 @@ export interface UseFormActionOptions<
   readonly submitOptions?: SubmitOptions;
 }
 
-export type FormAction<TResult = void, TIssue = FieldIssue> = (
-  formData?: FormData,
-) => Promise<FormSubmitResult<TResult, TIssue>>;
+export type FormAction = (formData: FormData) => Promise<void>;
 
 /**
  * Returns a stable function for React 19 `<form action={...}>`.
  * FormData is accepted for host compatibility and is not read.
- * Canonical values remain on the FormInstance tree.
+ * Canonical values and FormSubmitResult remain on the FormInstance tree.
  */
 export function useFormAction<
   TFields extends FormFieldsRecord,
   TResult = void,
->(options: UseFormActionOptions<TFields, TResult>): FormAction<TResult>;
+>(options: UseFormActionOptions<TFields, TResult>): FormAction;
 ```
 
 Contract rules:
 
+- The returned function matches the pinned React 19 contract `(formData: FormData) => void | Promise<void>`.
 - The returned function identity stays stable while `form`, `action`, and `submitOptions` stay referentially stable.
 - Calling the function is valid on React 18 and 19. Assigning it to `<form action>` is React 19 only.
 - The hook does not call `useActionState`, `useFormStatus`, or `react-dom`.
 - The hook does not store `lastResult` or `isPending`.
 - `submitOptions` passes through unchanged, including `duplicatePolicy`.
+- `FormSubmitResult` remains available from `form.submit()` and `useForm().submit()`.
 - Existing `useForm().submit` remains supported.
+
+### 7.5.1 TypeScript compatibility proof
+
+Pinned declarations: `packages/form` development dependency `@types/react@19.2.17`.
+
+```ts
+action?:
+  | string
+  | undefined
+  | ((formData: FormData) => void | Promise<void>)
+```
+
+Proof command:
+
+```bash
+pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json
+```
+
+The proof file uses those pinned types, `strict` mode, no casts, and no type augmentation. `@ts-expect-error` marks the rejected previous sketch. A successful typecheck means:
+
+- `(formData: FormData) => Promise<void>` assigns to the native function action and to `<form action>`;
+- `(formData?: FormData) => Promise<FormSubmitResult>` does not assign;
+- requiring `FormData` does not make `Promise<FormSubmitResult>` assignable.
 
 React 19 usage:
 
@@ -444,9 +478,29 @@ return (
 );
 ```
 
-React 18 usage remains the current `onSubmit` path. The same `formAction` function may be awaited from that handler if the consumer wants one call site.
+React 18 usage remains the current `onSubmit` path. The same `formAction` function may be awaited from that handler. The handler still reads outcome from `submissionStatus` or by calling `form.submit()` directly when `FormSubmitResult` is required.
 
-Consumer composition with `useActionState` is allowed but unsupported as a Vii wrapper: the consumer must adapt `(previousState, formData)` to `formAction(formData)` and must treat Model A, not the Action state, as the form outcome.
+```tsx
+<form
+  onSubmit={(event) => {
+    event.preventDefault();
+    void form.submit(saveUser);
+  }}
+>
+```
+
+If a React 19 consumer needs the structured result during an Action, call `form.submit()` inside the consumer's own function and then return `void`:
+
+```tsx
+async function saveAction(_formData: FormData): Promise<void> {
+  const result = await form.submit(saveUser);
+  if (result.status === "succeeded") {
+    // application success handling
+  }
+}
+```
+
+Consumer composition with `useActionState` is allowed but unsupported as a Vii wrapper: the consumer must adapt `(previousState, formData)` to a `void` Action and must treat Model A, not the Action state, as the form outcome.
 
 ### 7.6 Security and privacy
 
@@ -493,11 +547,13 @@ If implementation later fails review, revert the React adapter commit. No Form C
 
 ---
 
-## 8. Proposed ADR P3-2 confirmation
+## 8. Draft RFC 0026 and proposed ADR P3-2
+
+`CONTRIBUTING.md` requires an RFC for a new public API. [RFC 0026](../../../rfcs/0026-react-form-actions.md) is Draft and proposes the `useFormAction` contract above.
 
 **ADR P3-2 (proposed, restated for P3c):** React 19 `<form action>` integration delegates to `FormInstance.submit()` and does not mirror form state into `useActionState`. Model A submission status, `AbortSignal` cancellation, and React 18 compatibility remain authoritative.
 
-Owner approval of this design is the proposed acceptance path for ADR P3-2. If the owner requires an RFC because CONTRIBUTING.md lists new public APIs, implementation stays blocked until that RFC is accepted.
+Implementation stays blocked until RFC 0026 is accepted, this design is approved, and the owner separately authorizes the implementation slice.
 
 ---
 
@@ -510,10 +566,12 @@ Implementation, after approval, should add:
 | Requirement | Acceptance criterion | Evidence |
 | --- | --- | --- |
 | `"use client"` preserved | `dist/adapters/react/index.js` starts with the directive | Package-boundary test |
-| React 19 action submit | `<form action={formAction}>` runs Model A | Unit + Playwright |
+| React 19 action signature | `(formData: FormData) => Promise<void>` assigns to `<form action>` with pinned `@types/react@19.2.17` | `tsc -p docs/designs/form-p3c/tsconfig.proof.json` now; implementation type tests later |
+| React 19 action submit | `<form action={formAction}>` runs Model A and the bridge resolves `void` | Unit + Playwright |
+| FormSubmitResult preserved | `form.submit()` and `useForm().submit()` still return `FormSubmitResult` | Existing submission tests plus adapter tests |
 | FormData ignored | Hostile or extra `FormData` entries do not change tree values | Unit |
-| Controlled values survive invalid submit | After `{ status: "invalid" }`, controlled inputs still show tree raw values | Unit + browser |
-| Cancellation | `cancelSubmit()` during an in-flight action resolves `cancelled` | Unit |
+| Controlled values survive invalid submit | After submit-time `invalid`, controlled inputs still show tree raw values | Unit + browser |
+| Cancellation | `cancelSubmit()` during an in-flight action resolves the bridge as `void` and leaves Model A `cancelled` | Unit |
 | Unexpected throw | Action rejection marks `failed` and surfaces to the caller / Error Boundary | Unit |
 | React 18 import | Packed React 18 consumer imports `./react` including `useFormAction` without calling React 19-only APIs | Packed consumer |
 | SSR | Server render of a form using `useFormAction` does not touch DOM globals | Unit SSR |
@@ -530,10 +588,10 @@ No implementation tests are added in this documentation PR.
 The implementation PR, after explicit owner approval, must:
 
 1. Add `"use client"` to the React adapter entry and prove it survives `tsc` `removeComments`.
-2. Export `useFormAction` and its public types from `@vii-labs/form/react` only.
+2. Export `useFormAction` returning `(formData: FormData) => Promise<void>` from `@vii-labs/form/react` only.
 3. Keep Form Core, other adapters, peers, versions, and HARD budgets unchanged.
 4. Ignore `FormData` as a value source.
-5. Preserve Model A results, cancellation, duplicate policy, and unexpected-error rethrow.
+5. Preserve Model A results on `form.submit()`, cancellation, duplicate policy, and unexpected-error rethrow. The React 19 bridge itself resolves `void`.
 6. Keep React 18 packed-consumer compatibility without importing React 19-only APIs.
 7. Keep `form.submitting` and `submissionStatus` as canonical pending and outcome signals.
 8. Update `api-surface.json`, README, packed consumers, and package-boundary tests.
@@ -549,10 +607,12 @@ The implementation PR, after explicit owner approval, must:
 | No production code change | Diff contains documentation, durable state, and Duty Watch only |
 | P3b merge and `main` CI verified | PR #212 merged; Validate and CodeQL succeeded on `28f4ced` |
 | Compatibility review covers the requested axes | §5 |
+| Native React 19 action signature | §7.5 and the pinned type proof |
+| Draft RFC for the new public API | RFC 0026 |
 | Smallest solution recommended | §6 |
 | Diagrams stored as editable sources | `docs/designs/form-p3c/*.mmd` plus review copies in this file |
 | Stop before implementation | No `packages/*/src` edits |
-| Owner approval not inferred | Status remains Proposed |
+| Owner approval not inferred | Status remains Proposed; RFC 0026 remains Draft |
 
 ---
 
@@ -567,13 +627,14 @@ These recommendations are not accepted until the owner records approval.
 5. Keep no-JavaScript progressive enhancement and Server Functions outside Vii Form.
 6. Preserve `"use client"` only on `@vii-labs/form/react`.
 7. Preserve all HARD budgets.
-8. Confirm whether ADR P3-2 plus this design is sufficient for the Preview public export, or whether a dedicated RFC is required.
+8. Accept Draft RFC 0026 for the Preview `useFormAction` export.
 9. Keep P3c implementation, publication, merge, and P3d unauthorized by this documentation PR.
 
 ---
 
 ## 13. Approval record
 
-- Independent review: pending
+- Independent review: CHANGES REQUESTED on PR #213; revision submitted for re-review
+- RFC 0026: Draft
 - Owner architecture approval: pending
 - Implementation authorization: not granted

@@ -37,6 +37,49 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-25 21:03 CET | Form P3c design review revisions
+
+Status: completed (documentation only; independent re-review and owner architecture approval pending)
+Branch: `docs/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/213
+
+### Scope
+
+- Address independent review CHANGES REQUESTED on PR #213.
+- Correct the React 19 action signature to the native JSX contract.
+- Add a strict TypeScript proof against repository-pinned React 19 types.
+- Draft RFC 0026 for the new public API.
+- Synchronize design, diagrams, examples, acceptance criteria, and durable state.
+- Do not implement production code, change package versions, merge, or publish.
+
+### Changes
+
+- `useFormAction` now proposes `(formData: FormData) => Promise<void>`.
+- `FormSubmitResult` remains on `form.submit()` and `useForm().submit()`.
+- Added Draft `rfcs/0026-react-form-actions.md` and indexed it in `rfcs/README.md`.
+- Added `docs/designs/form-p3c/react19-form-action-contract.proof.ts` and `tsconfig.proof.json`.
+- Updated P3c design, sequence diagram, Phase 3 design sketch, `PROJECT_STATE.md`, `ROADMAP.md`, and `docs/designs/README.md`.
+
+### Validation
+
+- `pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json`: PASS against `@types/react@19.2.17`
+- `git diff --check`: PASS
+- `pnpm format:check`: PASS
+- Production implementation, browser matrix, and Form HARD gates: not run; documentation-only change
+
+### Architecture / compatibility
+
+- Proposed change remains isolated to `@vii-labs/form/react`.
+- React 19 bridge returns `Promise<void>`; Model A still owns `FormSubmitResult`.
+- React peer remains `>=18.0.0`. HARD budgets unchanged.
+- RFC 0026 stays Draft. P3c implementation remains unauthorized.
+
+### Remaining / recovery
+
+- Independent re-review of PR #213.
+- RFC 0026 acceptance and explicit owner architecture approval.
+- Do not implement P3c, publish, or merge from this handoff.
+
 ## 2026-12-25 20:42 CET | Form P3c React 19 Form Actions design
 
 Status: completed (documentation only; independent review and owner architecture approval pending)

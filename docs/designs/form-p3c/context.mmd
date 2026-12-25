@@ -24,4 +24,4 @@ flowchart TB
 
   CC -->|"imports"| ReactAdapter
   Hooks -->|"useSyncExternalStore"| Submit
-  ActionHook -->|"delegates; ignores FormData"| Submit
+  ActionHook -->|"awaits submit; returns Promise void"| Submit

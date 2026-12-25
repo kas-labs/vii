@@ -37,6 +37,45 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-26 00:50 CET | Form P3c review round 1 fixes
+
+Status: partial (implementation pushed for re-review; local construct ceiling missed; PR CI pending)
+Branch: `feat/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/215
+
+### Scope
+
+- Fix review round 1 on PR #215 without changing the constant `formRef` identity, the module-level reset listener, or the `onSubmitException` policy.
+- Match the accepted design for `action` identity. Do not merge, publish, or start P3d.
+
+### Changes
+
+- `options.formRef` now stores a React 19 cleanup return and runs it on detach and on consumer-ref change. Callback refs that return nothing still receive `null`. The hook `formRef` still returns `void`.
+- `action` identity now follows `form`, `action`, `submitOptions`, and `onSubmitException`, matching DESIGN.md §8.
+- Added the DESIGN.md §9 `form.reset()` browser acceptance test and unit regressions for consumer-ref cleanup and layout-effect action freshness.
+- Aliased `useController` `onBlur` to the stable field blur method so the React adapter stayed inside the unchanged 7,000 B minified HARD ceiling.
+- Documented `form.reset()` and the consumer-ref cleanup behavior in `packages/form/README.md`.
+
+### Validation
+
+- Regression tests failed on `a3c0a7f` before the fix: 3 failed / 9 passed in `react-form-action.test.ts` (consumer cleanup on detach, consumer cleanup on ref change, action identity).
+- After the fix: React unit tests 45/45 PASS.
+- `pnpm validate`: PASS on the review-fix tree.
+- `pnpm test:browser`: PASS 198/198 Chromium/Firefox/WebKit, including `form.reset()` on all three engines.
+- `pnpm nx performance form`: React adapter HARD budgets PASS at 6,978 B minified / 1,816 B gzip / 1,594 B brotli. The full 41-gate run FAILED locally on `runtime.ceilings.construct1000MaxMs` (142.995 ms vs 100 ms). The same Form Core construction microbench on `a3c0a7f` was also above 100 ms on this VM. PR CI on `a3c0a7f` previously passed that ceiling at 29.932 ms. This review fix does not change Form Core.
+- `git diff --check`: PASS
+- PR CI on the review-fix head: pending at handoff time.
+
+### Architecture / compatibility
+
+- Public Preview behavior on `@vii-labs/form/react` only. Form Core, peers, versions, and HARD budgets unchanged. No `react-dom` import.
+- React 18.3.1 callback refs that return nothing still receive `null`.
+
+### Remaining / recovery
+
+- Confirm PR CI on the review-fix head, including `pnpm nx performance form`. Independent re-review remains required. Do not merge, publish, or start P3d.
+- If CI also fails `construct1000MaxMs`, re-run `pnpm nx performance form` on a quiet machine and compare against `a3c0a7f` before changing Form Core.
+
 ## 2026-12-25 23:47 CET | Form P3c React 19 Form Actions implementation
 
 Status: completed (implementation; independent review pending)

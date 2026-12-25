@@ -37,6 +37,48 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-25 01:32 CET | Form P3b second independent-review fixes
+
+Status: completed (review fixes; independent re-review pending)
+Branch: `feat/form-p3b-diagnostics-integration`
+PR: https://github.com/kas-labs/vii/pull/212
+
+### Scope
+
+- Fix the three remaining independent-review blockers on P3b: root validation-wave cancellation, diagnostics ownership cleanup on direct form disposal, and unconditional diagnostics subtree traversal when diagnostics are omitted, off, or unsupported.
+- Preserve public APIs, `vii.trace` `0.1`, Form business behavior, and HARD performance thresholds.
+- Do not merge, publish, or start P3c.
+
+### Changes
+
+- Root `validate()` waves now cancel when reset, successful reinitialize, superseding validation, or a participating field revision cancel occurs. Each wave still emits exactly one terminal event. Failed reinitialize preflight still leaves the pending wave intact.
+- Direct form disposal now clears diagnostics references on the form and descendants after emitting pending-wave cancellation and `tree.disposed`.
+- `notifyUnregisteredChild()`, unbind traversal, and `FieldArray.reset()` skip diagnostics subtree walks when no host is bound.
+
+### Validation
+
+Evidence recorded against implementation commit `fe71159e126329cdd73ac0066d82f71cd91b9d43`:
+
+- `git diff --check`: PASS
+- Focused Form diagnostics tests: PASS 19/19
+- Form unit tests: PASS 528/528
+- `pnpm validate`: PASS (`format:check`, lint, typecheck, test, build, `pack:check`)
+- `pnpm test:browser`: PASS 138/138 Chromium/Firefox/WebKit
+- `pnpm nx performance form`: PASS 41/41 HARD checks; root bundle 58,128 B minified / 13,755 B gzip / 11,996 B brotli
+- `pnpm benchmark:core`: PASS
+- Packed Form consumer with published `@vii-labs/core@0.1.0-experimental.2`: PASS
+- Mixed Core/Form `vii.trace` `0.1` `inspectTrace()`: PASS
+
+### Architecture / compatibility
+
+- Public Form and Core APIs unchanged. Trace protocol remains `0.1`.
+- Diagnostics remain observational. HARD Form thresholds unchanged.
+- `form.ts` remains above 300 lines; diagnostics stay in `packages/form/src/diagnostics/runtime.ts`.
+
+### Remaining / recovery
+
+- Independent re-review of PR #212. Do not start P3c, publish, or merge.
+
 ## 2026-12-25 00:46 CET | Form P3b independent-review fixes
 
 Status: completed (review fixes; independent re-review pending)

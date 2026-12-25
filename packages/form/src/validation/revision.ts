@@ -65,6 +65,7 @@ export class ValidationRevisionController {
   private _revision = 0;
   private _activeController: AbortController | null = null;
   private _debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  wave?: number[] | undefined;
 
   public get currentRevision(): number {
     return this._revision;
@@ -81,6 +82,7 @@ export class ValidationRevisionController {
       ValidationRevisionController.activeControllers--;
       this._activeController = null;
     }
+    if (this.wave) this.wave[0] = 1;
   }
 
   public nextGeneration(): { revision: number; controller: AbortController } {
@@ -117,6 +119,7 @@ export class ValidationRevisionController {
     if (this._activeController === controller) {
       ValidationRevisionController.activeControllers--;
       this._activeController = null;
+      this.wave = undefined;
     }
   }
 }

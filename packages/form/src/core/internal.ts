@@ -37,6 +37,7 @@ export interface FormNodeInternal<T = unknown> {
   cancelActiveValidation?: () => void;
   treeRoot?: unknown;
   diag?: FormDiagnosticsEmitter | undefined;
+  validationCtrl?: { wave?: number[] | undefined };
 }
 
 /**

@@ -104,6 +104,7 @@ export function createForm<TFields extends FormFieldsRecord>(
     detachFromParent?.();
     formScope.dispose();
     notifyUnregisteredChild(formInstance);
+    diagnosticsEmitter = undefined;
   };
 
   const dispose = (): void => {
@@ -201,14 +202,26 @@ export function createForm<TFields extends FormFieldsRecord>(
 
   const validate = (
     trigger: ValidationTriggerMode = "manual",
-  ): Promise<readonly FieldIssue[]> | readonly FieldIssue[] =>
-    observeValidation(
+  ): Promise<readonly FieldIssue[]> | readonly FieldIssue[] => {
+    let wave: number[] | undefined;
+    return observeValidation(
       formInstance,
       trigger,
-      () => validateTree(trigger),
-      () => disposed,
+      () => {
+        const value = validateTree(trigger);
+        if (
+          diagnosticsEmitter &&
+          diagnosticsEmitter.isActive &&
+          typeof (value as Promise<unknown>).then === "function"
+        ) {
+          walkCount(formInstance, true, (wave = [0]));
+        }
+        return value;
+      },
+      () => disposed || !!wave?.[0],
       () => walkCount(formInstance, true),
     );
+  };
 
   const validateTree = (
     trigger: ValidationTriggerMode = "manual",

@@ -322,14 +322,10 @@ export function createFieldCore<TValue, TRaw>(
     notifyMutation: () => {
       internal.onMutation?.();
     },
+    validationCtrl: revisionCtrl,
   };
 
   attachInternalNode(fieldState, internal);
-  const cancelActive = revisionCtrl.cancelActive;
-  revisionCtrl.cancelActive = () => (
-    cancelActive.call(revisionCtrl),
-    internal.diag && ++internal.diag.wave
-  );
   return fieldState;
 }
 

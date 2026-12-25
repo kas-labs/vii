@@ -41,7 +41,6 @@ const EVENTS = {
 
 export class FormDiagnosticsEmitter {
   walking = 0;
-  wave = 0;
   activeRevision = 0;
   terminal = true;
   disposed = false;
@@ -83,28 +82,32 @@ export class FormDiagnosticsEmitter {
   }
 }
 
-export function walkCount(node: FormNode, pending: boolean): number {
-  if (node.kind === "field") return pending ? +node.pending.get() : 1;
+export function walkCount(node: FormNode, pending: boolean, wave?: number[]): number {
+  if (node.kind === "field") {
+    if (wave && node.pending.get()) {
+      (getInternalNode(node)?.validationCtrl as { wave?: number[] }).wave = wave;
+    }
+    return pending ? +node.pending.get() : 1;
+  }
   const kids = getInternalNode(node)?.getDirectChildNodes();
   let count = 0;
-  if (kids) for (let i = 0; i < kids.length; i++) count += walkCount(kids[i]!, pending);
+  if (kids) for (const kid of kids) count += walkCount(kid, pending, wave);
   return count;
 }
 
 function bindHost(node: FormNode, emitter: FormDiagnosticsEmitter): void {
   const internal = getInternalNode(node);
-  if (internal) {
-    internal.diag = emitter;
-    const kids = internal.getDirectChildNodes();
-    for (let i = 0; i < kids.length; i++) bindHost(kids[i]!, emitter);
-  }
+  if (!internal) return;
+  internal.diag = emitter;
+  for (const child of internal.getDirectChildNodes()) bindHost(child, emitter);
 }
 
 export function notifyUnregisteredChild(node: FormNode): void {
   const internal = getInternalNode(node);
-  if (!internal?.diag) return;
-  for (const child of internal.getDirectChildNodes()) notifyUnregisteredChild(child);
-  internal.diag = undefined;
+  if (internal?.diag) {
+    for (const child of internal.getDirectChildNodes()) notifyUnregisteredChild(child);
+    internal.diag = undefined;
+  }
 }
 
 function hostOf(node: FormNode): FormDiagnosticsEmitter | undefined {
@@ -162,11 +165,9 @@ export function observeValidation<T>(
   } catch {
     /* observational */
   }
-  let wave = 0;
   const finish = (failed: boolean, asyncWave: boolean): void => {
     try {
-      if (failed || isCancelled(asyncWave) || (node.kind === "form" && emitter.wave !== wave))
-        emitter.emit("validation.cancelled", { trigger });
+      if (failed || isCancelled(asyncWave)) emitter.emit("validation.cancelled", { trigger });
       else
         emitter.emit("validation.completed", {
           trigger,
@@ -179,7 +180,6 @@ export function observeValidation<T>(
   };
   try {
     const result = run();
-    wave = emitter.wave;
     emitter.walking = 0;
     if (result !== null && typeof result === "object" && "then" in result) {
       return (result as unknown as Promise<unknown>).then(

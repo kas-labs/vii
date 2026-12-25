@@ -232,6 +232,7 @@ describe("P3b review regressions", () => {
       fields: { name: createField({ initialValue: "a" }) },
     });
     expect(getInternalNode(omitted)?.diag).toBeUndefined();
+    expect(getInternalNode(omitted.fields.name)?.validationCtrl?.wave).toBeUndefined();
 
     const off = createForm({
       diagnostics: createDiagnostics({ mode: "off" }),
@@ -343,6 +344,63 @@ describe("P3b review regressions", () => {
     expect(
       formTypes(diagnostics).filter((type) => type === "form.validation.completed"),
     ).toHaveLength(1);
+  });
+
+  it("completes a root wave when an already finished synchronous field is validated independently", async () => {
+    const diagnostics = createDiagnostics();
+    const pendingField = createField({
+      initialValue: "async",
+      rules: [
+        async () => {
+          await delay(30);
+          return null;
+        },
+      ],
+    });
+    const syncField = createField({
+      initialValue: "sync",
+      rules: [() => null],
+    });
+    const form = createForm({ diagnostics, fields: { pendingField, syncField } });
+    const pending = Promise.resolve(form.validate("manual"));
+    await delay(5);
+    expect(syncField.validate("manual")).toEqual([]);
+    await expect(pending).resolves.toEqual([]);
+    const types = formTypes(diagnostics);
+    expect(types.filter((type) => type === "form.validation.started")).toHaveLength(2);
+    expect(types.filter((type) => type === "form.validation.cancelled")).toHaveLength(0);
+    expect(types.filter((type) => type === "form.validation.completed")).toHaveLength(2);
+  });
+
+  it("completes a root wave when a finished participating async field is validated independently", async () => {
+    const diagnostics = createDiagnostics();
+    const slowField = createField({
+      initialValue: "slow",
+      rules: [
+        async () => {
+          await delay(40);
+          return null;
+        },
+      ],
+    });
+    const fastField = createField({
+      initialValue: "fast",
+      rules: [
+        async () => {
+          await delay(10);
+          return null;
+        },
+      ],
+    });
+    const form = createForm({ diagnostics, fields: { slowField, fastField } });
+    const pending = Promise.resolve(form.validate("manual"));
+    await delay(20);
+    await expect(Promise.resolve(fastField.validate("manual"))).resolves.toEqual([]);
+    await expect(pending).resolves.toEqual([]);
+    const types = formTypes(diagnostics);
+    expect(types.filter((type) => type === "form.validation.started")).toHaveLength(2);
+    expect(types.filter((type) => type === "form.validation.cancelled")).toHaveLength(0);
+    expect(types.filter((type) => type === "form.validation.completed")).toHaveLength(2);
   });
 
   it("does not cancel a root validation wave when reinitialize preflight fails", async () => {

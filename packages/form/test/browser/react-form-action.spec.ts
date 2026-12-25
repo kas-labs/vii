@@ -13,6 +13,14 @@ async function fillUserValues(page: Page, title = "user-title"): Promise<void> {
   await page.locator("#p3c-color-blue").check();
 }
 
+async function expectInitialControls(page: Page): Promise<void> {
+  await expect(page.locator("#p3c-title")).toHaveValue("initial-title");
+  await expect(page.locator("#p3c-notes")).toHaveValue("initial-notes");
+  await expect(page.locator("#p3c-agree")).not.toBeChecked();
+  await expect(page.locator("#p3c-plan")).toHaveValue("basic");
+  await expect(page.locator("#p3c-color-red")).toBeChecked();
+}
+
 async function expectUserControls(page: Page, title = "user-title"): Promise<void> {
   await expect(page.locator("#p3c-title")).toHaveValue(title);
   await expect(page.locator("#p3c-notes")).toHaveValue("user-notes");
@@ -83,6 +91,20 @@ test.describe("React 19 Form Actions", () => {
     await page.locator("#p3c-submit").click();
     await expect(page.locator("#p3c-status")).toHaveText("succeeded");
     await expectUserControls(page);
+  });
+
+  test("restores controlled values through the Vii form.reset() path", async ({ page }) => {
+    await openAction(page);
+    await fillUserValues(page);
+    await page.locator("#p3c-vii-reset").click();
+    await expectInitialControls(page);
+    expect(await treeValues(page)).toMatchObject({
+      title: "initial-title",
+      notes: "initial-notes",
+      agree: false,
+      plan: "basic",
+      color: "red",
+    });
   });
 
   test("cancels a native reset button before the first submit", async ({ page }) => {

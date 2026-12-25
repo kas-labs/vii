@@ -26,51 +26,69 @@ function preventFormReset(event: Event): void {
   event.preventDefault();
 }
 
-function writeFormRef(ref: Ref<HTMLFormElement> | undefined, node: HTMLFormElement | null): void {
-  if (typeof ref === "function") ref(node);
-  else if (ref) ref.current = node;
+function attachConsumerRef(ref: Ref<HTMLFormElement> | undefined, node: HTMLFormElement) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : null;
+  }
+  if (ref) ref.current = node;
+  return null;
+}
+
+function detachConsumerRef(ref: Ref<HTMLFormElement> | undefined, cleanup: (() => void) | null) {
+  if (cleanup) cleanup();
+  else if (typeof ref === "function") ref(null);
+  else if (ref) ref.current = null;
 }
 
 export function useFormAction<TFields extends FormFieldsRecord, TResult = void>(
   options: UseFormActionOptions<TFields, TResult>,
 ): UseFormActionResult {
-  const latest = useRef(options);
   const consumerRef = useRef(options.formRef);
+  const cleanupRef = useRef<(() => void) | null>(null);
   const nodeRef = useRef<HTMLFormElement | null>(null);
   const formRef = useCallback((node: HTMLFormElement | null): void => {
-    if (node) node.addEventListener("reset", preventFormReset);
-    writeFormRef(consumerRef.current, node);
+    if (node) {
+      node.addEventListener("reset", preventFormReset);
+      if (nodeRef.current !== node) {
+        if (nodeRef.current) detachConsumerRef(consumerRef.current, cleanupRef.current);
+        cleanupRef.current = attachConsumerRef(consumerRef.current, node);
+      }
+    } else if (nodeRef.current) {
+      detachConsumerRef(consumerRef.current, cleanupRef.current);
+      cleanupRef.current = null;
+    }
     nodeRef.current = node;
   }, []);
 
   useEffect(() => {
-    latest.current = options;
-    const previous = consumerRef.current;
     const next = options.formRef;
-    if (previous === next) return;
+    if (consumerRef.current === next) return;
     const node = nodeRef.current;
     if (node) {
-      writeFormRef(previous, null);
-      writeFormRef(next, node);
+      detachConsumerRef(consumerRef.current, cleanupRef.current);
+      cleanupRef.current = attachConsumerRef(next, node);
     }
     consumerRef.current = next;
-  }, [options, options.formRef]);
+  }, [options.formRef]);
 
-  const action = useCallback(async (formData: FormData): Promise<void> => {
-    void formData;
-    const current = latest.current;
-    try {
-      await current.form.submit(current.action, current.submitOptions);
-    } catch (error) {
-      const contain = current.onSubmitException;
-      if (!contain) throw error;
+  const { form, action: submitAction, submitOptions, onSubmitException } = options;
+  const action = useCallback(
+    async (formData: FormData): Promise<void> => {
+      void formData;
       try {
-        contain(error);
-      } catch {
-        // Contain callback exceptions, matching Vanilla bindForm.
+        await form.submit(submitAction, submitOptions);
+      } catch (error) {
+        if (!onSubmitException) throw error;
+        try {
+          onSubmitException(error);
+        } catch {
+          // Contain callback exceptions.
+        }
       }
-    }
-  }, []);
+    },
+    [form, submitAction, submitOptions, onSubmitException],
+  );
 
   return { action, formRef };
 }

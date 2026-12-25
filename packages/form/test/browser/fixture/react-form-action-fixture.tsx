@@ -171,6 +171,9 @@ function P3cFormView({
       <button id="p3c-restore" type="reset">
         Restore
       </button>
+      <button id="p3c-vii-reset" type="button" onClick={() => form.reset()}>
+        Vii reset
+      </button>
       <p id="p3c-status">{snapshot.submissionStatus}</p>
       <p id="p3c-busy">{busyLabel}</p>
       {snapshot.submissionStatus === "failed" ? <p id="p3c-failed">Save failed</p> : null}

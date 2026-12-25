@@ -357,7 +357,7 @@ function SaveUser({ form, saveUser }) {
 }
 ```
 
-React 18 keeps the `onSubmit` path above. Assigning the returned function to `<form action>` is React 19 only. The adapter entry is a Client Component module (`"use client"`). Do not pass `FormInstance` across the RSC serialization boundary. Do not use `id="reset"` or `name="reset"` on a reset control.
+React 18 keeps the `onSubmit` path above. Assigning the returned function to `<form action>` is React 19 only. The adapter entry is a Client Component module (`"use client"`). Do not pass `FormInstance` across the RSC serialization boundary. Do not use `id="reset"` or `name="reset"` on a reset control. Reset controlled fields through `form.reset()`. If `options.formRef` is a React 19 callback that returns a cleanup, the hook runs that cleanup on detach and on consumer-ref change. Callback refs that return nothing still receive `null`, matching React 18.
 
 ### Context & Controller (`FormProvider`, `useFormContext`, `useController`, `Controller`)
 
@@ -699,7 +699,7 @@ All performance metrics and size budgets are enforced by 41 automated HARD budge
 - **Tree-Shaking Boundaries (current P2h measurements; Core external):**
   - Standalone `createField`: 15,997 B minified / 4,589 B gzip / 4,113 B brotli.
   - Root `@vii-labs/form`: 54,065 B minified / 12,464 B gzip / 10,822 B brotli.
-  - React adapter: 6,678 B minified / 1,742 B gzip / 1,527 B brotli.
+  - React adapter: 6,978 B minified / 1,816 B gzip / 1,594 B brotli.
   - Vanilla adapter: 10,918 B minified / 3,567 B gzip / 3,182 B brotli.
   - Angular adapter: 6,625 B minified / 1,975 B gzip / 1,779 B brotli.
   - Vue adapter: 7,462 B minified / 1,863 B gzip / 1,577 B brotli.

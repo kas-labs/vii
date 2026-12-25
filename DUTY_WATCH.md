@@ -37,6 +37,38 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-26 00:58 CET | Form P3c review round 1 CI confirmation
+
+Status: completed (review-round fixes; independent re-review pending)
+Branch: `feat/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/215
+
+### Scope
+
+- Confirm PR CI for the review-round head `137033b` after the earlier local construct-ceiling miss.
+- Do not merge, publish, or start P3d.
+
+### Changes
+
+- No production code change in this handoff. This entry records CI evidence that was pending in the 00:50 CET handoff.
+
+### Validation
+
+- PR #215 checks on `137033b`: 7/7 success, including Validate, CodeQL, delivery-policy, and dependency-review.
+- CI Validate job: packed Form consumer validation passed; `pnpm test:browser` 198/198; `pnpm nx performance form` 41/41 HARD.
+- CI React adapter: 6,978 B minified / 1,816 B gzip / 1,594 B brotli.
+- CI `construct1000MaxMs`: 22.799 ms (threshold 100 ms).
+- Local retry of `pnpm nx performance form` after CI: React adapter budgets PASS; `construct1000MaxMs` still FAIL at 136.615 ms on this VM.
+
+### Architecture / compatibility
+
+- Unchanged from the 00:50 CET review-round handoff.
+
+### Remaining / recovery
+
+- Independent re-review of PR #215. Do not merge, publish, or start P3d.
+- Local `construct1000MaxMs` remains above 100 ms on this VM. CI on `137033b` passed that ceiling. Do not change Form Core for this review round.
+
 ## 2026-12-26 00:50 CET | Form P3c review round 1 fixes
 
 Status: partial (implementation pushed for re-review; local construct ceiling missed; PR CI pending)

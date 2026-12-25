@@ -37,6 +37,43 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-25 21:26 CET | Form P3c reproduction record correction
+
+Status: completed (documentation only; independent re-review and owner architecture approval pending)
+Branch: `docs/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/213
+
+### Scope
+
+- Correct the recorded Chromium method for the `invalid` case.
+- Record the user-initiated `form.reset()` results that the reset strategy depends on.
+- Keep RFC 0026 Draft. Do not implement, merge, publish, or start P3d.
+
+### Changes
+
+- Recorded that the `invalid` fixture left title empty and kept the other user values.
+- Recorded user `form.reset()` results in development and production: no listener desynchronizes checkbox, radio, and select; the native listener and React `onReset` both cancel that user reset; React `onReset` still does not cancel the Action reset. The fixture had no reset button.
+- Updated DESIGN.md and RFC 0026 to match those results.
+
+### Validation
+
+- Chromium user-reset reproduction: completed on the throwaway Vite fixture, development and production
+- `pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json`: PASS
+- `pnpm format:check`: PASS
+- `git diff --check`: PASS
+- PR CI: pending on the correction head after push
+
+### Architecture / compatibility
+
+- No package source, public export, version, peer range, or HARD budget change.
+- RFC 0026 remains Draft. P3c implementation remains unauthorized.
+
+### Remaining / recovery
+
+- Independent re-review of PR #213.
+- RFC 0026 acceptance and explicit owner architecture approval.
+- Do not implement P3c, publish, or merge from this handoff.
+
 ## 2026-12-25 21:17 CET | Form P3c second review revisions
 
 Status: completed (documentation only; independent re-review and owner architecture approval pending)

@@ -245,32 +245,37 @@ Lifecycle contract for the future hook:
 
 ### 5.4.1 Chromium reproduction of React 19 reset and rejection
 
-Reproduction ran before this design revision, against current Form source and React 19.2.8, in Chromium. The fixture was a throwaway Vite app outside the package tree. It bound controlled text, textarea, checkbox, radio, and select fields, then submitted through `<form action={bridge}>` where the bridge awaited `form.submit()`. The same cases ran on a Vite development server and a production preview build. Results matched in both builds.
+The Action, `onSubmit`, reset-strategy, throw, and duplicate cases ran before this design revision, against current Form source and React 19.2.8, in Chromium. The user `form.reset()` cases were recorded afterward on the same throwaway Vite fixture. The fixture bound controlled text, textarea, checkbox, radio, and select fields, then submitted through `<form action={bridge}>` where the bridge awaited `form.submit()`. The same cases ran on a Vite development server and a production preview build. Results matched in both builds.
 
 Method:
 
 1. Start from initial values: title `initial-title`, notes `initial-notes`, agree `false`, plan `basic`, color `red`.
-2. Change the controls to title `user-title`, notes `user-notes`, agree `true`, plan `pro`, color `blue`.
-3. Submit and read both DOM state and Form tree `rawValue`.
+2. For `succeeded`, `server-invalid`, `onSubmit`, reset-strategy, throw, and duplicate cases, change the controls to title `user-title`, notes `user-notes`, agree `true`, plan `pro`, color `blue`.
+3. For `invalid`, leave title empty so the required rule fails, and change notes, agree, plan, and color to those same user values.
+4. Submit, then read both DOM state and Form tree `rawValue`.
+5. Separately, after changing the controls, call native `HTMLFormElement.reset()` and read the same state. That case is the user-initiated reset check.
 
 Observed results, identical in development and production:
 
 | Case | Text / textarea DOM | Checkbox / radio / select DOM | Form tree | Form UI |
 | --- | --- | --- | --- | --- |
 | Action `succeeded` | user values kept | reset to initial values | user values kept | form remained mounted |
-| Action `invalid` | user values kept | reset to initial values | user values kept | form remained mounted; status `idle` |
+| Action `invalid` | title stayed empty; notes kept `user-notes` | reset to initial values | title empty; other user values kept | form remained mounted; status `idle` |
 | Action `server-invalid` | user values kept | reset to initial values | user values kept | form remained mounted; status `failed` |
 | `onSubmit` + `preventDefault` success | user values kept | user values kept | user values kept | form remained mounted |
-| Native `reset` listener `preventDefault()` | user values kept | user values kept | user values kept | form remained mounted |
-| React `onReset` `preventDefault()` | user values kept | reset to initial values | user values kept | form remained mounted |
-| Re-sync checkbox/radio/select after `reset` | user values kept | restored to tree values | user values kept | form remained mounted |
+| Native `reset` listener `preventDefault()` after Action | user values kept | user values kept | user values kept | form remained mounted |
+| React `onReset` `preventDefault()` after Action | user values kept | reset to initial values | user values kept | form remained mounted |
+| Re-sync checkbox/radio/select after Action `reset` | user values kept | restored to tree values | user values kept | form remained mounted |
+| User `form.reset()` with no listener | text and textarea kept | reset to initial values | user values kept | form remained mounted |
+| User `form.reset()` with native listener | user values kept | user values kept | user values kept | form remained mounted |
+| User `form.reset()` with React `onReset` | user values kept | user values kept | user values kept | form remained mounted |
 | Unexpected throw with Error Boundary | n/a | n/a | tree kept `failed` | form replaced by boundary fallback |
 | Unexpected throw with no Error Boundary | n/a | n/a | tree kept `failed` | React root unmounted; `#root` empty |
 | Second submit with `duplicatePolicy: "reject"` | n/a | n/a | first submit later `succeeded` | React root unmounted; `#root` empty |
 
-The previous §5.4 claim that controlled fields keep tree values after an Action resolves is false for checkbox, radio, and select. The next Action submit would send tree values the user no longer sees.
+The previous §5.4 claim that controlled fields keep tree values after an Action resolves is false for checkbox, radio, and select. The next Action submit would send tree values the user no longer sees. The same desynchronization happens after a user `form.reset()` when nothing cancels the reset event.
 
-A native `reset` listener that calls `preventDefault()` kept the controls in sync. The React `onReset` prop did not. Re-synchronizing after reset also restored the controls in this fixture, but it repairs a completed reset rather than preventing it.
+A native `reset` listener that calls `preventDefault()` kept the controls in sync after the Action reset. The React `onReset` prop did not prevent that Action reset. The same React `onReset` handler did cancel a later user `form.reset()`. Re-synchronizing after reset also restored the controls in this fixture, but it repairs a completed reset rather than preventing it.
 
 ### 5.4.2 Chosen reset strategy
 
@@ -281,13 +286,13 @@ Compared alternatives:
 | Strategy | Result in reproduction | Decision |
 | --- | --- | --- |
 | Native `reset` listener + `preventDefault()` | Checkbox, radio, and select stayed aligned with the Form tree | Accept |
-| React `onReset` + `preventDefault()` | Reset still reverted checkbox, radio, and select | Reject |
+| React `onReset` + `preventDefault()` | Action reset still reverted checkbox, radio, and select; a later user `form.reset()` was cancelled | Reject for the Action reset |
 | Re-synchronize controls after `reset` | Restored values after the reset completed | Reject as the primary strategy; it is a repair, not prevention |
 | Keep `onSubmit` as the recommended path | Unaffected by Action reset | Keep as the React 18 path and as a supported React 19 alternative; do not abandon the React 19 action bridge |
 
 User-initiated reset effect:
 
-- The native listener also cancels a user `form.reset()` or reset-button event. In the reproduction, after the checkbox was checked, `form.reset()` left the checkbox checked and the tree unchanged.
+- The native listener also cancels a user `form.reset()`. A reset button fires the same `reset` event. In the reproduction, after the controls were changed, `form.reset()` left checkbox, radio, and select on the user values and left the tree unchanged. The same user reset with no listener reverted those controls to their initial DOM values while the tree kept the user values. React `onReset` cancelled that user reset, and it still failed to cancel the Action reset. The fixture had no reset button, so the button path was not clicked.
 - Controlled Vii forms should reset through `form.reset()` on the Form instance. That updates the tree, and React re-renders checkbox, radio, and select from tree values. Native DOM reset is unnecessary for those controlled bindings.
 - Consumers that need a native reset of uncontrolled fields must not use this Action bridge, or must reset those uncontrolled fields themselves.
 

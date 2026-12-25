@@ -75,7 +75,7 @@ Runtime contract:
 2. The bridge ignores `FormData` and awaits `form.submit(action, submitOptions)`.
 3. `succeeded`, `invalid`, `server-invalid`, and `cancelled` resolve the bridge as `void`.
 4. After the Action resolves, React 19 resets the DOM form. Chromium reproduction on React 19.2.8 showed that controlled checkbox, radio, and select return to their initial DOM values while the Form tree keeps the user values. Text inputs and textarea are unaffected. The `onSubmit` path is unaffected. This happens after `succeeded`, `invalid`, and `server-invalid`.
-5. The hook attaches a native `reset` listener through `formRef` and calls `preventDefault()`. In the same reproduction, that listener kept the controls in sync. React `onReset` `preventDefault()` did not.
+5. The hook attaches a native `reset` listener through `formRef` and calls `preventDefault()`. In the same reproduction, that listener kept the controls in sync after the Action reset. React `onReset` `preventDefault()` did not prevent the Action reset. Both handlers cancelled a later user `form.reset()`. The native listener is required because the Action reset is the case React `onReset` missed. A user `form.reset()` with no listener produced the same checkbox, radio, and select desynchronization.
 6. Unexpected submit errors and `duplicatePolicy: "reject"` throws are contained only when `onSubmitException` is provided. Otherwise the bridge rethrows, and React 19 replaces the form with an Error Boundary or unmounts the root.
 7. Consumers that need `FormSubmitResult` call `form.submit()` or `useForm(form).submit()`.
 8. Pending UI reads `form.submitting` or `useForm(form).submitting`.
@@ -157,7 +157,7 @@ HARD React adapter ceilings stay 7,000 B minified / 2,000 B gzip / 1,800 B brotl
 | Ingest `FormData` | Rejected. Second source of truth. |
 | React 19-only subpath | Rejected. Unnecessary if the hook stays React 18-safe. |
 | Keep documenting `onSubmit` only | Rejected as the only path. Remains the React 18 path and a React 19 alternative. |
-| React `onReset` preventDefault | Rejected. Reproduction showed Action reset still desynchronized checkbox, radio, and select. |
+| React `onReset` preventDefault | Rejected for the Action reset. Reproduction showed that reset still desynchronized checkbox, radio, and select. The same handler cancelled a later user `form.reset()`. |
 | Re-synchronize after reset | Rejected as the primary strategy. It repairs a completed reset. |
 | Always rethrow unexpected errors | Rejected as the only policy. The form unmounts, so in-form failure UI never renders. |
 

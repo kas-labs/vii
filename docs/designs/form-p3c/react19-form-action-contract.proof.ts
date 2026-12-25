@@ -7,7 +7,7 @@
  * Run:
  *   pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json
  */
-import type { FormHTMLAttributes, RefObject } from "react";
+import type { FormHTMLAttributes, RefCallback } from "react";
 
 type FormSubmitResult =
   | { readonly status: "succeeded"; readonly result: void }
@@ -58,15 +58,29 @@ export function requiredFormDataResultStillRejected(
   return action;
 }
 
-/** Options added by the second review do not change the Action function contract. */
-export interface ProposedUseFormActionOptions {
-  readonly formRef: RefObject<HTMLFormElement | null>;
-  readonly onSubmitException?: (error: unknown) => void;
+/** Callback ref returned by the third review. React 18 and 19 both accept a void return. */
+export type ProposedFormElementRef = (node: HTMLFormElement | null) => void;
+
+export interface ProposedUseFormActionResult {
+  readonly action: ProposedFormAction;
+  readonly formRef: ProposedFormElementRef;
 }
 
-export function optionsDoNotChangeActionContract(
-  action: ProposedFormAction,
-  _options: ProposedUseFormActionOptions,
+export function resultActionKeepsNativeContract(
+  result: ProposedUseFormActionResult,
 ): NativeFunctionAction {
-  return action;
+  return result.action;
+}
+
+export function resultObjectIsNotFormAction(
+  result: ProposedUseFormActionResult,
+): FormHTMLAttributes<HTMLFormElement> {
+  // @ts-expect-error the hook result object is not a React 19 form action
+  return { action: result };
+}
+
+export function callbackRefAssignsToReactRef(
+  formRef: ProposedFormElementRef,
+): RefCallback<HTMLFormElement> {
+  return formRef;
 }

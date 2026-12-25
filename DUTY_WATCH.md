@@ -37,6 +37,48 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-25 21:51 CET | Form P3c callback-ref attachment revision
+
+Status: completed (documentation only; independent re-review and owner architecture approval pending)
+Branch: `docs/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/213
+
+### Scope
+
+- Merge `main` at `128cf52` and keep both Duty Watch histories.
+- Reproduce the third-review late-mount, key-change, and reset-button findings before editing.
+- Replace the effect-based reset-listener attachment with a stable callback ref.
+- Keep the second-round reset and `onSubmitException` decisions. Keep RFC 0026 Draft.
+- Do not implement, merge the PR, publish, or start P3d.
+
+### Changes
+
+- Merged `origin/main` and resolved the `DUTY_WATCH.md` conflict by keeping the `21:28 CET` vision entry and the P3c entries.
+- Recorded Chromium results for effect attachment, Action-time attachment, and callback-ref attachment in development and production.
+- Changed the proposed `useFormAction` return to `{ action, formRef }`, with a React 18-safe callback ref and optional consumer `formRef`.
+- Moved the error-policy section after the pending-state section, and synchronized RFC 0026, the sequence diagram, the Phase 3 design, the type proof, `PROJECT_STATE.md`, and `ROADMAP.md`.
+
+### Validation
+
+- Chromium lifecycle reproduction: completed before documentation edits; results recorded in DESIGN.md §5.4.1.1
+- `pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json`: PASS
+- `pnpm format:check`: PASS
+- `git diff --check`: PASS
+- PR CI: pending on the new head after push
+
+### Architecture / compatibility
+
+- Proposed change remains isolated to `@vii-labs/form/react`.
+- React 18-safe: callback ref returns `void`, no `react-dom` import, no peer bump, HARD budgets unchanged.
+- RFC 0026 remains Draft. P3c implementation remains unauthorized.
+
+### Remaining / recovery
+
+- Push this revision, confirm PR CI and a clean merge with `main`.
+- Independent re-review of PR #213.
+- RFC 0026 acceptance and explicit owner architecture approval.
+- Do not implement P3c, publish, or merge from this handoff.
+
 ## 2026-12-25 21:28 CET | Agent-ready, polyglot and verification ecosystem vision
 
 Status: completed (documentation proposal; CI and owner review pending)

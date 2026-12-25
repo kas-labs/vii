@@ -1,6 +1,6 @@
 # Vii Form P3c — React 19 Form Actions & RSC Boundary Hygiene
 
-- **Status:** Proposed, revised after a second independent review CHANGES REQUESTED on PR #213. Awaiting re-review and explicit owner architecture approval.
+- **Status:** Proposed, revised after a third independent review CHANGES REQUESTED on PR #213. Awaiting re-review and explicit owner architecture approval.
 - **Owner:** Kas Labs / Vii Maintainers
 - **Date:** 2026-12-25
 - **Slice:** P3c (documentation / System Design only)
@@ -42,15 +42,15 @@ Mermaid in this file is the review copy of those sources.
 ```text
 Triage 7/10 (radius 2 · ambiguity 1 · risk 2 · verify 2 · unknowns 0)
 Harness: Cursor Cloud Agent · Model: unknown (role: frontier) · Effort: high
-Delegation: none · Grilling: no (review already named the required corrections) · Skills: none
-Context/load code: PR #213 head a5d1f03, docs/designs/form-p3c/DESIGN.md, rfcs/0026-react-form-actions.md, packages/form/src/adapters/vanilla/bind-form.ts, packages/form/src/adapters/react/**, Chromium reproduction against React 19.2.8 and current Form source
+Delegation: none · Grilling: no (review already named the required correction) · Skills: aif-task-router
+Context/load code: PR #213 head 52fd2cb, main 128cf52, docs/designs/form-p3c/DESIGN.md, rfcs/0026-react-form-actions.md, Chromium lifecycle reproduction against React 19.2.8 and current Form source
 Approval: independent re-review, RFC 0026 acceptance, and explicit owner architecture approval required before P3c implementation
-Budget: documentation-only update on docs/form-p3c-react-form-actions · Stop when: reproduction, design, RFC, proof, durable state, and PR #213 are ready for re-review
+Budget: documentation-only update on docs/form-p3c-react-form-actions · Stop when: merge, reproduction, design, RFC, proof, durable state, and PR #213 are ready for re-review
 ```
 
-Smallest change that would lower the score: none remaining in this review cycle; the reproduced reset and rejection findings require the recorded design corrections.
+Smallest change that would lower the score: none remaining in this review cycle; the reproduced late-mount and key-change findings require the recorded attachment correction.
 
-Re-triage after the second independent review CHANGES REQUESTED. Implementation remains blocked.
+Re-triage after the third independent review CHANGES REQUESTED. The second-round reset and error-policy decisions stay. Implementation remains blocked.
 
 ### 1.2 Architecture preflight
 
@@ -80,12 +80,11 @@ Unresolved architecture decisions: listed in §12
 
 ## 2. Repository truth restored
 
-Verified on 2026-12-25 against `main` at `28f4cedab53873c2b2859ec8e57f66957293ddcd`:
+Verified on 2026-12-25 against `main` at `128cf527bde3c08aa1fe9b01d422738ad6e2936c`, merged into this branch from PR #213 head `52fd2cb`:
 
 - P3b implementation merged as [PR #212](https://github.com/kas-labs/vii/pull/212) at 2026-12-25 13:17 CET. Merge commit `28f4ced`.
-- `main` push CI for that commit succeeded:
-  - Validate workflow run [51783783034](https://github.com/kas-labs/vii/actions/runs/51783783034): `pnpm validate`, Form browser tests, and Form performance gate.
-  - CodeQL workflow run [51783783135](https://github.com/kas-labs/vii/actions/runs/51783783135): Analyze (javascript-typescript) and Analyze (actions).
+- `main` push CI for P3b merge `28f4ced` succeeded: Validate [51783783034](https://github.com/kas-labs/vii/actions/runs/51783783034) and CodeQL [51783783135](https://github.com/kas-labs/vii/actions/runs/51783783135).
+- `main` push CI for `128cf52` (PR #214) succeeded: Validate [51845174783](https://github.com/kas-labs/vii/actions/runs/51845174783) and CodeQL [51845174641](https://github.com/kas-labs/vii/actions/runs/51845174641).
 - `@vii-labs/core` now exports experimental `createDiagnosticsChannel()`. Form detects a missing factory through a namespace import.
 - `@vii-labs/form` remains Preview, private, version `0.1.0-experimental.1`, unpublished. Peer `react` remains `>=18.0.0`.
 - Current React public surface (`packages/form/api-surface.json`): 7 runtime exports and 12 public types. `"use client"` is absent from `packages/form/src/adapters/react/index.ts`.
@@ -277,31 +276,96 @@ The previous §5.4 claim that controlled fields keep tree values after an Action
 
 A native `reset` listener that calls `preventDefault()` kept the controls in sync after the Action reset. The React `onReset` prop did not prevent that Action reset. The same React `onReset` handler did cancel a later user `form.reset()`. Re-synchronizing after reset also restored the controls in this fixture, but it repairs a completed reset rather than preventing it.
 
+### 5.4.1.1 Third-round lifecycle reproduction
+
+The third review asked whether an effect keyed on `formRef` still attaches the listener when the form mounts after the hook or is replaced. Those cases were reproduced before this revision, on the same throwaway Vite fixture, React 19.2.8, current Form source, Chromium, development and production builds. Results matched in both builds.
+
+The reset control used `id="reset-button"`. A control with `id="reset"` or `name="reset"` shadows `HTMLFormElement.reset`, and the Action reset then does not run. Future browser tests must not use that id or name.
+
+Method:
+
+1. Keep the same initial values and user values as §5.4.1.
+2. Effect strategy: attach the native `reset` listener in an effect keyed on the stable `formRef` object.
+3. Action strategy: attach that listener when the Action function runs.
+4. Callback strategy: attach on callback-ref mount and detach on `null` or replacement. Do not return a cleanup function from the callback ref.
+5. Late mount: render the hook first, then mount the form, then edit and submit.
+6. Key change before edit: replace the form `key`, then edit and submit.
+7. Key change after edit: edit, replace the form `key`, then submit without treating the remount defaults as a new edit.
+8. Reset button: edit the controls, click the native reset button before any submit, then read DOM and tree.
+9. Callback strategy also covered `succeeded`, `invalid`, `server-invalid`, contained throw, duplicate `reject`, `form.reset()`, and StrictMode late mount plus key replacement.
+
+Observed results, identical in development and production:
+
+| Case | Checkbox / radio / select DOM | Form tree | Notes |
+| --- | --- | --- | --- |
+| Effect, form mounted before the effect | user values kept | user values kept | Listener attached on the first effect |
+| Effect, late mount | reset to initial values | user values kept | Effect ran while `formRef.current` was `null` and did not run again |
+| Effect, key replacement before edit | reset to initial values | user values kept | Replacement did not change `formRef` identity |
+| Effect, key replacement after edit | select reset to `basic`; checkbox and radio stayed on user values | user values kept | Remount rewrote checkbox and radio `defaultChecked` to the current tree values; select `defaultSelected` stayed unset |
+| Action attach, late mount | user values kept | user values kept | Listener attached during submit |
+| Action attach, key replacement | user values kept | user values kept | Listener attached during submit |
+| Action attach, reset button before first submit | reset to initial values | user values kept | Listener was not attached yet |
+| Action attach, `form.reset()` before first submit | reset to initial values | user values kept | Same gap as the reset button |
+| Callback ref, `succeeded`, `invalid`, `server-invalid` | user values kept | matching tree values | `invalid` left title empty, as in §5.4.1 |
+| Callback ref, contained throw | user values kept | user values kept; status `failed` | Form stayed mounted; `Save failed` rendered |
+| Callback ref, duplicate `reject` with containment | user values kept | user values kept; status `succeeded` | Form stayed mounted |
+| Callback ref, late mount | user values kept | user values kept | Listener attached when the form mounted |
+| Callback ref, key replacement before edit | user values kept | user values kept | Listener moved to the replacement form |
+| Callback ref, key replacement after edit | user values kept | user values kept | Select stayed `pro` |
+| Callback ref, reset button before submit | user values kept | user values kept | Listener was already attached |
+| Callback ref, `form.reset()` | user values kept | user values kept | Same as the reset button |
+| Callback ref, StrictMode late mount and key replacement | user values kept | user values kept | Callback received the node, `null`, then the node |
+
+An effect keyed on `formRef` is not sufficient. Attaching only when the Action runs still misses a reset button or `form.reset()` before the first submit. A stable callback ref covered every recorded case.
+
 ### 5.4.2 Chosen reset strategy
 
-Chosen strategy: attach a native `reset` listener to the form element and call `preventDefault()`.
+Chosen strategy: keep the native `reset` listener with `preventDefault()`, and attach it from a stable callback ref tied to the form element lifecycle.
 
 Compared alternatives:
 
 | Strategy | Result in reproduction | Decision |
 | --- | --- | --- |
-| Native `reset` listener + `preventDefault()` | Checkbox, radio, and select stayed aligned with the Form tree | Accept |
+| Native `reset` listener + `preventDefault()` | Checkbox, radio, and select stayed aligned with the Form tree when the listener was present | Keep the listener; change how it is attached |
+| Effect keyed on `formRef` | Missed late mount, and missed key replacement | Reject |
+| Attach when the Action runs | Late mount and key replacement stayed in sync; a reset button or `form.reset()` before the first submit desynchronized the controls | Reject |
+| Stable callback ref | Passed the recorded success, invalid, server-invalid, contained throw, duplicate `reject`, late mount, key change, `form.reset()`, reset button, and StrictMode cases | Accept |
 | React `onReset` + `preventDefault()` | Action reset still reverted checkbox, radio, and select; a later user `form.reset()` was cancelled | Reject for the Action reset |
 | Re-synchronize controls after `reset` | Restored values after the reset completed | Reject as the primary strategy; it is a repair, not prevention |
 | Keep `onSubmit` as the recommended path | Unaffected by Action reset | Keep as the React 18 path and as a supported React 19 alternative; do not abandon the React 19 action bridge |
 
 User-initiated reset effect:
 
-- The native listener also cancels a user `form.reset()`. A reset button fires the same `reset` event. In the reproduction, after the controls were changed, `form.reset()` left checkbox, radio, and select on the user values and left the tree unchanged. The same user reset with no listener reverted those controls to their initial DOM values while the tree kept the user values. React `onReset` cancelled that user reset, and it still failed to cancel the Action reset. The fixture had no reset button, so the button path was not clicked.
+- The native listener also cancels a user `form.reset()` and a native reset button. With the callback ref attached before submit, the reset button left checkbox, radio, and select on the user values and left the tree unchanged. With the listener attached only when the Action runs, that same reset button reverted those controls to their initial DOM values while the tree kept the user values.
 - Controlled Vii forms should reset through `form.reset()` on the Form instance. That updates the tree, and React re-renders checkbox, radio, and select from tree values. Native DOM reset is unnecessary for those controlled bindings.
 - Consumers that need a native reset of uncontrolled fields must not use this Action bridge, or must reset those uncontrolled fields themselves.
+- A reset control must not use `id="reset"` or `name="reset"`, because that shadows `HTMLFormElement.reset`.
 
 Public API needed to reach the form element:
 
-- `useFormAction` must accept `formRef: RefObject<HTMLFormElement | null>`.
-- The future hook attaches the native `reset` listener in an effect when `formRef.current` is set, and removes it on cleanup.
-- The consumer passes the same ref to `<form ref={formRef} action={formAction}>`.
-- `RefObject` comes from `react`. No `react-dom` import is required. React 18 can still call the hook; the listener matters for the React 19 Action path.
+- `useFormAction` returns `{ action, formRef }`. `action` remains `(formData: FormData) => Promise<void>`. `formRef` is a stable callback ref `(node: HTMLFormElement | null) => void`.
+- The consumer writes `<form ref={formRef} action={action}>`.
+- Optional `options.formRef` accepts the consumer's own `Ref<HTMLFormElement>`. The returned callback assigns that ref and also attaches the listener. A consumer may instead compose refs: `ref={(node) => { formRef(node); ownRef.current = node; }}`.
+- Cleanup does not use a React 19 ref cleanup return. React 18 calls the callback with `null` on unmount. The hook removes the listener from the previously attached node when the callback receives `null` or a different node, then attaches the listener to the new node.
+- The callback return type is `void`. That is valid on React 18 and React 19. No `react-dom` import is required.
+
+### 5.5 React `isPending` versus canonical Vii submission status
+
+| Signal | Owner | True when | Use |
+| --- | --- | --- | --- |
+| `form.submitting` / `useForm().submitting` | Form Core | `validating` or `submitting` | Canonical disable/spinner for Vii forms on React 18 and 19 |
+| `submissionStatus` | Form Core | Full Model A state, including terminal statuses | Canonical outcome |
+| `useFormStatus().pending` | React 19 | Parent form Transition is running | Optional nested-button convenience on React 19 |
+| `useActionState` `isPending` | React 19 | That hook's Action queue is running | Only if the consumer chose `useActionState` |
+| `ControllerFieldState.isPending` | React adapter | Field async validation pending | Field-level only; not form submission |
+
+If the React 19 action awaits `form.submit()`, Transition pending and `form.submitting` overlap for the in-flight attempt. They are not aliases:
+
+- React pending ends when the Action promise settles. Model A terminal status remains `succeeded`, `failed`, or `cancelled`.
+- `form.submitting` is also true during submit-time validation. Field `pending` during change/blur validation is a different flag.
+- React 18 has no Transition pending flag. `form.submitting` is the only portable pending signal.
+
+P3c therefore adds no adapter `isPending` export.
 
 ### 5.6 Error policy for unexpected rejections and `duplicatePolicy: "reject"`
 
@@ -326,24 +390,6 @@ Recommended policy: optional `onSubmitException?: (error: unknown) => void`, mat
 - Callback exceptions are contained, matching Vanilla.
 - The usage example that renders `Save failed` must pass `onSubmitException`. Without that callback, the example is false after an unexpected rejection.
 
-### 5.5 React `isPending` versus canonical Vii submission status
-
-| Signal | Owner | True when | Use |
-| --- | --- | --- | --- |
-| `form.submitting` / `useForm().submitting` | Form Core | `validating` or `submitting` | Canonical disable/spinner for Vii forms on React 18 and 19 |
-| `submissionStatus` | Form Core | Full Model A state, including terminal statuses | Canonical outcome |
-| `useFormStatus().pending` | React 19 | Parent form Transition is running | Optional nested-button convenience on React 19 |
-| `useActionState` `isPending` | React 19 | That hook's Action queue is running | Only if the consumer chose `useActionState` |
-| `ControllerFieldState.isPending` | React adapter | Field async validation pending | Field-level only; not form submission |
-
-If the React 19 action awaits `form.submit()`, Transition pending and `form.submitting` overlap for the in-flight attempt. They are not aliases:
-
-- React pending ends when the Action promise settles. Model A terminal status remains `succeeded`, `failed`, or `cancelled`.
-- `form.submitting` is also true during submit-time validation. Field `pending` during change/blur validation is a different flag.
-- React 18 has no Transition pending flag. `form.submitting` is the only portable pending signal.
-
-P3c therefore adds no adapter `isPending` export.
-
 ---
 
 ## 6. Alternatives and recommendation
@@ -352,6 +398,8 @@ P3c therefore adds no adapter `isPending` export.
 | --- | --- |
 | Keep documenting manual `onSubmit` only | Leaves the React 19 consumer gap that P3a accepted provisionally; `onSubmit` remains the React 18 path and a React 19 alternative |
 | React `onReset` preventDefault | Reproduction showed the Action reset still desynchronized checkbox, radio, and select |
+| Effect keyed on `formRef` | Missed late mount and key replacement |
+| Attach the listener when the Action runs | Missed a reset button or `form.reset()` before the first submit |
 | Always rethrow unexpected Action errors | Unmounts the form, so in-form failure UI never renders |
 | Internal `useActionState` wrapper | Dual state, React 19-only import, sequential queue versus Model A `duplicatePolicy` |
 | Re-export `useFormStatus` | Requires `react-dom` and React 19; `form.submitting` already covers portable pending |
@@ -364,9 +412,9 @@ P3c therefore adds no adapter `isPending` export.
 **Recommended smallest maintainable solution:**
 
 1. Add `"use client"` to the React adapter entry.
-2. Add one hook, `useFormAction`, that returns a stable function `(formData: FormData) => Promise<void>`.
+2. Add one hook, `useFormAction`, that returns a stable `{ action, formRef }`. `action` is `(formData: FormData) => Promise<void>`.
 3. Ignore `FormData`. Await `form.submit()`. Leave `FormSubmitResult` on `form.submit()` and `useForm().submit()`.
-4. Require `formRef` and prevent React 19 Action reset with a native `reset` listener.
+4. Attach the native `reset` listener from the returned callback ref, and prevent React 19 Action reset with `preventDefault()`.
 5. Contain unexpected rejections only when `onSubmitException` is provided.
 6. Keep React 18 on `onSubmit` + `submit()`.
 7. Keep `form.submitting` and `submissionStatus` canonical.
@@ -421,6 +469,7 @@ sequenceDiagram
   participant Core as FormInstance.submit
   participant ModelA as Model A coordinator
 
+  Hook->>FormEl: callback ref attaches reset listener
   User->>FormEl: Submit
   FormEl->>Hook: action(formData)
   Note over Hook: FormData is ignored
@@ -497,7 +546,7 @@ export interface UseFormActionOptions<
   TResult = void,
 > {
   readonly form: FormInstance<TFields>;
-  readonly formRef: RefObject<HTMLFormElement | null>;
+  readonly formRef?: Ref<HTMLFormElement>;
   readonly action?: SubmitAction<FormValues<TFields>, TResult>;
   readonly submitOptions?: SubmitOptions;
   readonly onSubmitException?: (error: unknown) => void;
@@ -505,24 +554,33 @@ export interface UseFormActionOptions<
 
 export type FormAction = (formData: FormData) => Promise<void>;
 
+export type FormElementRef = (node: HTMLFormElement | null) => void;
+
+export interface UseFormActionResult {
+  readonly action: FormAction;
+  readonly formRef: FormElementRef;
+}
+
 /**
- * Returns a stable function for React 19 `<form action={...}>`.
+ * Returns a stable Action function and a stable callback ref.
+ * The consumer attaches `formRef` to the form element.
  * FormData is accepted for host compatibility and is not read.
  * Canonical values and FormSubmitResult remain on the FormInstance tree.
  */
 export function useFormAction<
   TFields extends FormFieldsRecord,
   TResult = void,
->(options: UseFormActionOptions<TFields, TResult>): FormAction;
+>(options: UseFormActionOptions<TFields, TResult>): UseFormActionResult;
 ```
 
 Contract rules:
 
-- The returned function matches the pinned React 19 contract `(formData: FormData) => void | Promise<void>`.
-- The returned function identity stays stable while `form`, `formRef`, `action`, `submitOptions`, and `onSubmitException` stay referentially stable.
-- The hook attaches a native `reset` listener through `formRef` and calls `preventDefault()`.
+- `action` matches the pinned React 19 contract `(formData: FormData) => void | Promise<void>`.
+- The returned result, `action`, and `formRef` stay stable while `form`, optional consumer `formRef`, `action`, `submitOptions`, and `onSubmitException` stay referentially stable.
+- The returned callback ref attaches a native `reset` listener when React passes the form element, and removes that listener when React passes `null` or a different element.
+- The callback ref returns `void`. Cleanup does not depend on a React 19 ref cleanup function.
 - Unexpected rejections and `duplicatePolicy: "reject"` throws are contained only when `onSubmitException` is provided.
-- Calling the function is valid on React 18 and 19. Assigning it to `<form action>` is React 19 only.
+- Calling `action` is valid on React 18 and 19. Assigning `action` to `<form action>` is React 19 only.
 - The hook does not call `useActionState`, `useFormStatus`, or `react-dom`.
 - The hook does not store `lastResult` or `isPending`.
 - `submitOptions` passes through unchanged, including `duplicatePolicy`.
@@ -550,15 +608,17 @@ The proof file uses those pinned types, `strict` mode, no casts, and no type aug
 
 - `(formData: FormData) => Promise<void>` assigns to the native function action and to `<form action>`;
 - `(formData?: FormData) => Promise<FormSubmitResult>` does not assign;
-- requiring `FormData` does not make `Promise<FormSubmitResult>` assignable.
+- requiring `FormData` does not make `Promise<FormSubmitResult>` assignable;
+- the hook result object does not assign to `<form action>`;
+- the returned callback ref assigns to the React `ref` prop without a cleanup return.
 
 React 19 usage:
 
 ```tsx
-const formRef = useRef<HTMLFormElement>(null);
-const formAction = useFormAction({
+const ownRef = useRef<HTMLFormElement>(null);
+const { action: formAction, formRef } = useFormAction({
   form,
-  formRef,
+  formRef: ownRef,
   action: saveUser,
   onSubmitException: () => {
     // Contain the rejection so the form stays mounted.
@@ -576,6 +636,8 @@ return (
   </form>
 );
 ```
+
+`ownRef` is optional. The returned `formRef` is the callback that must be attached to the form. A consumer that already has a callback ref can compose it instead of passing `options.formRef`.
 
 `Save failed` renders only because `onSubmitException` contains the rejection. If that callback is omitted, an unexpected rejection unmounts the form or replaces it with the nearest Error Boundary.
 
@@ -674,7 +736,11 @@ Implementation, after approval, should add:
 | Controlled text survives Action completion | Text and textarea keep user values after `succeeded`, `invalid`, and `server-invalid` | Playwright |
 | Checkbox, radio, select stay in sync | After `succeeded`, `invalid`, and `server-invalid`, those controls still show Form tree values | Playwright Chromium, Firefox, WebKit |
 | Native reset prevention | Native `reset` listener keeps those controls in sync; React `onReset` is not relied on | Playwright |
-| User-initiated reset | Documented `form.reset()` path restores controlled values; native DOM reset is cancelled while the Action listener is attached | Playwright |
+| User-initiated reset | Documented `form.reset()` path restores controlled values; native DOM reset is cancelled while the callback-ref listener is attached | Playwright |
+| Native reset button | A reset button clicked before the first submit does not desynchronize checkbox, radio, and select | Playwright |
+| Late mount | Form mounted after `useFormAction` still keeps checkbox, radio, and select in sync after the Action | Playwright |
+| Key change | Replacing the form element keeps those controls in sync after the Action, including replacement before and after edit | Playwright |
+| StrictMode | Late mount and key replacement stay in sync under React StrictMode | Playwright |
 | Cancellation | `cancelSubmit()` during an in-flight action resolves the bridge as `void` and leaves Model A `cancelled` | Unit |
 | Unexpected throw with Error Boundary | Without `onSubmitException`, the boundary fallback replaces the form | Playwright |
 | Unexpected throw without Error Boundary | Without `onSubmitException`, the root unmounts | Playwright |
@@ -695,10 +761,10 @@ No implementation tests are added in this documentation PR.
 The implementation PR, after explicit owner approval, must:
 
 1. Add `"use client"` to the React adapter entry and prove it survives `tsc` `removeComments`.
-2. Export `useFormAction` returning `(formData: FormData) => Promise<void>` from `@vii-labs/form/react` only, with `formRef` and optional `onSubmitException`.
+2. Export `useFormAction` from `@vii-labs/form/react` only. It returns `{ action, formRef }`, where `action` is `(formData: FormData) => Promise<void>`, `formRef` is a callback ref, and `onSubmitException` remains optional.
 3. Keep Form Core, other adapters, peers, versions, and HARD budgets unchanged.
 4. Ignore `FormData` as a value source.
-5. Preserve Model A results on `form.submit()`, cancellation, and duplicate policy. Prevent React 19 Action reset from desynchronizing checkbox, radio, and select. Apply the §5.6 error policy. The React 19 bridge itself resolves `void` unless it rethrows.
+5. Preserve Model A results on `form.submit()`, cancellation, and duplicate policy. Prevent React 19 Action reset from desynchronizing checkbox, radio, and select, including late mount, key replacement, StrictMode, and a native reset button. Apply the §5.6 error policy. The React 19 bridge itself resolves `void` unless it rethrows.
 6. Keep React 18 packed-consumer compatibility without importing React 19-only APIs.
 7. Keep `form.submitting` and `submissionStatus` as canonical pending and outcome signals.
 8. Update `api-surface.json`, README, packed consumers, and package-boundary tests.
@@ -715,7 +781,9 @@ The implementation PR, after explicit owner approval, must:
 | P3b merge and `main` CI verified | PR #212 merged; Validate and CodeQL succeeded on `28f4ced` |
 | Compatibility review covers the requested axes | §5 |
 | Chromium reproduction of reset and rejection | §5.4.1, development and production builds |
+| Chromium reproduction of late mount, key change, and reset button | §5.4.1.1, development and production builds |
 | Controlled-field reset claim corrected | §5.4 and §5.4.2 |
+| Callback-ref attachment chosen | §5.4.2 and §7.5 |
 | Error policy defined | §5.6 |
 | Native React 19 action signature | §7.5 and the pinned type proof |
 | Draft RFC for the new public API | RFC 0026 |
@@ -737,15 +805,15 @@ These recommendations are not accepted until the owner records approval.
 5. Keep no-JavaScript progressive enhancement and Server Functions outside Vii Form.
 6. Preserve `"use client"` only on `@vii-labs/form/react`.
 7. Preserve all HARD budgets.
-8. Accept Draft RFC 0026 for the Preview `useFormAction` export, including `formRef` and optional `onSubmitException`.
-9. Accept the native reset-listener strategy and the optional containment error policy.
+8. Accept Draft RFC 0026 for the Preview `useFormAction` export, including the returned callback ref and optional `onSubmitException`.
+9. Accept the callback-ref reset-listener strategy and the optional containment error policy.
 10. Keep P3c implementation, publication, merge, and P3d unauthorized by this documentation PR.
 
 ---
 
 ## 13. Approval record
 
-- Independent review: second-round CHANGES REQUESTED on PR #213; revision submitted for re-review
+- Independent review: third-round CHANGES REQUESTED on PR #213; revision submitted for re-review
 - RFC 0026: Draft
 - Owner architecture approval: pending
 - Implementation authorization: not granted

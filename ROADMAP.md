@@ -123,7 +123,7 @@ See `docs/architecture/SCHEMA_ARCHITECTURE.md` and `docs/quality/SCHEMA_BENCHMAR
 
 Vii Form is the reactive, headless form state and validation engine for the Vii ecosystem, reusing State, Scope, diagnostics, and framework adapters.
 
-Research track F0–F10 is complete and accepted via PR #166. Production Form Phase 1 (P1a–P1m) and Phase 2 (P2a–P2h) product development are complete. Preview readiness is confirmed. The package remains Preview, private, and unpublished. Publication remains a separate explicit maintainer gate. No P2i. Form Phase 3 P3a design and P3b diagnostics architecture were recorded first; P3b implementation merged as PR #212. P3c System Design and Draft RFC 0026 are proposed, including the second-review reset and error-policy revisions, and await independent re-review plus owner architecture approval. P3c implementation is not started.
+Research track F0–F10 is complete and accepted via PR #166. Production Form Phase 1 (P1a–P1m) and Phase 2 (P2a–P2h) product development are complete. Preview readiness is confirmed. The package remains Preview, private, and unpublished. Publication remains a separate explicit maintainer gate. No P2i. Form Phase 3 P3a design and P3b diagnostics architecture were recorded first; P3b implementation merged as PR #212. P3c System Design and Draft RFC 0026 are proposed, including the second-review reset and error-policy revisions and the third-review callback-ref attachment, and await independent re-review plus owner architecture approval. P3c implementation is not started.
 
 Production Phase 1 scope:
 

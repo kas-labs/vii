@@ -10,6 +10,7 @@ sequenceDiagram
   participant Core as FormInstance.submit
   participant ModelA as Model A coordinator
 
+  Hook->>FormEl: callback ref attaches reset listener
   User->>FormEl: Submit
   FormEl->>Hook: action(formData)
   Note over Hook: FormData is ignored

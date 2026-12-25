@@ -37,6 +37,46 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-25 23:47 CET | Form P3c React 19 Form Actions implementation
+
+Status: completed (implementation; independent review pending)
+Branch: `feat/form-p3c-react-form-actions`
+PR: not opened at commit time
+
+### Scope
+
+- Record the 2026-12-25 owner acceptance of RFC 0026, ADR P3-2, and the P3c System Design.
+- Implement P3c on `@vii-labs/form/react` only: `"use client"` and Preview `useFormAction`.
+- Do not merge, publish, bump versions, change HARD budgets, or start P3d.
+
+### Changes
+
+- Accepted RFC 0026 and recorded ADR 0005 as ADR P3-2.
+- Added `"use client"` to `packages/form/src/adapters/react/index.ts` and proved it survives the real package build.
+- Exported `useFormAction` returning `{ action, formRef }` with a constant callback ref, one module-level reset listener that stays attached on `null`, ignored `FormData`, and optional `onSubmitException`.
+- Aliased existing React hook methods to Form Core methods so the React adapter stayed inside the unchanged 7,000 B minified HARD ceiling.
+- Updated `api-surface.json`, packed consumers, package-boundary tests, unit/SSR tests, and the three-engine browser matrix.
+
+### Validation
+
+- Baseline `main` `12edff4`: Validate and CodeQL succeeded; local `pnpm validate` PASS.
+- `pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json`: PASS
+- `dist/adapters/react/index.js` starts with `"use client";`
+- `pnpm validate`: PASS
+- `pnpm test:browser`: PASS 195/195 Chromium/Firefox/WebKit
+- `pnpm nx performance form`: PASS 41/41 HARD; React adapter 6,678 B minified / 1,742 B gzip / 1,527 B brotli
+- `git diff --check`: PASS
+
+### Architecture / compatibility
+
+- Public additive Preview API on `@vii-labs/form/react` only. Form Core, other adapters, peers, versions, and HARD budgets unchanged.
+- React 18.3.1 and React 19 packed consumers import `useFormAction`. Assigning the action to `<form action>` remains React 19 only.
+- `FormData` is ignored. Client validation remains UX only. No `react-dom` import in the adapter.
+
+### Remaining / recovery
+
+- Independent review of the implementation PR. Do not merge, publish, or start P3d.
+
 ## 2026-12-25 22:07 CET | Form P3c constant callback-ref revision
 
 Status: completed (documentation only; independent re-review and owner architecture approval pending)

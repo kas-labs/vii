@@ -7,9 +7,9 @@ Preview reactive headless form state and validation engine for the Vii ecosystem
 **Preview (Phase 2 product development complete; publication deferred)**
 
 - **Stability Classification:** `preview` (under [`docs/governance/API_STABILITY.md`](../../docs/governance/API_STABILITY.md)). Usable and documented; still subject to refinement. Not Stable.
-- **Phase status:** Phase 2 product development complete (P2a–P2h). Preview readiness confirmed. P3b diagnostics integration is implemented against the workspace Core channel and remains unpublished.
+- **Phase status:** Phase 2 product development complete (P2a–P2h). Preview readiness confirmed. P3b diagnostics integration is implemented against the workspace Core channel and remains unpublished. P3c React 19 Form Actions are implemented on `@vii-labs/form/react` and remain unpublished.
 - **Publication Status:** **Private / Unpublished.** Publication remains strictly deferred pending explicit maintainer release approval (`"private": true` in `package.json`). Version remains `0.1.0-experimental.1`.
-- **Public API (current, from `api-surface.json`):** 35 runtime exports and 93 public named types across 5 entrypoints (root 7/50, React 7/12, Vanilla 4/9, Angular 8/9, Vue 9/13).
+- **Public API (current, from `api-surface.json`):** 36 runtime exports and 97 public named types across 5 entrypoints (root 7/50, React 8/16, Vanilla 4/9, Angular 8/9, Vue 9/13).
 
 ---
 
@@ -329,6 +329,36 @@ function UserProfile({ form }) {
 }
 ```
 
+### React 19 Form Actions (`useFormAction`)
+
+React 19 consumers can pass the returned `action` to `<form action={...}>`. The hook ignores `FormData`, awaits `form.submit()`, and returns `{ action, formRef }`. Attach the constant `formRef` callback to the form so the native reset listener can keep controlled checkbox, radio, and select aligned with the Form tree. Canonical pending and outcome remain `submitting` and `submissionStatus`. `FormSubmitResult` stays on `form.submit()` and `useForm(form).submit()`.
+
+```tsx
+import { useForm, useFormAction } from "@vii-labs/form/react";
+
+function SaveUser({ form, saveUser }) {
+  const { action, formRef } = useFormAction({
+    form,
+    action: saveUser,
+    onSubmitException: () => {
+      // Contain the rejection so the form stays mounted.
+    },
+  });
+  const { submitting, submissionStatus } = useForm(form);
+
+  return (
+    <form ref={formRef} action={action}>
+      <button type="submit" disabled={submitting}>
+        {submitting ? "Saving" : "Save"}
+      </button>
+      {submissionStatus === "failed" ? <p>Save failed</p> : null}
+    </form>
+  );
+}
+```
+
+React 18 keeps the `onSubmit` path above. Assigning the returned function to `<form action>` is React 19 only. The adapter entry is a Client Component module (`"use client"`). Do not pass `FormInstance` across the RSC serialization boundary. Do not use `id="reset"` or `name="reset"` on a reset control.
+
 ### Context & Controller (`FormProvider`, `useFormContext`, `useController`, `Controller`)
 
 For deeply nested form component hierarchies and complex UI libraries:
@@ -635,16 +665,16 @@ console.log(formHandle.submissionStatus.value);
 
 ## 17. Lifecycle & Ownership Contract
 
-| Node / Handle     | Creator / Owner          | Who Disposes It?       | What Disposal Cancels                                | Does it Dispose Child Nodes?               |
-| :---------------- | :----------------------- | :--------------------- | :--------------------------------------------------- | :----------------------------------------- |
-| `FieldState`      | `createField`            | Application caller     | In-flight async validation & debounce timers         | N/A (leaf)                                 |
-| `FieldGroup`      | `createFieldGroup`       | Application caller     | All child node subscriptions                         | Yes (disposes child fields/groups)         |
-| `FieldArray`      | `createFieldArray`       | Application caller     | Collection subscriptions & dynamic child scopes      | Yes (disposes non-baseline items)          |
-| `FormInstance`    | `createForm`             | Application caller     | In-flight submit, validation, root subscriptions     | Yes (disposes whole tree)                  |
-| `React hook`      | `useField` / `useForm`   | React lifecycle        | Component unmount tears down external store listener | **NO** (canonical nodes survive unmount)   |
-| `Vanilla binding` | `bindField` / `bindForm` | Application caller     | Removes DOM event listeners and signal observers     | **NO** (canonical nodes survive unbinding) |
-| `Angular handle`  | `createAngular*`         | Caller / `DestroyRef`  | Unregisters signal sync listeners                    | **NO** (canonical nodes survive teardown)  |
-| `Vue handle`      | `createVue*`             | Caller / `effectScope` | Unregisters shallowRef sync listeners                | **NO** (canonical nodes survive teardown)  |
+| Node / Handle     | Creator / Owner                          | Who Disposes It?       | What Disposal Cancels                                                                                                            | Does it Dispose Child Nodes?               |
+| :---------------- | :--------------------------------------- | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------- |
+| `FieldState`      | `createField`                            | Application caller     | In-flight async validation & debounce timers                                                                                     | N/A (leaf)                                 |
+| `FieldGroup`      | `createFieldGroup`                       | Application caller     | All child node subscriptions                                                                                                     | Yes (disposes child fields/groups)         |
+| `FieldArray`      | `createFieldArray`                       | Application caller     | Collection subscriptions & dynamic child scopes                                                                                  | Yes (disposes non-baseline items)          |
+| `FormInstance`    | `createForm`                             | Application caller     | In-flight submit, validation, root subscriptions                                                                                 | Yes (disposes whole tree)                  |
+| `React hook`      | `useField` / `useForm` / `useFormAction` | React lifecycle        | Component unmount tears down external store listener; `useFormAction` leaves the module-level reset listener on the form element | **NO** (canonical nodes survive unmount)   |
+| `Vanilla binding` | `bindField` / `bindForm`                 | Application caller     | Removes DOM event listeners and signal observers                                                                                 | **NO** (canonical nodes survive unbinding) |
+| `Angular handle`  | `createAngular*`                         | Caller / `DestroyRef`  | Unregisters signal sync listeners                                                                                                | **NO** (canonical nodes survive teardown)  |
+| `Vue handle`      | `createVue*`                             | Caller / `effectScope` | Unregisters shallowRef sync listeners                                                                                            | **NO** (canonical nodes survive teardown)  |
 
 ---
 
@@ -669,7 +699,7 @@ All performance metrics and size budgets are enforced by 41 automated HARD budge
 - **Tree-Shaking Boundaries (current P2h measurements; Core external):**
   - Standalone `createField`: 15,997 B minified / 4,589 B gzip / 4,113 B brotli.
   - Root `@vii-labs/form`: 54,065 B minified / 12,464 B gzip / 10,822 B brotli.
-  - React adapter: 6,285 B minified / 1,503 B gzip / 1,355 B brotli.
+  - React adapter: 6,678 B minified / 1,742 B gzip / 1,527 B brotli.
   - Vanilla adapter: 10,918 B minified / 3,567 B gzip / 3,182 B brotli.
   - Angular adapter: 6,625 B minified / 1,975 B gzip / 1,779 B brotli.
   - Vue adapter: 7,462 B minified / 1,863 B gzip / 1,577 B brotli.

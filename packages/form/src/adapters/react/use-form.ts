@@ -1,15 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type {
-  FieldIssue,
-  FormFieldsRecord,
-  FormInstance,
-  FormReinitializeInput,
-  FormSubmitResult,
-  FormValues,
-  SubmitAction,
-  SubmitOptions,
-  ValidationTriggerMode,
-} from "../../core/types.js";
+import type { FormFieldsRecord, FormInstance } from "../../core/types.js";
 import { createMemoizedSnapshotReader, subscribeSignals } from "./external-store.js";
 import type { ReactFormBinding, ReactFormSnapshot } from "./types.js";
 
@@ -59,20 +49,11 @@ export function useForm<TFields extends FormFieldsRecord = FormFieldsRecord>(
       subscribe,
       getSnapshot,
       getServerSnapshot: getSnapshot,
-      validate: (trigger?: ValidationTriggerMode) => form.validate(trigger),
-      submit: <TResult = void>(
-        action?: SubmitAction<FormValues<TFields>, TResult>,
-        options?: SubmitOptions,
-      ): Promise<FormSubmitResult<TResult, FieldIssue>> => form.submit(action, options),
-      cancelSubmit: (): void => {
-        form.cancelSubmit();
-      },
-      reset: (): void => {
-        form.reset();
-      },
-      reinitialize: (newBaseline: FormReinitializeInput<TFields>): void => {
-        form.reinitialize(newBaseline);
-      },
+      validate: form.validate,
+      submit: form.submit,
+      cancelSubmit: form.cancelSubmit,
+      reset: form.reset,
+      reinitialize: form.reinitialize,
     };
   }, [form]);
 

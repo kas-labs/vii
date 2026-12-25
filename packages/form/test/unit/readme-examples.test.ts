@@ -8,7 +8,7 @@ import {
   createStringParser,
   standardSchema,
 } from "../../src/index.js";
-import { useField, useFieldArray, useForm } from "../../src/adapters/react/index.js";
+import { useField, useFieldArray, useForm, useFormAction } from "../../src/adapters/react/index.js";
 import { bindField, bindForm } from "../../src/adapters/vanilla/index.js";
 import {
   createAngularField,
@@ -131,6 +131,7 @@ describe("README runnable code examples", () => {
     expect(typeof useField).toBe("function");
     expect(typeof useForm).toBe("function");
     expect(typeof useFieldArray).toBe("function");
+    expect(typeof useFormAction).toBe("function");
   });
 
   it("executes Vanilla DOM adapter (bindField, bindForm)", async () => {

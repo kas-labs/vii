@@ -37,6 +37,7 @@ describe("@vii-labs/form package boundary (P1m)", () => {
         "useField",
         "useFieldArray",
         "useForm",
+        "useFormAction",
         "useFormContext",
       ].sort(),
     );
@@ -145,6 +146,15 @@ describe("@vii-labs/form package boundary (P1m)", () => {
     const vanillaSource = readFileSync(
       path.join(packageRoot, "src/adapters/vanilla/index.ts"),
       "utf8",
+    );
+    expect(reactSource.startsWith('"use client";')).toBe(true);
+    const reactDist = readFileSync(path.join(packageRoot, "dist/adapters/react/index.js"), "utf8");
+    expect(reactDist.startsWith('"use client";') || reactDist.startsWith("'use client';")).toBe(
+      true,
+    );
+    const rootDist = readFileSync(path.join(packageRoot, "dist/index.js"), "utf8");
+    expect(rootDist.startsWith('"use client";') || rootDist.startsWith("'use client';")).toBe(
+      false,
     );
     const angularSource = readFileSync(
       path.join(packageRoot, "src/adapters/angular/index.ts"),

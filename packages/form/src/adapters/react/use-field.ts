@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type { FieldState, ValidationTriggerMode } from "../../core/types.js";
+import type { FieldState } from "../../core/types.js";
 import { createMemoizedSnapshotReader, subscribeSignals } from "./external-store.js";
 import type { ReactFieldBinding, ReactFieldSnapshot } from "./types.js";
 
@@ -52,22 +52,12 @@ export function useField<TValue, TRaw = TValue>(
       subscribe,
       getSnapshot,
       getServerSnapshot: getSnapshot,
-      setValue: (next: TValue): void => {
-        field.setValue(next);
-      },
-      setRawValue: (raw: TRaw): void => {
-        field.setRawValue(raw);
-      },
-      setTouched: (touched?: boolean): void => {
-        field.setTouched(touched);
-      },
-      blur: (): void => {
-        field.markTouched();
-      },
-      validate: (trigger?: ValidationTriggerMode) => field.validate(trigger),
-      reset: (): void => {
-        field.reset();
-      },
+      setValue: field.setValue,
+      setRawValue: field.setRawValue,
+      setTouched: field.setTouched,
+      blur: field.markTouched,
+      validate: field.validate,
+      reset: field.reset,
     };
   }, [field]);
 

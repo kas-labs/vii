@@ -1,10 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type {
-  FieldArray,
-  FieldArrayItem,
-  FormNode,
-  ValidationTriggerMode,
-} from "../../core/types.js";
+import type { FieldArray, FormNode } from "../../core/types.js";
 import { createMemoizedSnapshotReader, subscribeSignals } from "./external-store.js";
 import type { ReactArrayBinding, ReactArraySnapshot } from "./types.js";
 
@@ -54,26 +49,15 @@ export function useFieldArray<TItemNode extends FormNode = FormNode>(
       subscribe,
       getSnapshot,
       getServerSnapshot: getSnapshot,
-      append: (node: TItemNode): FieldArrayItem<TItemNode> => arrayNode.append(node),
-      prepend: (node: TItemNode): FieldArrayItem<TItemNode> => arrayNode.prepend(node),
-      insert: (index: number, node: TItemNode): FieldArrayItem<TItemNode> =>
-        arrayNode.insert(index, node),
-      remove: (index: number): void => {
-        arrayNode.remove(index);
-      },
-      move: (fromIndex: number, toIndex: number): void => {
-        arrayNode.move(fromIndex, toIndex);
-      },
-      swap: (indexA: number, indexB: number): void => {
-        arrayNode.swap(indexA, indexB);
-      },
-      clear: (): void => {
-        arrayNode.clear();
-      },
-      validate: (trigger?: ValidationTriggerMode) => arrayNode.validate(trigger),
-      reset: (): void => {
-        arrayNode.reset();
-      },
+      append: arrayNode.append,
+      prepend: arrayNode.prepend,
+      insert: arrayNode.insert,
+      remove: arrayNode.remove,
+      move: arrayNode.move,
+      swap: arrayNode.swap,
+      clear: arrayNode.clear,
+      validate: arrayNode.validate,
+      reset: arrayNode.reset,
     };
   }, [arrayNode]);
 

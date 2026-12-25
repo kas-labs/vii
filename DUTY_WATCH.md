@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (implementation; independent review pending)
 Branch: `feat/form-p3c-react-form-actions`
-PR: not opened at commit time
+PR: https://github.com/kas-labs/vii/pull/215
 
 ### Scope
 

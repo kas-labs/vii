@@ -281,4 +281,183 @@ describe("P3b review regressions", () => {
     expect(types.filter((type) => type === "form.validation.cancelled")).toHaveLength(1);
     expect(types.filter((type) => type === "form.validation.completed")).toHaveLength(0);
   });
+
+  it("cancels a root validation wave on reset, reinitialize, supersede, and field revision cancel", async () => {
+    const diagnostics = createDiagnostics();
+    const field = createField({
+      initialValue: "v",
+      rules: [
+        async () => {
+          await delay(30);
+          return null;
+        },
+      ],
+    });
+    const form = createForm({ diagnostics, fields: { field } });
+
+    const resetPending = Promise.resolve(form.validate("manual"));
+    await delay(5);
+    form.reset();
+    await expect(resetPending).resolves.toEqual([]);
+    expect(
+      formTypes(diagnostics).filter((type) => type === "form.validation.cancelled"),
+    ).toHaveLength(1);
+    expect(
+      formTypes(diagnostics).filter((type) => type === "form.validation.completed"),
+    ).toHaveLength(0);
+
+    const reinitPending = Promise.resolve(form.validate("manual"));
+    await delay(5);
+    form.reinitialize({
+      value: { field: "next" },
+      rawValue: { field: "next" },
+    });
+    await expect(reinitPending).resolves.toEqual([]);
+    expect(form.getValue()).toEqual({ field: "next" });
+    expect(
+      formTypes(diagnostics).filter((type) => type === "form.validation.cancelled"),
+    ).toHaveLength(2);
+
+    const first = Promise.resolve(form.validate("manual"));
+    await delay(5);
+    const second = Promise.resolve(form.validate("manual"));
+    await Promise.all([first, second]);
+    expect(
+      formTypes(diagnostics).filter((type) => type === "form.validation.started"),
+    ).toHaveLength(4);
+    expect(
+      formTypes(diagnostics).filter((type) => type === "form.validation.cancelled"),
+    ).toHaveLength(3);
+    expect(
+      formTypes(diagnostics).filter((type) => type === "form.validation.completed"),
+    ).toHaveLength(1);
+
+    const fieldCancelPending = Promise.resolve(form.validate("manual"));
+    await delay(5);
+    field.setValue("edited");
+    await expect(fieldCancelPending).resolves.toEqual([]);
+    expect(field.getValue()).toBe("edited");
+    expect(
+      formTypes(diagnostics).filter((type) => type === "form.validation.cancelled"),
+    ).toHaveLength(4);
+    expect(
+      formTypes(diagnostics).filter((type) => type === "form.validation.completed"),
+    ).toHaveLength(1);
+  });
+
+  it("does not cancel a root validation wave when reinitialize preflight fails", async () => {
+    const diagnostics = createDiagnostics();
+    const field = createField({
+      initialValue: "v",
+      rules: [
+        async () => {
+          await delay(25);
+          return null;
+        },
+      ],
+    });
+    const form = createForm({ diagnostics, fields: { field } });
+    const pending = Promise.resolve(form.validate("manual"));
+    await delay(5);
+    expect(() =>
+      form.reinitialize({
+        value: {},
+        rawValue: {},
+      } as never),
+    ).toThrow();
+    await expect(pending).resolves.toEqual([]);
+    const types = formTypes(diagnostics);
+    expect(types.filter((type) => type === "form.validation.cancelled")).toHaveLength(0);
+    expect(types.filter((type) => type === "form.validation.completed")).toHaveLength(1);
+  });
+
+  it("clears diagnostics hosts on direct form disposal and still emits pending cancellation", async () => {
+    const diagnostics = createDiagnostics();
+    const field = createField({
+      initialValue: "v",
+      rules: [
+        async () => {
+          await delay(25);
+          return null;
+        },
+      ],
+    });
+    const nested = createField({ initialValue: "n" });
+    const form = createForm({ diagnostics, fields: { field, nested } });
+    const pending = Promise.resolve(form.validate("manual"));
+    await delay(5);
+    form.dispose();
+    await pending.catch(() => undefined);
+    expect(getInternalNode(form)?.diag).toBeUndefined();
+    expect(getInternalNode(field)?.diag).toBeUndefined();
+    expect(getInternalNode(nested)?.diag).toBeUndefined();
+    const types = formTypes(diagnostics);
+    expect(types.filter((type) => type === "form.validation.started")).toHaveLength(1);
+    expect(types.filter((type) => type === "form.validation.cancelled")).toHaveLength(1);
+    expect(types.filter((type) => type === "form.validation.completed")).toHaveLength(0);
+    expect(types.filter((type) => type === "form.tree.disposed")).toHaveLength(1);
+  });
+
+  it("does not traverse diagnostics subtrees when diagnostics are omitted, off, or unsupported", () => {
+    const nestedField = createField({ initialValue: "n" });
+    const nested = createFieldGroup({ fields: { nestedField } });
+    const item = createFieldGroup({ fields: { nested } });
+    const items = createFieldArray({ items: [item] });
+    const omitted = createForm({ fields: { items } });
+
+    const spyWalks = (node: object): (() => number) => {
+      const host = getInternalNode(node)!;
+      const original = host.getDirectChildNodes.bind(host);
+      let calls = 0;
+      host.getDirectChildNodes = () => {
+        calls += 1;
+        return original();
+      };
+      return () => calls;
+    };
+
+    const itemWalks = spyWalks(item);
+    const nestedWalks = spyWalks(nested);
+    items.reset();
+    const removed = createFieldGroup({
+      fields: {
+        nested: createFieldGroup({ fields: { nestedField: createField({ initialValue: "z" }) } }),
+      },
+    });
+    items.append(removed);
+    const removedWalks = spyWalks(removed);
+    items.remove(items.items.get().length - 1);
+    omitted.dispose();
+    expect(itemWalks()).toBe(0);
+    expect(nestedWalks()).toBe(0);
+    expect(removedWalks()).toBe(0);
+
+    const offItem = createFieldGroup({
+      fields: {
+        nested: createFieldGroup({ fields: { leaf: createField({ initialValue: "x" }) } }),
+      },
+    });
+    const offArray = createFieldArray({ items: [offItem] });
+    const offForm = createForm({
+      diagnostics: createDiagnostics({ mode: "off" }),
+      fields: { offArray },
+    });
+    const offWalks = spyWalks(offItem);
+    offArray.reset();
+    offForm.dispose();
+    expect(offWalks()).toBe(0);
+
+    const unsupportedItem = createFieldGroup({
+      fields: { leaf: createField({ initialValue: "y" }) },
+    });
+    const unsupportedArray = createFieldArray({ items: [unsupportedItem] });
+    const unsupportedForm = createForm({
+      diagnostics: { mode: "development" } as never,
+      fields: { unsupportedArray },
+    });
+    const unsupportedWalks = spyWalks(unsupportedItem);
+    unsupportedArray.reset();
+    unsupportedForm.dispose();
+    expect(unsupportedWalks()).toBe(0);
+  });
 });

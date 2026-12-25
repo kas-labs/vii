@@ -1,7 +1,7 @@
 import type { Scope } from "@vii-labs/core";
 import type { FormDiagnosticsEmitter } from "../diagnostics/runtime.js";
 import type { ServerIssue } from "../submission/types.js";
-import type { ValidationTriggerMode } from "../validation/types.js";
+import type { FieldIssue, ValidationTriggerMode } from "../validation/types.js";
 import type { FieldState, FormFieldsRecord, FormNode } from "./types.js";
 
 /**
@@ -83,6 +83,34 @@ export function safeHasProperty(target: unknown, propertyKey: string): boolean {
     typeof target === "object" &&
     Object.prototype.hasOwnProperty.call(target, propertyKey)
   );
+}
+
+export function collectThenable<T>(promises: Promise<T>[], result: unknown): void {
+  if (result && typeof (result as Promise<unknown>).then === "function") {
+    promises.push(result as Promise<T>);
+  }
+}
+
+export function appendIssues(collected: FieldIssue[], issues: readonly FieldIssue[]): void {
+  for (let i = 0; i < issues.length; i++) collected.push(issues[i]!);
+}
+
+export function settleValidation<T>(
+  promises: Promise<unknown>[],
+  issues: { get(): T },
+): Promise<T> | T {
+  return promises.length > 0 ? Promise.all(promises).then(() => issues.get()) : issues.get();
+}
+
+export function prefixIssues(
+  collected: FieldIssue[],
+  prefix: string | number,
+  childIssues: readonly FieldIssue[],
+): void {
+  for (let j = 0; j < childIssues.length; j++) {
+    const iss = childIssues[j]!;
+    collected.push({ ...iss, path: Object.freeze([prefix, ...(iss.path ?? [])]) });
+  }
 }
 
 /**

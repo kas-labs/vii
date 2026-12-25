@@ -10,7 +10,15 @@ import {
 import { ArrayBaselineTracker } from "./array-baseline.js";
 import { assertIntegerIndex, validateNode } from "./array-operations.js";
 import type { CreateFieldArrayOptions, FieldArray, FieldArrayItem } from "./array-types.js";
-import { attachInternalNode, type FormNodeInternal, type NodeOwnership } from "./internal.js";
+import {
+  appendIssues,
+  attachInternalNode,
+  collectThenable,
+  prefixIssues,
+  settleValidation,
+  type FormNodeInternal,
+  type NodeOwnership,
+} from "./internal.js";
 import type { FormNode, FormRawValueFor, FormValueFor } from "./tree-types.js";
 
 /**
@@ -148,17 +156,9 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       const collected: FieldIssue[] = [];
       const items = itemsState.get();
       for (let i = 0; i < items.length; i++) {
-        const childIssues = items[i]!.node.issues.get();
-        for (let j = 0; j < childIssues.length; j++) {
-          const iss = childIssues[j]!;
-          const prefix = [i, ...(iss.path ?? [])];
-          collected.push({ ...iss, path: Object.freeze(prefix) });
-        }
+        prefixIssues(collected, i, items[i]!.node.issues.get());
       }
-      const ownServer = serverIssuesState.get();
-      for (let i = 0; i < ownServer.length; i++) {
-        collected.push(ownServer[i]!);
-      }
+      appendIssues(collected, serverIssuesState.get());
       return Object.freeze(collected);
     }),
   );
@@ -261,15 +261,9 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
     const current = itemsState.get();
     const promises: Promise<readonly FieldIssue[]>[] = [];
     for (let i = 0; i < current.length; i++) {
-      const res = validateNode(current[i]!.node, trigger);
-      if (res && typeof (res as Promise<unknown>).then === "function") {
-        promises.push(res as Promise<readonly FieldIssue[]>);
-      }
+      collectThenable(promises, validateNode(current[i]!.node, trigger));
     }
-    if (promises.length > 0) {
-      return Promise.all(promises).then(() => issuesComputed.get());
-    }
-    return issuesComputed.get();
+    return settleValidation(promises, issuesComputed);
   };
 
   const reset = (): void => {
@@ -280,7 +274,8 @@ export function createFieldArray<TItemNode extends FormNode = FormNode>(
       const restored = baselineTracker.performReset(current, scopesMap);
       itemsState.set(restored);
     });
-    for (let i = 0; i < current.length; i++) notifyUnregisteredChild(current[i]!.node);
+    if (internal.diag)
+      for (let i = 0; i < current.length; i++) notifyUnregisteredChild(current[i]!.node);
     notifyArrayMutation(arrayState);
   };
 

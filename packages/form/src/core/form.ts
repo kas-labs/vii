@@ -1,7 +1,6 @@
 import { batch, computed, createScope, state } from "@vii-labs/core";
 import {
   attachFormDiagnostics,
-  countLeafFields,
   notifyRegisteredChild,
   notifyUnregisteredChild,
   observeValidation,
@@ -14,7 +13,11 @@ import type { FormReinitializeInput } from "./baseline-types.js";
 import {
   adoptChildNodes,
   adoptChildNode,
+  appendIssues,
   attachInternalNode,
+  collectThenable,
+  prefixIssues,
+  settleValidation,
   safeDefineProperty,
   type FormNodeInternal,
   type NodeOwnership,
@@ -93,13 +96,14 @@ export function createForm<TFields extends FormFieldsRecord>(
       return;
     }
     cancelActiveDiagnostics();
-    diagnosticsEmitter?.tree("disposed", countLeafFields(formInstance));
+    diagnosticsEmitter?.tree("disposed", walkCount(formInstance, false));
     disposed = true;
     ownership = "disposed";
     internal.ownership = "disposed";
     coordinator.dispose();
     detachFromParent?.();
     formScope.dispose();
+    notifyUnregisteredChild(formInstance);
   };
 
   const dispose = (): void => {
@@ -188,20 +192,9 @@ export function createForm<TFields extends FormFieldsRecord>(
       const collected: FieldIssue[] = [];
       for (let i = 0; i < fieldKeysState.get().length; i++) {
         const key = fieldKeysState.get()[i]!;
-        const childIssues = fields[key]!.issues.get();
-        for (let j = 0; j < childIssues.length; j++) {
-          const iss = childIssues[j]!;
-          const prefix = [key, ...(iss.path ?? [])];
-          collected.push({
-            ...iss,
-            path: Object.freeze(prefix),
-          });
-        }
+        prefixIssues(collected, key, fields[key]!.issues.get());
       }
-      const ownServer = coordinator.formServerIssuesState.get();
-      for (let i = 0; i < ownServer.length; i++) {
-        collected.push(ownServer[i]!);
-      }
+      appendIssues(collected, coordinator.formServerIssuesState.get());
       return Object.freeze(collected);
     }),
   );
@@ -224,15 +217,9 @@ export function createForm<TFields extends FormFieldsRecord>(
     const promises: Promise<readonly FieldIssue[]>[] = [];
     for (let i = 0; i < fieldKeysState.get().length; i++) {
       const child = fields[fieldKeysState.get()[i]!]!;
-      const res = child.validate(trigger);
-      if (res && typeof (res as Promise<unknown>).then === "function") {
-        promises.push(res as Promise<readonly FieldIssue[]>);
-      }
+      collectThenable(promises, child.validate(trigger));
     }
-    if (promises.length > 0) {
-      return Promise.all(promises).then(() => issuesComputed.get());
-    }
-    return issuesComputed.get();
+    return settleValidation(promises, issuesComputed);
   };
 
   const reset = (): void => {
@@ -244,7 +231,7 @@ export function createForm<TFields extends FormFieldsRecord>(
         fields[fieldKeysState.get()[i]!]!.reset();
       }
     });
-    diagnosticsEmitter?.tree("reset", countLeafFields(formInstance));
+    diagnosticsEmitter?.tree("reset", walkCount(formInstance, false));
   };
 
   const reinitialize = (nextBaseline: FormReinitializeInput<TFields>): void => {
@@ -255,7 +242,7 @@ export function createForm<TFields extends FormFieldsRecord>(
       coordinator.reset();
       commitReinitializePlan(plan);
     });
-    diagnosticsEmitter?.tree("reinitialized", countLeafFields(formInstance));
+    diagnosticsEmitter?.tree("reinitialized", walkCount(formInstance, false));
   };
 
   const register = <K extends OptionalKeys<TFields>>(
@@ -282,7 +269,7 @@ export function createForm<TFields extends FormFieldsRecord>(
 
     ++treeMutationRevision;
     notifyRegisteredChild(formInstance, node);
-    diagnosticsEmitter?.tree("registered", countLeafFields(formInstance));
+    diagnosticsEmitter?.tree("registered", walkCount(formInstance, false));
   };
 
   const unregister = <K extends OptionalKeys<TFields>>(key: K): void => {
@@ -309,7 +296,7 @@ export function createForm<TFields extends FormFieldsRecord>(
 
     ++treeMutationRevision;
     if (removed) notifyUnregisteredChild(removed);
-    diagnosticsEmitter?.tree("unregistered", countLeafFields(formInstance));
+    diagnosticsEmitter?.tree("unregistered", walkCount(formInstance, false));
   };
 
   const formInstance: FormInstance<TFields> = {

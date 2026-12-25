@@ -1,9 +1,9 @@
 # Vii Form Phase 3 — Discovery & System Design (P3a) with P3b Architecture Gate
 
-- **Status:** P3b System Design approved for implementation on 2026-12-24; P3c and later slices remain unauthorized
+- **Status:** P3b implementation merged on 2026-12-25 (PR #212). P3c System Design is proposed in [docs/designs/form-p3c/DESIGN.md](../form-p3c/DESIGN.md) and remains unauthorized for implementation. P3d remains unauthorized.
 - **Owner:** Kas Labs / Vii Maintainers
-- **Date:** 2026-11-15 (P3a); 2026-12-23 (P3b architecture gate); 2026-12-24 (P3b owner approval)
-- **Slice:** P3a (Phase 3 Discovery & System Design); P3b implementation authorized; P3c not authorized
+- **Date:** 2026-11-15 (P3a); 2026-12-23 (P3b architecture gate); 2026-12-24 (P3b owner approval); 2026-12-25 (P3b merge; P3c design proposed)
+- **Slice:** P3a (Phase 3 Discovery & System Design); P3b implemented; P3c design only; P3d not authorized
 - **Target Package:** `@vii-labs/form` (`packages/form/`) and bounded diagnostics contract in `@vii-labs/core` (`packages/core/`)
 - **Authoritative Baselines:**
   - [FORM_ARCHITECTURE.md](../../architecture/FORM_ARCHITECTURE.md) (Phase 1 baseline)
@@ -15,9 +15,10 @@
   - [ARCHITECTURE_PREFLIGHT.md](../../governance/ARCHITECTURE_PREFLIGHT.md)
   - [RFC 0025](../../../rfcs/0025-diagnostics-producer-channel.md) (Accepted)
   - [ADR 0004](../../../adr/0004-restricted-diagnostics-producer-channel.md) (Accepted)
+  - [RFC 0026](../../../rfcs/0026-react-form-actions.md) (Draft)
 
 > [!IMPORTANT]
-> **Approval Gate:** On 2026-12-24 the owner approved the P3b System Design, RFC 0025, and ADR 0004. That approval authorizes **P3b implementation only**. It does **not** authorize P3c, package publication, version bumps, peer-range changes, or treating architecture acceptance as implementation evidence.
+> **Approval Gate:** On 2026-12-24 the owner approved the P3b System Design, RFC 0025, and ADR 0004. P3b implementation merged as PR #212 on 2026-12-25. That history does **not** authorize P3c implementation, package publication, version bumps, peer-range changes, or treating architecture acceptance as implementation evidence. P3c design lives in [docs/designs/form-p3c/DESIGN.md](../form-p3c/DESIGN.md) and awaits independent review plus explicit owner architecture approval.
 
 ---
 
@@ -321,28 +322,26 @@ In `@vii-labs/form`, an internal `FormDiagnosticsEmitter` consumes the channel:
 - **Existing `form.submission.*` events:** `started`, `validation_blocked`, `submitting`, `succeeded`, `failed`, `cancelled`. `duplicatePolicy: "drop"` emits no event and does not cancel the active revision. Supersede/cancel/dispose emit at most one `cancelled` terminal event per revision.
 - **New lifecycle coverage:** exact schemas in RFC 0025 for `form.tree.*`, wave-level `form.validation.*`, and `form.array.mutated`.
 
-#### P3c: React 19 Form Actions Bridge (`@vii-labs/form/react`) — **Provisional Sketch Only**
+#### P3c: React 19 Form Actions Bridge (`@vii-labs/form/react`) — **Draft RFC 0026**
 
 > [!NOTE]
-> **Not Approved:** The signature below is an exploratory sketch only. React 19 Form Actions integration is pending a dedicated React 18/19 compatibility review covering `useActionState`, `useFormStatus`, `<form action={...}>` vs `onSubmit` progressive enhancement, SSR/hydration, and dual-pending state (`submitting` vs React transition `isPending`).
+> **Not Approved:** The P3c compatibility review is recorded in [docs/designs/form-p3c/DESIGN.md](../form-p3c/DESIGN.md) and [RFC 0026](../../../rfcs/0026-react-form-actions.md). The earlier sketch that returned `Promise<FormSubmitResult>` is withdrawn because pinned `@types/react@19.2.17` requires a form action to return `void | Promise<void>`. `FormSubmitResult` remains on `form.submit()`.
 
 ```ts
-// @vii-labs/form/react (Provisional Sketch — NOT approved)
-export interface UseFormActionOptions<TFields extends FormFieldsRecord, TResult> {
-  readonly form: FormInstance<TFields>;
-  readonly action: SubmitAction<FormValues<TFields>, TResult>;
-  readonly submitOptions?: SubmitOptions;
+// @vii-labs/form/react (Draft RFC 0026 — NOT approved)
+export type FormAction = (formData: FormData) => Promise<void>;
+
+export interface UseFormActionResult {
+  readonly action: FormAction;
+  readonly formRef: (node: HTMLFormElement | null) => void;
 }
 
-/**
- * Provisional bridge returning a handler for `<form action={...}>` in React 19
- * while keeping `@vii-labs/form` Model A SubmissionCoordinator as the single source of truth.
- * Exact signature and React 18 fallback semantics are subject to the React 18/19 review.
- */
 export function useFormAction<TFields extends FormFieldsRecord, TResult = void>(
   options: UseFormActionOptions<TFields, TResult>,
-): (formData?: FormData) => Promise<FormSubmitResult<TResult, FieldIssue>>;
+): UseFormActionResult;
 ```
+
+The second P3c review revision requires a native reset listener and optional `onSubmitException`. The third review revision returns a callback ref instead of attaching that listener in an effect keyed on `formRef`. The fourth review revision keeps that callback ref identity constant and leaves one module-level listener attached when the callback receives `null`. See `docs/designs/form-p3c/DESIGN.md` §5.4 and §5.6.
 
 ### 5.5 Data Flow & Lifecycle (`SubmissionCoordinator` Actual Transitions + Proposed P3b/P3c)
 
@@ -446,14 +445,16 @@ sequenceDiagram
 
 1. **P3a — Discovery & System Design** _(Merged as PR #208; design remains Proposed)_
    - **Stop Condition:** `DESIGN.md` reviewed and approved by owner.
-2. **P3b — Form Diagnostics & `vii.trace` Producer Integration** _(Owner-approved 2026-12-24; implementation in review)_
+2. **P3b — Form Diagnostics & `vii.trace` Producer Integration** _(Owner-approved 2026-12-24; merged as PR #212 on 2026-12-25)_
    - **Dependencies:** Owner approval of this design, RFC 0025, and ADR 0004. Form publication also depends on a later Core release that exports `createDiagnosticsChannel`.
    - **Scope:** Public `createDiagnosticsChannel` on `@vii-labs/core`; `FormDiagnosticsEmitter` in `@vii-labs/form` emitting schema-validated value-free events; `inspectTrace()` verification; 41/41 performance gates.
    - **Stop Condition:** Duck-typing removed, privacy sentinel & `inspectTrace()` tests pass, all 41 HARD gates pass. Implementation must not start from this documentation PR.
-3. **P3c — React 19 Form Actions & RSC Boundary Hygiene**
-   - **Dependencies:** P3b (or independent if Core diagnostics is deferred, though sequential P3b -> P3c is recommended).
+3. **P3c — React 19 Form Actions & RSC Boundary Hygiene** _(Design proposed 2026-12-25; implementation unauthorized)_
+   - **Dependencies:** P3b merged. Sequential P3b -> P3c is now the recorded baseline.
    - **Scope:** `"use client"` directive preservation in `@vii-labs/form/react`; `useFormAction` bridge; React 18 & 19 packed consumer + browser verification.
-   - **Stop Condition:** React 18 & 19 packed consumers pass, `"use client"` verified in `dist/`, 41/41 HARD gates pass.
+   - **Design record:** [docs/designs/form-p3c/DESIGN.md](../form-p3c/DESIGN.md)
+   - **Draft RFC:** [RFC 0026](../../../rfcs/0026-react-form-actions.md)
+   - **Stop Condition:** Independent re-review, RFC 0026 acceptance, and explicit owner architecture approval before implementation. After implementation: React 18 & 19 packed consumers pass, `"use client"` verified in `dist/`, 41/41 HARD gates pass.
 4. **P3d — Phase 3 Graduation & Release Readiness Review**
    - **Dependencies:** P3b, P3c.
    - **Scope:** API surface audit (`api-surface.json`), docs sync, full cross-browser + packed consumer + performance audit.
@@ -478,7 +479,7 @@ P3a listed these questions. Section 12 records P3b recommended answers. None of 
 
 1. **Core `DiagnosticsChannel` RFC/ADR & Shape:** Should `@vii-labs/core` expose `diagnostics.channel({ package, namespace })` directly on `Diagnostics` or via a separate `createDiagnosticsChannel(diagnostics, options)` helper, and what Core RFC/ADR will authorize the `DiagnosticEvent.package` attribution change?
 2. **P3b Validation Event Granularity:** Should `form.validation.*` events be emitted per validation wave (root/field trigger) only, or also per individual rule execution in `development` mode? (Recommendation: wave-level only to avoid noisy traces on 1,000-field forms).
-3. **P3c React 18/19 Compatibility Review:** Before locking any hook signature (`useFormAction` vs `<Form>` vs `useActionState` opt-in), complete the dedicated React 18/19 compatibility review covering `react >= 18.0.0`, `isPending` vs `submitting`, and SSR/progressive enhancement semantics.
+3. **P3c React 18/19 Compatibility Review:** Completed as a proposed design in [docs/designs/form-p3c/DESIGN.md](../form-p3c/DESIGN.md). Recommended answers remain unaccepted until independent review and explicit owner architecture approval.
 4. **Publication Timing:** Should Stage B publication of `@vii-labs/form` (`0.2.0` or `0.2.0-preview.0`) happen from the current P2h Preview baseline _before_ P3b begins, or after Phase 3 completes?
 
 ---

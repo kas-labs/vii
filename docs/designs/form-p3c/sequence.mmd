@@ -1,0 +1,45 @@
+%% P3c proposed React 19 action sequence. Model A remains the source of truth.
+%% form.submit() still returns FormSubmitResult. The React 19 bridge returns Promise<void>.
+%% After a resolved Action, a module-level reset listener preventDefault keeps checkbox/radio/select in sync.
+%% The callback ref identity stays constant, and a null ref call does not remove that listener.
+
+sequenceDiagram
+  autonumber
+  actor User
+  participant FormEl as form action on React 19
+  participant Hook as useFormAction
+  participant Core as FormInstance.submit
+  participant ModelA as Model A coordinator
+
+  Hook->>FormEl: constant callback ref adds module-level reset listener
+  User->>FormEl: Submit
+  FormEl->>Hook: action(formData)
+  Note over Hook: FormData is ignored
+  Hook->>Core: form.submit(action, submitOptions)
+  Core->>ModelA: validating then submitting
+  alt validation blocked
+    ModelA-->>Core: FormSubmitResult invalid
+    Core-->>Hook: FormSubmitResult invalid
+    Hook-->>FormEl: resolve void
+  else server-invalid
+    ModelA-->>Core: FormSubmitResult server-invalid
+    Core-->>Hook: FormSubmitResult server-invalid
+    Hook-->>FormEl: resolve void
+  else cancelled
+    ModelA-->>Core: FormSubmitResult cancelled
+    Core-->>Hook: FormSubmitResult cancelled
+    Hook-->>FormEl: resolve void
+  else succeeded
+    ModelA-->>Core: FormSubmitResult succeeded
+    Core-->>Hook: FormSubmitResult succeeded
+    Hook-->>FormEl: resolve void
+  else unexpected throw and onSubmitException provided
+    ModelA-->>Hook: status failed
+    Hook-->>FormEl: contain rejection; resolve void
+  else unexpected throw and no onSubmitException
+    ModelA-->>Hook: rethrow after status failed
+    Hook-->>FormEl: throw to Error Boundary or unmount root
+  end
+  FormEl->>FormEl: native reset listener preventDefault
+  Note over Core: FormSubmitResult stays on form.submit(); the React 19 bridge returns Promise<void>
+  Note over FormEl: checkbox, radio, and select remain aligned with the Form tree

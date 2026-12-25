@@ -37,6 +37,88 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-25 22:07 CET | Form P3c constant callback-ref revision
+
+Status: completed (documentation only; independent re-review and owner architecture approval pending)
+Branch: `docs/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/213
+
+### Scope
+
+- Reproduce the fourth-review ref-identity finding before editing.
+- Keep the `{ action, formRef }` result, the native reset listener, and the `onSubmitException` policy.
+- Make `formRef` identity constant and leave one module-level listener attached when the callback receives `null`.
+- Keep RFC 0026 Draft. Do not implement, merge, publish, or start P3d.
+
+### Changes
+
+- Recorded Chromium results for tied callback identity, constant identity with listener removal, and a shared module-level listener, in development and production.
+- Updated DESIGN.md, RFC 0026, the sequence diagram, the Phase 3 design, `PROJECT_STATE.md`, and `ROADMAP.md`.
+- Left the type proof unchanged because the public types did not change.
+
+### Validation
+
+- Chromium ref-identity reproduction: completed before documentation edits; results recorded in DESIGN.md §5.4.1.2
+- `pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json`: PASS
+- `pnpm format:check`: PASS
+- `git diff --check`: PASS
+- PR CI: pending on the new head after push
+
+### Architecture / compatibility
+
+- Proposed change remains isolated to `@vii-labs/form/react`.
+- React 18-safe: callback ref returns `void`, no `react-dom` import, no peer bump, HARD budgets unchanged.
+- RFC 0026 remains Draft. P3c implementation remains unauthorized.
+
+### Remaining / recovery
+
+- Push this revision, confirm PR CI and a clean merge with `main`.
+- Independent re-review of PR #213.
+- RFC 0026 acceptance and explicit owner architecture approval.
+- Do not implement P3c, publish, or merge from this handoff.
+
+## 2026-12-25 21:51 CET | Form P3c callback-ref attachment revision
+
+Status: completed (documentation only; independent re-review and owner architecture approval pending)
+Branch: `docs/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/213
+
+### Scope
+
+- Merge `main` at `128cf52` and keep both Duty Watch histories.
+- Reproduce the third-review late-mount, key-change, and reset-button findings before editing.
+- Replace the effect-based reset-listener attachment with a stable callback ref.
+- Keep the second-round reset and `onSubmitException` decisions. Keep RFC 0026 Draft.
+- Do not implement, merge the PR, publish, or start P3d.
+
+### Changes
+
+- Merged `origin/main` and resolved the `DUTY_WATCH.md` conflict by keeping the `21:28 CET` vision entry and the P3c entries.
+- Recorded Chromium results for effect attachment, Action-time attachment, and callback-ref attachment in development and production.
+- Changed the proposed `useFormAction` return to `{ action, formRef }`, with a React 18-safe callback ref and optional consumer `formRef`.
+- Moved the error-policy section after the pending-state section, and synchronized RFC 0026, the sequence diagram, the Phase 3 design, the type proof, `PROJECT_STATE.md`, and `ROADMAP.md`.
+
+### Validation
+
+- Chromium lifecycle reproduction: completed before documentation edits; results recorded in DESIGN.md §5.4.1.1
+- `pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json`: PASS
+- `pnpm format:check`: PASS
+- `git diff --check`: PASS
+- PR CI: pending on the new head after push
+
+### Architecture / compatibility
+
+- Proposed change remains isolated to `@vii-labs/form/react`.
+- React 18-safe: callback ref returns `void`, no `react-dom` import, no peer bump, HARD budgets unchanged.
+- RFC 0026 remains Draft. P3c implementation remains unauthorized.
+
+### Remaining / recovery
+
+- Push this revision, confirm PR CI and a clean merge with `main`.
+- Independent re-review of PR #213.
+- RFC 0026 acceptance and explicit owner architecture approval.
+- Do not implement P3c, publish, or merge from this handoff.
+
 ## 2026-12-25 21:28 CET | Agent-ready, polyglot and verification ecosystem vision
 
 Status: completed (documentation proposal; CI and owner review pending)
@@ -68,6 +150,172 @@ PR: not opened at commit time
 
 - Independent PR review and required CI, then owner-only merge. No new research slice, publication or Form P3c implementation is authorized by this PR.
 - PR #213 also touches Roadmap and Duty Watch; reconcile only if necessary after the first owner merge, preserving both entries and the active Form slice.
+
+## 2026-12-25 21:26 CET | Form P3c reproduction record correction
+
+Status: completed (documentation only; independent re-review and owner architecture approval pending)
+Branch: `docs/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/213
+
+### Scope
+
+- Correct the recorded Chromium method for the `invalid` case.
+- Record the user-initiated `form.reset()` results that the reset strategy depends on.
+- Keep RFC 0026 Draft. Do not implement, merge, publish, or start P3d.
+
+### Changes
+
+- Recorded that the `invalid` fixture left title empty and kept the other user values.
+- Recorded user `form.reset()` results in development and production: no listener desynchronizes checkbox, radio, and select; the native listener and React `onReset` both cancel that user reset; React `onReset` still does not cancel the Action reset. The fixture had no reset button.
+- Updated DESIGN.md and RFC 0026 to match those results.
+
+### Validation
+
+- Chromium user-reset reproduction: completed on the throwaway Vite fixture, development and production
+- `pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json`: PASS
+- `pnpm format:check`: PASS
+- `git diff --check`: PASS
+- PR CI: pending on the correction head after push
+
+### Architecture / compatibility
+
+- No package source, public export, version, peer range, or HARD budget change.
+- RFC 0026 remains Draft. P3c implementation remains unauthorized.
+
+### Remaining / recovery
+
+- Independent re-review of PR #213.
+- RFC 0026 acceptance and explicit owner architecture approval.
+- Do not implement P3c, publish, or merge from this handoff.
+
+## 2026-12-25 21:17 CET | Form P3c second review revisions
+
+Status: completed (documentation only; independent re-review and owner architecture approval pending)
+Branch: `docs/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/213
+
+### Scope
+
+- Reproduce the second-review reset and rejection findings before editing.
+- Correct the controlled-field claim and choose one reset strategy.
+- Define the unexpected-rejection and `duplicatePolicy: "reject"` error policy.
+- Fix the `Promise<void>` requirement, extend future tests, and synchronize design, RFC, diagrams, and durable state.
+- Keep RFC 0026 Draft. Do not implement, merge, publish, or start P3d.
+
+### Changes
+
+- Recorded Chromium reproduction on React 19.2.8 for development and production builds.
+- Corrected DESIGN.md: checkbox, radio, and select desynchronize after Action reset; text and textarea do not.
+- Chose a native `reset` listener with `preventDefault()`, reached through required `formRef`.
+- Recommended optional `onSubmitException`, matching Vanilla containment when provided and rethrowing otherwise.
+- Updated RFC 0026, sequence diagram, Phase 3 design, type proof, `PROJECT_STATE.md`, and `ROADMAP.md`.
+
+### Validation
+
+- Chromium reproduction: completed before documentation edits; results recorded in DESIGN.md §5.4.1
+- `pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json`: PASS
+- `pnpm format:check`: PASS
+- `git diff --check`: PASS
+- PR CI: pending on the new head after push
+
+### Architecture / compatibility
+
+- Proposed change remains isolated to `@vii-labs/form/react`.
+- React 18-safe: no `react-dom` import, no peer bump, HARD budgets unchanged.
+- RFC 0026 remains Draft. P3c implementation remains unauthorized.
+
+### Remaining / recovery
+
+- Independent re-review of PR #213.
+- RFC 0026 acceptance and explicit owner architecture approval.
+- Do not implement P3c, publish, or merge from this handoff.
+
+## 2026-12-25 21:03 CET | Form P3c design review revisions
+
+Status: completed (documentation only; independent re-review and owner architecture approval pending)
+Branch: `docs/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/213
+
+### Scope
+
+- Address independent review CHANGES REQUESTED on PR #213.
+- Correct the React 19 action signature to the native JSX contract.
+- Add a strict TypeScript proof against repository-pinned React 19 types.
+- Draft RFC 0026 for the new public API.
+- Synchronize design, diagrams, examples, acceptance criteria, and durable state.
+- Do not implement production code, change package versions, merge, or publish.
+
+### Changes
+
+- `useFormAction` now proposes `(formData: FormData) => Promise<void>`.
+- `FormSubmitResult` remains on `form.submit()` and `useForm().submit()`.
+- Added Draft `rfcs/0026-react-form-actions.md` and indexed it in `rfcs/README.md`.
+- Added `docs/designs/form-p3c/react19-form-action-contract.proof.ts` and `tsconfig.proof.json`.
+- Updated P3c design, sequence diagram, Phase 3 design sketch, `PROJECT_STATE.md`, `ROADMAP.md`, and `docs/designs/README.md`.
+
+### Validation
+
+- `pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json`: PASS against `@types/react@19.2.17`
+- `git diff --check`: PASS
+- `pnpm format:check`: PASS
+- Production implementation, browser matrix, and Form HARD gates: not run; documentation-only change
+
+### Architecture / compatibility
+
+- Proposed change remains isolated to `@vii-labs/form/react`.
+- React 19 bridge returns `Promise<void>`; Model A still owns `FormSubmitResult`.
+- React peer remains `>=18.0.0`. HARD budgets unchanged.
+- RFC 0026 stays Draft. P3c implementation remains unauthorized.
+
+### Remaining / recovery
+
+- Independent re-review of PR #213.
+- RFC 0026 acceptance and explicit owner architecture approval.
+- Do not implement P3c, publish, or merge from this handoff.
+
+## 2026-12-25 20:42 CET | Form P3c React 19 Form Actions design
+
+Status: completed (documentation only; independent review and owner architecture approval pending)
+Branch: `docs/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/213
+
+### Scope
+
+- Restore repository truth after P3b merge, including `main` CI.
+- Perform Task Triage and Architecture Preflight for P3c.
+- Complete the React 18/19 compatibility review and propose the smallest React-adapter design.
+- Do not implement production code, change package versions, merge, or publish.
+
+### Changes
+
+- Verified PR #212 merged to `main` as `28f4ced` at 2026-12-25 13:17 CET.
+- Verified `main` Validate run 51783783034 and CodeQL run 51783783135 succeeded for that commit.
+- Added proposed P3c System Design and Mermaid sources under `docs/designs/form-p3c/`.
+- Updated Phase 3 design status, `PROJECT_STATE.md`, `ROADMAP.md`, and `docs/designs/README.md` to record P3b merge and P3c design-only status.
+
+### Validation
+
+- GitHub `main` Validate for `28f4ced`: PASS
+- GitHub `main` CodeQL for `28f4ced`: PASS
+- Throwaway `tsc --removeComments` probe: `"use client"` directive prologue preserved in emitted JavaScript
+- `git diff --check`: PASS
+- `pnpm format:check`: PASS
+- `pnpm validate`: not run locally for this documentation-only change; repository CI still runs it on the pull request
+- Production tests, browser matrix, and Form HARD gates: not rerun locally; last `main` CI evidence is the P3b merge Validate run
+
+### Architecture / compatibility
+
+- Proposed change is isolated to `@vii-labs/form/react`.
+- Recommended API is additive `useFormAction` delegating to Model A `form.submit()`.
+- `FormData` is not adopted as canonical state.
+- React peer remains `>=18.0.0`. HARD budgets unchanged.
+- P3c implementation remains unauthorized.
+
+### Remaining / recovery
+
+- Independent review of the P3c design PR.
+- Explicit owner architecture approval, including ADR P3-2 versus RFC decision.
+- Do not implement P3c, publish, or merge from this handoff.
 
 ## 2026-12-25 04:02 CET | Form P3b third independent-review fixes
 

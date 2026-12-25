@@ -333,6 +333,18 @@ See `docs/architecture/DESKTOP_MOBILE_RESEARCH.md` and `docs/strategy/ECOSYSTEM_
 
 AI remains optional. Protected architecture, security, governance, and release decisions remain human-controlled.
 
+## Cross-phase future research: agent-ready, polyglot, verifiable ecosystem — Vision
+
+Record the 2027 planning direction without changing any committed phase, release gate, or active Form slice. Vii remains TypeScript/JavaScript-first. Future language runtimes or AI tools must not become Core dependencies.
+
+- Agent-ready developer experience: build on the existing AI-6 candidate with versioned package Agent Skills, version-matched documentation and examples, opt-in read-only MCP inspection, machine-readable project/capability metadata, and the deterministic CLI plan/preview/approval workflow.
+- Independent behavioral verification: investigate reference models, property-based and model-based tests, mutation testing, causal trace assertions and adversarial fixtures on existing Core/Form/Query invariants. Evaluate formal specifications or proofs only where they improve evidence beyond ordinary tests.
+- Portable contracts: investigate a small versioned, language-neutral subset for operation inputs/outputs, error codes, serialization, lifecycle/cancellation and redacted diagnostic events. Prefer established interoperable formats and shared conformance fixtures over a universal runtime or language translation layer.
+- Candidate language integrations: Rust for a justified tooling, WASM or native boundary; Go for an interoperable server/service boundary; Python for an optional AI or data-service boundary. Each is a separate, evidence-gated investigation, not a supported target or an obligation to port Vii packages.
+- Rattle/AnTT: monitor Anthropic's research preview for specification-led verification of small deterministic algorithms. No production use, compiler integration, or security claims; require an explicit future research decision before running experiments.
+
+Keep the nearest committed Core, Form, adapter, CLI and application-validation work first. The next steps, comparative sources, adoption sequence, non-goals and exit evidence are recorded in [Ecosystem Evolution Vision](docs/strategy/ECOSYSTEM_EVOLUTION_VISION.md#agent-ready-polyglot-and-verifiable-ecosystem-vision).
+
 ## Quality gates
 
 A phase or capability advances only when:

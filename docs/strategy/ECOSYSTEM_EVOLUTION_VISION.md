@@ -263,6 +263,96 @@ Reference review (2026-12-01): a modular TypeScript AI SDK illustrates provider-
 
 Candidate mobile/desktop sequence is maintained in `../architecture/DESKTOP_MOBILE_RESEARCH.md`. Both tracks require a separately approved System Design, bounded prototype, real consumer, independent review and graduation decision before implementation or package creation. Preserve current roadmap priority.
 
+## Agent-ready, polyglot and verifiable ecosystem (Vision)
+
+Owner discussion: 2026-12-25. This expands the existing vision, not the current implementation plan. It does not create packages, adopt a new language, change the public API, accept an RFC, establish support tiers, or authorize a new research slice.
+
+### Product direction and comparative inputs
+
+Vii should be an open, observable application ecosystem usable by both developers and coding agents. Understandable execution, explicit ownership, deterministic behavior and progressive adoption remain its differentiators.
+
+| Reference | Lesson to investigate for Vii |
+| --- | --- |
+| [TanStack product tenets](https://tanstack.com/tenets) and [libraries](https://tanstack.com/libraries) | Framework-neutral foundations, optional integrations and independently useful libraries. |
+| [TanStack Intent](https://tanstack.com/intent/latest/docs/overview) | Ship reviewed Agent Skills with the relevant library version instead of relying on an agent's possibly stale training data. |
+| [TanStack Oracles](https://tanstack.com/blog/introducing-tanstack-oracles) | Compare implementations against independent specifications or reference models; improve verification without treating model-generated tests as proof. |
+| [Laravel Rust](https://laravel.com/blog/introducing-laravel-for-rust) and [Laravel Go](https://laravel.com/blog/introducing-laravel-for-go) | Preserve consistent capabilities and developer conventions while using idiomatic language-specific implementations. Both were announced as beta in December 2026, not evidence that Vii needs a port. |
+| [Laravel Boost](https://laravel.com/php/docs/boost) and [Laravel MCP](https://laravel.com/php/ai/mcp) | Version-aware agent guidance, focused skills, inspection and documentation tooling, with development-time assistance separate from application-facing MCP. |
+| [Anthropic Rattle](https://github.com/anthropics/rattle) and [AnTT](https://github.com/anthropics/rattle/tree/main/antt) | Explicit contracts, proof obligations and a small trusted verification boundary; evaluate their ideas independently of language adoption. |
+
+Reference review date: 2026-12-25. These are comparative inputs, not dependencies, API clones, benchmarks, compatibility claims or commitments to feature parity. Revalidate primary sources at each research gate.
+
+### Agent-ready development and application boundaries
+
+Extend the existing AI-6 developer-experience candidate rather than creating a parallel AI runtime.
+
+- Package-local, reviewed skills and runnable examples tied to installed artifact versions; a skills catalog may be generated from canonical documentation, with provenance, compatibility metadata and drift checks. Discover on demand, use allowlists and never execute or trust installation-time instructions automatically.
+- Machine-readable public package/API/stability manifests, ownership and dependency metadata, configuration schemas and deterministic CLI diagnostics. Start from existing package metadata and CLI envelopes rather than inventing a second source of truth.
+- Optional local read-only framework MCP integration for version-matched documentation search, package discovery, project inspection and redacted diagnostics; use the official SDK. Mutations remain separate, previewable, task-scoped, explicitly approved and enforced by the host. Compare integration with existing tooling before creating a Vii-owned implementation.
+- Agent evaluation fixtures measure whether agents use the correct installed API, preserve package boundaries and avoid known lifecycle/security mistakes. Prefer offline deterministic fixtures and record model/configuration, outcome, cost and limits if separately approved live evaluations are necessary.
+- Application AI remains distinct: model providers, tools, structured output, streaming and agent workflows use the existing AI-0–AI-5 candidate sequence and are opt-in. Tool authorization, schema validation, cancellation, bounded execution, approval and redaction remain deterministic. Intentloom governs engineering work and InLoom executes/assists; neither becomes a Vii production dependency.
+
+Candidate first consumer: a packed Core/Form example application with a pinned version, a small reviewed skill, a documented task and deterministic acceptance checks. Compare with plain documentation and existing agent tooling; require a reproducible benefit before expanding coverage. Do not start before the relevant package/CLI contracts and review gates are ready.
+
+### Portable contracts and language integrations
+
+Vii is TypeScript/JavaScript-first. Vanilla JS and TS share the same runtime; no second implementation is needed. Polyglot interoperability means preserving relevant observable semantics across explicit boundaries, not reimplementing the reactive graph, renderer, or entire ecosystem in every language.
+
+A future, narrow portable subset of existing Contracts, Codec, Schema and Diagnostics research could describe:
+
+- versioned operation identity, request/response data and explicit error taxonomy;
+- compatible serialization, null/optional fields, numeric precision, identifiers and timestamps;
+- request lifecycle, deadlines/cancellation, idempotency and authorization requirements;
+- bounded, redacted diagnostic events and correlation without leaking payloads or authority.
+
+Prefer standards where they fit (JSON Schema for portable data, OpenAPI for HTTP contracts and MCP for model/tool interoperability). Distinguish transport contracts from language-native domain models; do not make a wire format the internal runtime or assume all language types round-trip without loss. Version negotiation, unknown fields, migrations, malformed input, resource limits, trust boundaries and failure behavior need explicit conformance evidence. Network operations stay visible, and cancellation across a process boundary is cooperative rather than assumed instantaneous.
+
+```text
+TypeScript/JavaScript Vii application (existing foundation)
+          |
+versioned operation/data/diagnostics contracts (candidate)
+          |
+          +-- Rust tooling/native/WASM adapter (candidate)
+          +-- Go server/service adapter (candidate)
+          +-- Python AI/data service adapter (candidate)
+```
+
+This is a conceptual interoperability map, not an accepted System Design or runtime dependency graph.
+
+| Candidate | Smallest discovery and prospective evidence | Stop condition |
+| --- | --- | --- |
+| Portable-0: contracts inventory | Select one real operation, map its existing TS contract to a standard format, document semantics and compare code generation/ordinary HTTP integration with a Vii-specific approach. Add shared golden vectors only after design approval. | No distinct need beyond standard tooling. |
+| Portable-1: Rust | Investigate one valuable native, WASM or tooling boundary (e.g. Tauri-backed application integration); compare existing Rust/WASM tools, FFI isolation, typed errors, portability and packaging costs. | No measured value or unacceptable maintenance/security cost. |
+| Portable-2: Go | Investigate one idiomatic HTTP service consuming the portable operation contract; demonstrate matching validation, error, timeout and trace behavior in a real TS client. | Existing API/client generation is sufficient. |
+| Portable-3: Python | Investigate one optional AI/data service consuming a validated contract; compare existing provider SDKs, timeouts, redaction and schema mappings. Keep credentials at the service boundary. | No consumer or real benefit over existing adapters. |
+
+Portable-0 must precede language-specific protocol commitments. Rust is a candidate first systems-language investigation, not a fixed preference if another consumer has stronger evidence; Go and Python remain demand-driven. No promise of package parity, shared binary ABI, a universal IR for all languages, cross-language source compilation, or an additional language runtime inside Core. New language toolchains, registries, packages, support tiers and CI matrices require separate cost, licensing, supply-chain and maintainership decisions.
+
+### Independent behavioral verification and formal methods
+
+Extend the existing test strategy and Vii-specific testing research with independently maintained specifications where they improve confidence:
+
+| Candidate | Smallest prospective evidence |
+| --- | --- |
+| Verify-0: independent reference model | Compare one existing deterministic invariant (State batching/disposal, Form stale-validation cancellation or Query rollback) with a small independently authored reference model. Replay generated sequences and preserve minimized regressions. |
+| Verify-1: contract conformance | Map approved requirements to property-based/model-based tests, deliberate faulty variants, cross-adapter golden cases and redacted diagnostic trace assertions. Measure detection of known faults and maintenance/runtime costs; do not replace required suites. |
+| Verify-2: formal-methods feasibility | Evaluate pre/postconditions, explicit state-machine specifications and existing proof/model-checking tools against one small algorithm; document assumptions, trusted computing base, proof scope and gaps. Stop if ordinary tests provide equivalent practical confidence. |
+
+Rattle is a Rust-like research language using AnTT for contracts and proofs. Its repository explicitly describes it as a research preview, not maintained or accepting contributions, not security audited, and limited to x86-64 Linux. Do not use it to deploy or verify untrusted code. Its verified-backend approach is interesting, but proofs are relative to the specification, assumptions and trusted components; they do not prove an application secure or its requirements correct. See [Rattle language README](https://github.com/anthropics/rattle/blob/main/rattle/README.md).
+
+Rattle/AnTT is a monitoring and comparative research topic only. No compiler build, dependency, production use, formal-verification claim, language port or package is authorized by this vision. If a separately approved feasibility study later justifies an experiment, use an isolated deterministic toy example, review licensing/toolchain/trust constraints, compare alternative techniques, record proof limitations and stop without adoption unless the evidence and maintenance case support it.
+
+### 2027 planning lens (not a delivery calendar)
+
+| Priority | Candidate direction | Gate before expansion |
+| --- | --- | --- |
+| P0 | Continue the approved roadmap: Core/State, Form (including its existing Phase 3 and release prerequisites), framework adapters, CLI, Query graduation and real consumer evidence. | Existing milestone/quality/release gates; no publication without owner decision. |
+| P1 | Agent-ready developer experience and independent behavioral verification on an existing stable-enough seam. | Approved bounded research, real consumer, build-vs-buy, deterministic evals and no Core dependency. |
+| P2 | Schema/Contracts/Codec, HTTP, Task/Flow, UI and platform integration as already prioritized by the roadmap. | Existing capability-specific graduation gates and applications demonstrating need. |
+| P3 | Portable language contracts and demand-driven Rust/Go/Python investigations; formal-methods/Rattle monitoring. | Separate discovery, architecture approval, conformance/security/maintenance evidence and owner-controlled promotion. |
+
+These priorities are a planning lens, not a second tracker or new ordering of committed slices. P1–P3 must not interrupt approved work. Each candidate advances only through the existing Research/Planned/Committed definitions, a concrete consumer, Build-vs-Buy, System Design First and RFC/ADR when applicable, independent validation and maintainer approval. No timelines or feature parity promises.
+
 ## Performance and size principles
 
 Future platform and AI work must preserve the same discipline as Core:

@@ -37,6 +37,38 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-25 21:28 CET | Agent-ready, polyglot and verification ecosystem vision
+
+Status: completed (documentation proposal; CI and owner review pending)
+Branch: `docs/agent-ready-polyglot-verification-vision`
+PR: not opened at commit time
+
+### Scope
+
+- Record the owner's 2027 vision discussion in the existing roadmap and ecosystem evolution strategy, without changing active milestones or authorizing implementation.
+- Current base: `28f4cedab53873c2b2859ec8e57f66957293ddcd` (Form P3b, PR #212 merged). Form P3c design PR #213 is separate and remains outside this scope.
+
+### Changes
+
+- Added explicitly non-committed candidates for agent-ready development, independent behavioral verification, language-neutral contract interoperability and demand-driven Rust/Go/Python investigations.
+- Recorded primary comparative sources and Rattle/AnTT research-only limitations, candidate exit evidence, sequencing and a non-binding 2027 planning lens.
+- Retained existing AI-0–AI-6, dependency direction, approval, small-core and release rules. No implementation, package, dependency, support tier, or public contract was created.
+
+### Validation
+
+- Verified the base main commit and its successful Validate and CodeQL push workflows via GitHub.
+- Checked the modified documents against existing product boundaries, ecosystem strategy, roadmap status definitions and governance; confirmed insertion-only scope and preserved prior Duty Watch entries.
+- Local `git diff --check`: PASS; full `pnpm validate`, browser tests and benchmarks not run locally (documentation-only scope; full repository checkout unavailable). PR CI remains required.
+
+### Architecture / compatibility
+
+- No runtime, package, API, schema, security policy, bundle, lifecycle, compatibility or release change. All new directions remain Vision; future implementation requires the existing gates.
+
+### Remaining / recovery
+
+- Independent PR review and required CI, then owner-only merge. No new research slice, publication or Form P3c implementation is authorized by this PR.
+- PR #213 also touches Roadmap and Duty Watch; reconcile only if necessary after the first owner merge, preserving both entries and the active Form slice.
+
 ## 2026-12-25 04:02 CET | Form P3b third independent-review fixes
 
 Status: completed (review fixes; independent re-review pending)

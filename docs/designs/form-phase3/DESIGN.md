@@ -336,6 +336,8 @@ export function useFormAction<TFields extends FormFieldsRecord, TResult = void>(
 ): FormAction;
 ```
 
+The second P3c review revision requires `formRef` so the hook can cancel React 19's post-Action reset, and optional `onSubmitException` for unexpected rejections. See `docs/designs/form-p3c/DESIGN.md` §5.4 and §5.6.
+
 ### 5.5 Data Flow & Lifecycle (`SubmissionCoordinator` Actual Transitions + Proposed P3b/P3c)
 
 ```mermaid

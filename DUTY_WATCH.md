@@ -37,6 +37,48 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-25 21:17 CET | Form P3c second review revisions
+
+Status: completed (documentation only; independent re-review and owner architecture approval pending)
+Branch: `docs/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/213
+
+### Scope
+
+- Reproduce the second-review reset and rejection findings before editing.
+- Correct the controlled-field claim and choose one reset strategy.
+- Define the unexpected-rejection and `duplicatePolicy: "reject"` error policy.
+- Fix the `Promise<void>` requirement, extend future tests, and synchronize design, RFC, diagrams, and durable state.
+- Keep RFC 0026 Draft. Do not implement, merge, publish, or start P3d.
+
+### Changes
+
+- Recorded Chromium reproduction on React 19.2.8 for development and production builds.
+- Corrected DESIGN.md: checkbox, radio, and select desynchronize after Action reset; text and textarea do not.
+- Chose a native `reset` listener with `preventDefault()`, reached through required `formRef`.
+- Recommended optional `onSubmitException`, matching Vanilla containment when provided and rethrowing otherwise.
+- Updated RFC 0026, sequence diagram, Phase 3 design, type proof, `PROJECT_STATE.md`, and `ROADMAP.md`.
+
+### Validation
+
+- Chromium reproduction: completed before documentation edits; results recorded in DESIGN.md §5.4.1
+- `pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json`: PASS
+- `pnpm format:check`: PASS
+- `git diff --check`: PASS
+- PR CI: pending on the new head after push
+
+### Architecture / compatibility
+
+- Proposed change remains isolated to `@vii-labs/form/react`.
+- React 18-safe: no `react-dom` import, no peer bump, HARD budgets unchanged.
+- RFC 0026 remains Draft. P3c implementation remains unauthorized.
+
+### Remaining / recovery
+
+- Independent re-review of PR #213.
+- RFC 0026 acceptance and explicit owner architecture approval.
+- Do not implement P3c, publish, or merge from this handoff.
+
 ## 2026-12-25 21:03 CET | Form P3c design review revisions
 
 Status: completed (documentation only; independent re-review and owner architecture approval pending)

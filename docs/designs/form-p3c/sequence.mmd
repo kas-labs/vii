@@ -1,5 +1,6 @@
 %% P3c proposed React 19 action sequence. Model A remains the source of truth.
 %% form.submit() still returns FormSubmitResult. The React 19 bridge returns Promise<void>.
+%% After a resolved Action, a native reset listener preventDefault keeps checkbox/radio/select in sync.
 
 sequenceDiagram
   autonumber
@@ -17,7 +18,7 @@ sequenceDiagram
   alt validation blocked
     ModelA-->>Core: FormSubmitResult invalid
     Core-->>Hook: FormSubmitResult invalid
-    Hook-->>FormEl: resolve void; React may reset uncontrolled fields
+    Hook-->>FormEl: resolve void
   else server-invalid
     ModelA-->>Core: FormSubmitResult server-invalid
     Core-->>Hook: FormSubmitResult server-invalid
@@ -29,9 +30,14 @@ sequenceDiagram
   else succeeded
     ModelA-->>Core: FormSubmitResult succeeded
     Core-->>Hook: FormSubmitResult succeeded
-    Hook-->>FormEl: resolve void; React resets uncontrolled fields
-  else unexpected throw
+    Hook-->>FormEl: resolve void
+  else unexpected throw and onSubmitException provided
+    ModelA-->>Hook: status failed
+    Hook-->>FormEl: contain rejection; resolve void
+  else unexpected throw and no onSubmitException
     ModelA-->>Hook: rethrow after status failed
-    Hook-->>FormEl: throw to Error Boundary or caller
+    Hook-->>FormEl: throw to Error Boundary or unmount root
   end
+  FormEl->>FormEl: native reset listener preventDefault
   Note over Core: FormSubmitResult stays on form.submit(); the React 19 bridge returns Promise<void>
+  Note over FormEl: checkbox, radio, and select remain aligned with the Form tree

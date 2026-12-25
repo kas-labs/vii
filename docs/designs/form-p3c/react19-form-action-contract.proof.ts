@@ -7,7 +7,7 @@
  * Run:
  *   pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json
  */
-import type { FormHTMLAttributes } from "react";
+import type { FormHTMLAttributes, RefObject } from "react";
 
 type FormSubmitResult =
   | { readonly status: "succeeded"; readonly result: void }
@@ -55,5 +55,18 @@ export function requiredFormDataResultStillRejected(
   action: (formData: FormData) => Promise<FormSubmitResult>,
 ): NativeFunctionAction {
   // @ts-expect-error required FormData does not repair a non-void Action return
+  return action;
+}
+
+/** Options added by the second review do not change the Action function contract. */
+export interface ProposedUseFormActionOptions {
+  readonly formRef: RefObject<HTMLFormElement | null>;
+  readonly onSubmitException?: (error: unknown) => void;
+}
+
+export function optionsDoNotChangeActionContract(
+  action: ProposedFormAction,
+  _options: ProposedUseFormActionOptions,
+): NativeFunctionAction {
   return action;
 }

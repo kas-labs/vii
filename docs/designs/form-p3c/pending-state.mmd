@@ -1,0 +1,18 @@
+%% Canonical Vii pending versus optional React 19 transition pending.
+
+flowchart LR
+  subgraph Canonical["Canonical Vii — React 18 and 19"]
+    Submitting["form.submitting"]
+    Status["submissionStatus"]
+  end
+
+  subgraph React19["Optional React 19 host signals"]
+    FormStatus["useFormStatus.pending"]
+    ActionPending["useActionState isPending"]
+  end
+
+  FieldPending["ControllerFieldState.isPending<br/>field validation only"]
+
+  Submitting --- Status
+  FormStatus -.->|"advisory overlap while Action awaits submit"| Submitting
+  ActionPending -.->|"only if consumer wraps useActionState"| Submitting

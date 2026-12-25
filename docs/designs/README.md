@@ -9,3 +9,8 @@ Follow [System Design First](../architecture/SYSTEM_DESIGN_GUIDELINES.md). Choos
 - Mermaid: `name.mmd` or a fenced diagram in `DESIGN.md`; SVG optional
 
 Keep the design's approval evidence and relevant RFC/ADR links in `DESIGN.md`. Existing accepted designs under `docs/architecture/designs/` remain valid; link them rather than duplicating content.
+
+Current Form Phase 3 design records:
+
+- `docs/designs/form-phase3/DESIGN.md` — P3a discovery and P3b architecture gate
+- `docs/designs/form-p3c/DESIGN.md` — P3c React 19 Form Actions and RSC boundary hygiene (proposed)

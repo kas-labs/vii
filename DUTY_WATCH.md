@@ -37,6 +37,50 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-25 20:42 CET | Form P3c React 19 Form Actions design
+
+Status: completed (documentation only; independent review and owner architecture approval pending)
+Branch: `docs/form-p3c-react-form-actions`
+PR: not opened
+
+### Scope
+
+- Restore repository truth after P3b merge, including `main` CI.
+- Perform Task Triage and Architecture Preflight for P3c.
+- Complete the React 18/19 compatibility review and propose the smallest React-adapter design.
+- Do not implement production code, change package versions, merge, or publish.
+
+### Changes
+
+- Verified PR #212 merged to `main` as `28f4ced` at 2026-12-25 13:17 CET.
+- Verified `main` Validate run 51783783034 and CodeQL run 51783783135 succeeded for that commit.
+- Added proposed P3c System Design and Mermaid sources under `docs/designs/form-p3c/`.
+- Updated Phase 3 design status, `PROJECT_STATE.md`, `ROADMAP.md`, and `docs/designs/README.md` to record P3b merge and P3c design-only status.
+
+### Validation
+
+- GitHub `main` Validate for `28f4ced`: PASS
+- GitHub `main` CodeQL for `28f4ced`: PASS
+- Throwaway `tsc --removeComments` probe: `"use client"` directive prologue preserved in emitted JavaScript
+- `git diff --check`: PASS
+- `pnpm format:check`: PASS
+- `pnpm validate`: not run locally for this documentation-only change; repository CI still runs it on the pull request
+- Production tests, browser matrix, and Form HARD gates: not rerun locally; last `main` CI evidence is the P3b merge Validate run
+
+### Architecture / compatibility
+
+- Proposed change is isolated to `@vii-labs/form/react`.
+- Recommended API is additive `useFormAction` delegating to Model A `form.submit()`.
+- `FormData` is not adopted as canonical state.
+- React peer remains `>=18.0.0`. HARD budgets unchanged.
+- P3c implementation remains unauthorized.
+
+### Remaining / recovery
+
+- Independent review of the P3c design PR.
+- Explicit owner architecture approval, including ADR P3-2 versus RFC decision.
+- Do not implement P3c, publish, or merge from this handoff.
+
 ## 2026-12-25 04:02 CET | Form P3b third independent-review fixes
 
 Status: completed (review fixes; independent re-review pending)

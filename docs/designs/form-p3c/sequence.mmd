@@ -1,0 +1,31 @@
+%% P3c proposed React 19 action sequence. Model A remains the source of truth.
+
+sequenceDiagram
+  autonumber
+  actor User
+  participant FormEl as form action on React 19
+  participant Hook as useFormAction
+  participant Core as FormInstance.submit
+  participant ModelA as Model A coordinator
+
+  User->>FormEl: Submit
+  FormEl->>Hook: action(formData)
+  Note over Hook: FormData is ignored
+  Hook->>Core: form.submit(action, submitOptions)
+  Core->>ModelA: validating then submitting
+  alt validation blocked
+    ModelA-->>Hook: status invalid
+    Hook-->>FormEl: resolve; React may reset uncontrolled fields
+  else server-invalid
+    ModelA-->>Hook: status server-invalid
+    Hook-->>FormEl: resolve
+  else cancelled
+    ModelA-->>Hook: status cancelled
+    Hook-->>FormEl: resolve
+  else succeeded
+    ModelA-->>Hook: status succeeded
+    Hook-->>FormEl: resolve; React resets uncontrolled fields
+  else unexpected throw
+    ModelA-->>Hook: rethrow after status failed
+    Hook-->>FormEl: throw to Error Boundary or caller
+  end

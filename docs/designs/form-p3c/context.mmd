@@ -1,0 +1,27 @@
+%% P3c proposed component view. Proposed elements: "use client" and useFormAction.
+%% FormInstance must not cross the RSC serialization boundary.
+
+flowchart TB
+  subgraph RSC["RSC / SSR host — application owned"]
+    SC["Server Component"]
+    CC["Client Component boundary"]
+    SC -->|"must not pass FormInstance"| CC
+  end
+
+  subgraph ReactAdapter["@vii-labs/form/react — Client Component module"]
+    Marker["PROPOSED: use client"]
+    Hooks["EXISTING: useForm, useField, Controller"]
+    ActionHook["PROPOSED: useFormAction"]
+    Marker --> Hooks
+    Marker --> ActionHook
+  end
+
+  subgraph FormCore["@vii-labs/form Core"]
+    Submit["EXISTING: FormInstance.submit"]
+    ModelA["EXISTING: Model A SubmissionCoordinator"]
+    Submit --> ModelA
+  end
+
+  CC -->|"imports"| ReactAdapter
+  Hooks -->|"useSyncExternalStore"| Submit
+  ActionHook -->|"delegates; ignores FormData"| Submit

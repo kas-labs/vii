@@ -341,7 +341,7 @@ export function useFormAction<TFields extends FormFieldsRecord, TResult = void>(
 ): UseFormActionResult;
 ```
 
-The second P3c review revision requires a native reset listener and optional `onSubmitException`. The third review revision returns a stable callback ref instead of attaching that listener in an effect keyed on `formRef`. See `docs/designs/form-p3c/DESIGN.md` §5.4 and §5.6.
+The second P3c review revision requires a native reset listener and optional `onSubmitException`. The third review revision returns a callback ref instead of attaching that listener in an effect keyed on `formRef`. The fourth review revision keeps that callback ref identity constant and leaves one module-level listener attached when the callback receives `null`. See `docs/designs/form-p3c/DESIGN.md` §5.4 and §5.6.
 
 ### 5.5 Data Flow & Lifecycle (`SubmissionCoordinator` Actual Transitions + Proposed P3b/P3c)
 

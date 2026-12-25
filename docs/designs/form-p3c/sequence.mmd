@@ -1,6 +1,7 @@
 %% P3c proposed React 19 action sequence. Model A remains the source of truth.
 %% form.submit() still returns FormSubmitResult. The React 19 bridge returns Promise<void>.
-%% After a resolved Action, a native reset listener preventDefault keeps checkbox/radio/select in sync.
+%% After a resolved Action, a module-level reset listener preventDefault keeps checkbox/radio/select in sync.
+%% The callback ref identity stays constant, and a null ref call does not remove that listener.
 
 sequenceDiagram
   autonumber
@@ -10,7 +11,7 @@ sequenceDiagram
   participant Core as FormInstance.submit
   participant ModelA as Model A coordinator
 
-  Hook->>FormEl: callback ref attaches reset listener
+  Hook->>FormEl: constant callback ref adds module-level reset listener
   User->>FormEl: Submit
   FormEl->>Hook: action(formData)
   Note over Hook: FormData is ignored

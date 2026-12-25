@@ -37,6 +37,46 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-25 22:07 CET | Form P3c constant callback-ref revision
+
+Status: completed (documentation only; independent re-review and owner architecture approval pending)
+Branch: `docs/form-p3c-react-form-actions`
+PR: https://github.com/kas-labs/vii/pull/213
+
+### Scope
+
+- Reproduce the fourth-review ref-identity finding before editing.
+- Keep the `{ action, formRef }` result, the native reset listener, and the `onSubmitException` policy.
+- Make `formRef` identity constant and leave one module-level listener attached when the callback receives `null`.
+- Keep RFC 0026 Draft. Do not implement, merge, publish, or start P3d.
+
+### Changes
+
+- Recorded Chromium results for tied callback identity, constant identity with listener removal, and a shared module-level listener, in development and production.
+- Updated DESIGN.md, RFC 0026, the sequence diagram, the Phase 3 design, `PROJECT_STATE.md`, and `ROADMAP.md`.
+- Left the type proof unchanged because the public types did not change.
+
+### Validation
+
+- Chromium ref-identity reproduction: completed before documentation edits; results recorded in DESIGN.md §5.4.1.2
+- `pnpm exec tsc -p docs/designs/form-p3c/tsconfig.proof.json`: PASS
+- `pnpm format:check`: PASS
+- `git diff --check`: PASS
+- PR CI: pending on the new head after push
+
+### Architecture / compatibility
+
+- Proposed change remains isolated to `@vii-labs/form/react`.
+- React 18-safe: callback ref returns `void`, no `react-dom` import, no peer bump, HARD budgets unchanged.
+- RFC 0026 remains Draft. P3c implementation remains unauthorized.
+
+### Remaining / recovery
+
+- Push this revision, confirm PR CI and a clean merge with `main`.
+- Independent re-review of PR #213.
+- RFC 0026 acceptance and explicit owner architecture approval.
+- Do not implement P3c, publish, or merge from this handoff.
+
 ## 2026-12-25 21:51 CET | Form P3c callback-ref attachment revision
 
 Status: completed (documentation only; independent re-review and owner architecture approval pending)

@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (audit and documentation; independent review and owner approval pending)
 Branch: `cursor/docs-form-p3d-graduation-3526`
-PR: not opened at commit time
+PR: https://github.com/kas-labs/vii/pull/216
 
 ### Scope
 
@@ -81,7 +81,7 @@ PR: not opened at commit time
 
 ### Remaining / recovery
 
-- Independent review of the P3d documentation PR.
+- Independent review of https://github.com/kas-labs/vii/pull/216 and confirmation of PR CI.
 - Owner approval of the GO/NO-GO recommendation.
 - Do not merge, publish, bump versions, or change budgets from this handoff.
 - Publication remains NO-GO until a Core release exports `createDiagnosticsChannel` and maintainers authorize Stage B.

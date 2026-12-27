@@ -9,7 +9,7 @@ Vii Core is framework-neutral. Framework integrations are deliberately thin adap
 
 | Integration | Maturity | Availability |
 | --- | --- | --- |
-| Vanilla | Experimental Core usage | Available from Core source/packed artifact |
+| Vanilla | Experimental Core usage | Available through `@vii-labs/core@next` |
 | React | Experimental | Private package |
 | Angular | Experimental | Private package |
 | Vue | Experimental | Private package |

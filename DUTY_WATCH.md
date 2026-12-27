@@ -37,6 +37,62 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-28 00:18 CET | Core experimental release-readiness audit
+
+Status: completed (audit and documentation; independent review and owner merge pending)
+Branch: `docs/core-release-readiness-audit`
+PR: https://github.com/kas-labs/vii/pull/218
+
+### Scope
+
+- Verify PR #217 merge and exact-head `main` CI. Stop if required checks fail.
+- Audit Core changes since published `0.1.0-experimental.2`, Changesets, changelog, package metadata, public API, npm versions/dist-tags, and `publish-core.yml`.
+- Validate packed Core `createDiagnosticsChannel`, ESM/CJS/TypeScript consumers, compatibility, Form published-Core coverage, and applicable quality/security/performance/packaging gates.
+- Reconcile Core publication status and remaining Phase 3 documentation drift.
+- Do not publish, bump versions, consume Changesets, create tags, modify the publication workflow, or publish Form.
+
+### Changes
+
+- Added `docs/release/CORE_EXPERIMENTAL_RELEASE_READINESS.md` and the release-sequence diagram under `docs/designs/core-release-readiness/`.
+- Reconciled Core publication status in `packages/core/README.md`, website docs and capability status, `PROJECT_STATE.md`, and experimental Core release governance.
+- Corrected remaining Phase 3 documentation drift in Form README, architecture/design headers, `FORM_RELEASE_GATE.md`, and the unconsumed Form Changeset text.
+- Recommended next experimental Core version `0.1.0-experimental.3`. Core RC preparation **GO**. Core publication **NO-GO**. Form publication **NO-GO**.
+
+### Validation
+
+- PR #217 merged: yes. Merge commit `a450b3a42364a63ee5e32af2b45313e9a8c3ce7d` at 2026-12-27 23:34 CET.
+- Exact-head `main` Validate [52181982954](https://github.com/kas-labs/vii/actions/runs/52181982954): PASS. Browser 198/198. Performance 41/41 HARD. CI `construct1000MaxMs` 20.83 ms.
+- Exact-head `main` CodeQL [52181983001](https://github.com/kas-labs/vii/actions/runs/52181983001): PASS.
+- Local `pnpm validate`: PASS, including packed Form + published `@vii-labs/core@0.1.0-experimental.2`.
+- Local `pnpm test:browser`: PASS 198/198.
+- Local `pnpm nx performance form`: FAIL `construct1000MaxMs` 181.429 ms, rerun 180.076 ms. Threshold unchanged. Canonical evidence remains CI.
+- Packed workspace Core exports `createDiagnosticsChannel`: PASS. ESM consumer PASS. TypeScript consumer PASS. CJS `require` FAIL `ERR_PACKAGE_PATH_NOT_EXPORTED` (undeclared contract). CJS dynamic `import()` PASS.
+- Published `.2` factory: absent. Minified Core ESM: 11,374 B raw / 4,333 B gzip.
+- `pnpm release:core:check`: PASS against the current `.2` contract.
+- `pnpm audit --prod --json`: FAIL at workspace scope with 57 findings in `apps/web` and `fixtures/vue`. Core has no runtime dependencies. This would stop the current publish workflow.
+- `pnpm changeset status`: no packages to bump. A disposable-worktree simulation produced `0.1.0-experimental.3` and also raised the Form Core peer.
+- Same-host Core benchmark comparison: `subscription-disposal` about 6.7M to 3.1M ops/s; other cases within about 11%.
+- npm: only `0.1.0-experimental.2`; `next` and accidental `latest` both `.2`.
+- Documentation-tree `pnpm format:check`: PASS.
+- Documentation-tree `git diff --check`: PASS.
+- Documentation-tree `pnpm pack:check`: PASS, including packed Form + published `.2`.
+- Documentation-tree `pnpm --filter @vii/web build`: PASS.
+- Documentation-tree Form README examples: PASS 5/5.
+- Documentation-tree full `pnpm validate`: PASS, including packed Form + published `.2`.
+- Follow-up website status update: `pnpm --filter @vii/web build` PASS; `pnpm format:check` PASS.
+
+### Architecture / compatibility
+
+- No production runtime change. Workspace Core already exports the experimental factory.
+- Relative to published `.2`, `DiagnosticEvent.package` is widened, `Scope.use()` returns a detach handle, and asynchronous `scope.run()` / `diagnostics.run()` callbacks are rejected.
+- Form remains private. Published-Core compatibility coverage remains required.
+
+### Remaining / recovery
+
+- Independent review and owner merge of this audit PR.
+- Separate owner authorization before any RC preparation, version bump, workflow change, tag, or publication.
+- Do not publish Core or Form from this handoff.
+
 ## 2026-12-27 23:24 CET | Form P3d Phase 3 graduation and release-readiness review
 
 Status: completed (audit and documentation; independent review and owner approval pending)

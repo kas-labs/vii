@@ -3,23 +3,22 @@ title: Getting Started
 description: Build your first Vii Core state flow with State, Computed, Batch, and Scope.
 ---
 
-Vii Core is currently experimental and has **not been published to npm yet**. This guide therefore uses the repository/packed-artifact flow that is supported by the current project state instead of pretending a registry install already works.
+Vii Core is experimental. `@vii-labs/core@0.1.0-experimental.2` is published on npm. Install the experimental channel explicitly with `@next`. Do not treat the accidental `latest` tag as a Stable release.
 
 ## 1. Get the current Core package
 
-From a checkout of the Vii repository, create the current Core tarball:
+Install the published experimental package:
+
+```bash
+pnpm add @vii-labs/core@next
+```
+
+The published `.2` artifact does not export `createDiagnosticsChannel`. Workspace evaluation can still use a packed tarball from a Vii checkout:
 
 ```bash
 pnpm --filter @vii-labs/core pack --pack-destination ./artifacts
-```
-
-Then install the generated tarball into the project where you want to evaluate Vii:
-
-```bash
 pnpm add ./artifacts/vii-labs-core-0.1.0-experimental.2.tgz
 ```
-
-The first planned public candidate is `@vii-labs/core@0.1.0-experimental.2` on the `next` tag, but publication is governed by a separate release approval. Until that happens, do not rely on `pnpm add @vii-labs/core` from the registry.
 
 ## 2. Create your first State
 

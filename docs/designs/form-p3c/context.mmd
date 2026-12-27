@@ -1,4 +1,4 @@
-%% P3c proposed component view. Proposed elements: "use client" and useFormAction.
+%% P3c component view. Elements added by P3c: "use client" and useFormAction.
 %% FormInstance must not cross the RSC serialization boundary.
 
 flowchart TB
@@ -9,9 +9,9 @@ flowchart TB
   end
 
   subgraph ReactAdapter["@vii-labs/form/react — Client Component module"]
-    Marker["PROPOSED: use client"]
+    Marker["P3c: use client"]
     Hooks["EXISTING: useForm, useField, Controller"]
-    ActionHook["PROPOSED: useFormAction"]
+    ActionHook["P3c: useFormAction"]
     Marker --> Hooks
     Marker --> ActionHook
   end

@@ -207,4 +207,4 @@ Future implementation, after acceptance and owner approval, must add unit, SSR, 
 
 None remaining for acceptance. ADR P3-2 is recorded as `adr/0005-react-19-form-actions-delegate-to-submit.md`.
 
-Acceptance is not implementation evidence. Merge, publication, version changes, and P3d remain unauthorized.
+Acceptance is not implementation evidence. Implementation merged separately as PR #215, and the P3d graduation review merged as PR #217. Publication and version changes remain unauthorized.

@@ -1,0 +1,33 @@
+%% Proposed Core experimental release sequence. No step after the audit merge is authorized yet.
+sequenceDiagram
+  participant Owner
+  participant Review as Independent review
+  participant RC as RC preparation PR
+  participant Main
+  participant Tag as Release tag
+  participant Env as npm-publish environment
+  participant Npm as npm stage / 2FA
+
+  Owner->>Review: Review the Core release-readiness audit PR
+  Review->>Owner: Review outcome
+  Owner->>Main: Merge the audit only
+  Owner->>RC: Authorize RC preparation separately
+  RC->>RC: Add Core changeset and apply 0.1.0-experimental.3
+  RC->>RC: Keep Form peer and published .2 coverage
+  RC->>RC: Retarget workflow and release check to .3, OIDC only, next tag only
+  RC->>Review: Review the RC PR and CI evidence
+  Review->>Owner: Review outcome
+  Owner->>Main: Merge the RC after required CI
+  Owner->>Env: Allow only the v0.1.0-experimental.3 tag
+  Owner->>Tag: Create v0.1.0-experimental.3 on the approved commit
+  Tag->>Env: Dispatch publish-core.yml on that tag
+  Owner->>Env: Approve the protected environment
+  Env->>Npm: Stage @vii-labs/core with --tag next and provenance
+  Owner->>Npm: Inspect the staged tarball and tag
+  alt Staged package is correct
+    Owner->>Npm: Approve with npm 2FA
+    Npm->>Owner: next=.3 and latest remains .2
+  else Staged package is wrong
+    Owner->>Npm: Reject with npm 2FA
+    Npm->>Owner: next and latest remain .2
+  end

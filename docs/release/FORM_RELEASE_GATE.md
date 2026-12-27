@@ -7,7 +7,7 @@ Publication status: **Deferred / NO-GO** — Package remains `"private": true`. 
 P3d recommendation:
 
 - **Phase 3 graduation: GO.** P3a–P3c evidence is present on exact-head `main` `e8f3515`. Preview readiness remains confirmed.
-- **Form publication: NO-GO.** Published `@vii-labs/core@0.1.0-experimental.2` does not export `createDiagnosticsChannel`. RFC 0025, ADR 0004, and the Phase 3 design keep Form publication after P3d and after a Core release that exports the factory.
+- **Form publication: NO-GO.** Published `@vii-labs/core@0.1.0-experimental.2` does not export `createDiagnosticsChannel`. RFC 0025, ADR 0004, and the Phase 3 design keep Form publication after P3d and after a Core release that exports the factory. The Core release-readiness audit is in `docs/release/CORE_EXPERIMENTAL_RELEASE_READINESS.md`.
 
 ---
 
@@ -30,7 +30,8 @@ The repository Changesets configuration (`.changeset/config.json`) does **not** 
 - Running `pnpm changeset status` detects zero packages to be bumped while `@vii-labs/form` remains private.
 - Version application will occur only when publication is explicitly authorized and `@vii-labs/form` is made publishable in a dedicated publication PR.
 - P2h and P3d must not consume `.changeset/preview-form-candidate.md`, bump `0.1.0-experimental.1`, remove `"private": true`, add `publishConfig`, enter prerelease mode, publish, or create a release tag.
-- The existing changeset still describes the P1m 18/74 inventory and Chromium-only browser gate. A later publication PR must replace that text with the current Preview inventory before versioning.
+- The existing changeset describes the current 36/97 Preview inventory and the three-engine browser gate. A later publication PR must recheck that text before versioning.
+- `.changeset/pre.json` currently keeps the repository in `experimental` prerelease mode. In that mode, `pnpm changeset pre enter preview` fails and `pnpm changeset version` would produce `0.1.0-experimental.2` for a publishable Form. The later Form publication PR must resolve this before using Path A or Path B.
 
 ### Three Distinct Versioning & Stability Concepts
 
@@ -110,12 +111,12 @@ Audit:
 - [x] Previously reported local `construct1000MaxMs` misses (142.995 ms and 136.615 ms during P3c review) did not reproduce on this P3d exact-head run. Local `pnpm nx performance form` passed 41/41 with `construct1000MaxMs` 29.96 ms. Isolated quiet construct median was 25.43 ms. Under four CPU busy workers the isolated median was 46.83 ms and still under 100 ms; one sample reached 187.44 ms. Thresholds were not weakened. Canonical evidence remains the exact-head CI gate.
 - [x] Phase 3 slices P3a–P3c complete. P3d is this review. Package remains `"private": true`, version `0.1.0-experimental.1`, stability `preview`, unpublished.
 
-Release blockers and remaining documentation drift:
+Release blockers and documentation status after the Core release-readiness audit:
 
 - **Publication NO-GO:** npm `@vii-labs/core@0.1.0-experimental.2` exports `createDiagnostics` and does not export `createDiagnosticsChannel`. Workspace Core does export the factory. Form uses a namespace import and disables diagnostics when the factory is absent. Publication requires a later Core release that exports the factory, then a separate owner publication decision.
-- Consumer README API inventory is current (36/97) and documents `useFormAction`. Bundle numbers in `packages/form/README.md` §19 still mix older root/`createField`/tarball measurements with the current React adapter size. Current CI measurements: root 58,224 / 13,654 / 11,974; `createField` 17,107 / 4,925 / 4,408; tarball 105,437 B compressed.
-- `docs/architecture/FORM_ARCHITECTURE.md`, `docs/designs/form-phase3/DESIGN.md`, and `docs/designs/form-p3c/DESIGN.md` still describe earlier Phase 3 authorization state. Those files were outside this P3d documentation mutation list.
-- `.changeset/preview-form-candidate.md` remains the unconsumed P1m candidate text.
+- `packages/form/README.md` §19 now records the current CI bundle measurements: root 58,224 / 13,654 / 11,974; `createField` 17,107 / 4,925 / 4,408. The tarball figure is the `a450b3a` measurement of 105,437 B compressed.
+- `docs/architecture/FORM_ARCHITECTURE.md`, `docs/designs/form-phase3/DESIGN.md`, and `docs/designs/form-p3c/DESIGN.md` now record Phase 3 graduation and the remaining publication NO-GO.
+- `.changeset/preview-form-candidate.md` remains unconsumed. Its text now matches the current Preview inventory.
 
 ### Stage B: Future Publication Authorization (Pending Maintainer Approval)
 

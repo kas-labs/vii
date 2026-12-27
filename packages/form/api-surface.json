@@ -75,12 +75,15 @@
         "useField",
         "useFieldArray",
         "useForm",
+        "useFormAction",
         "useFormContext"
       ],
       "publicTypes": [
         "ControllerFieldState",
         "ControllerProps",
         "ControllerRenderProps",
+        "FormAction",
+        "FormElementRef",
         "FormProviderProps",
         "ReactArrayBinding",
         "ReactArraySnapshot",
@@ -89,7 +92,9 @@
         "ReactFormBinding",
         "ReactFormSnapshot",
         "UseControllerOptions",
-        "UseControllerReturn"
+        "UseControllerReturn",
+        "UseFormActionOptions",
+        "UseFormActionResult"
       ]
     },
     "./vanilla": {

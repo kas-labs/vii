@@ -43,6 +43,7 @@ import {
   mountFocusScrollFallback,
 } from "./focus-visibility-scenarios.js";
 import { mountReactLifecycle } from "./react-scenarios.js";
+import { mountReactFormAction } from "./react-form-action-fixture.js";
 
 const bridge: ViiP1kBridge = {
   validationCount: 0,
@@ -167,6 +168,9 @@ switch (scenario) {
     break;
   case "react-lifecycle":
     mountReactLifecycle(app, bridge);
+    break;
+  case "react-form-action":
+    mountReactFormAction(app);
     break;
   case "focus-first-invalid":
     mountFocusFirstInvalid(app, bridge);

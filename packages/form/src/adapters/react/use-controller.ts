@@ -27,9 +27,7 @@ export function useController<TValue, TRaw = TValue>(
     [binding.setRawValue],
   );
 
-  const onBlur = useCallback((): void => {
-    binding.blur();
-  }, [binding.blur]);
+  const onBlur = binding.blur;
 
   const fieldState: ControllerFieldState = useMemo(
     () => ({

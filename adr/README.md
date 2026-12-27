@@ -42,3 +42,4 @@ See `docs/governance/ADR_PROCESS.md` for the full process.
 - `0002-use-nx-for-task-orchestration.md`
 - `0003-esm-first-packages.md`
 - `0004-restricted-diagnostics-producer-channel.md` — Accepted
+- `0005-react-19-form-actions-delegate-to-submit.md` — Accepted (ADR P3-2)

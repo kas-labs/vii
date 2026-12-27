@@ -40,8 +40,8 @@ PR: <number or not opened>
 ## 2026-12-27 23:24 CET | Form P3d Phase 3 graduation and release-readiness review
 
 Status: completed (audit and documentation; independent review and owner approval pending)
-Branch: `cursor/docs-form-p3d-graduation-3526`
-PR: https://github.com/kas-labs/vii/pull/216
+Branch: `docs/form-p3d-graduation-review`
+PR: pending replacement after delivery-policy rejected `cursor/docs-form-p3d-graduation-3526`
 
 ### Scope
 
@@ -81,7 +81,7 @@ PR: https://github.com/kas-labs/vii/pull/216
 
 ### Remaining / recovery
 
-- Independent review of https://github.com/kas-labs/vii/pull/216 and confirmation of PR CI.
+- Independent review of the replacement P3d pull request on `docs/form-p3d-graduation-review` and confirmation of PR CI.
 - Owner approval of the GO/NO-GO recommendation.
 - Do not merge, publish, bump versions, or change budgets from this handoff.
 - Publication remains NO-GO until a Core release exports `createDiagnosticsChannel` and maintainers authorize Stage B.

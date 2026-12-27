@@ -1,14 +1,14 @@
 # Vii Form Phase 3 — Discovery & System Design (P3a) with P3b Architecture Gate
 
-- **Status:** P3b implementation merged on 2026-12-25 (PR #212). P3c System Design is accepted in [docs/designs/form-p3c/DESIGN.md](../form-p3c/DESIGN.md). P3c implementation is authorized separately. P3d remains unauthorized.
+- **Status:** P3b implementation merged on 2026-12-25 (PR #212). P3c implementation merged on 2026-12-27 (PR #215). P3d graduation review merged on 2026-12-27 (PR #217). Phase 3 graduation is GO. Form publication remains NO-GO.
 - **Owner:** Kas Labs / Vii Maintainers
-- **Date:** 2026-11-15 (P3a); 2026-12-23 (P3b architecture gate); 2026-12-24 (P3b owner approval); 2026-12-25 (P3b merge; P3c design proposed)
-- **Slice:** P3a (Phase 3 Discovery & System Design); P3b implemented; P3c design only; P3d not authorized
+- **Date:** 2026-11-15 (P3a); 2026-12-23 (P3b architecture gate); 2026-12-24 (P3b owner approval); 2026-12-25 (P3b merge; P3c design proposed); 2026-12-27 (P3c merge; P3d review)
+- **Slice:** P3a (Phase 3 Discovery & System Design); P3b implemented; P3c implemented; P3d graduation review complete
 - **Target Package:** `@vii-labs/form` (`packages/form/`) and bounded diagnostics contract in `@vii-labs/core` (`packages/core/`)
 - **Authoritative Baselines:**
   - [FORM_ARCHITECTURE.md](../../architecture/FORM_ARCHITECTURE.md) (Phase 1 baseline)
   - [FORM_PHASE2_ARCHITECTURE.md](../../architecture/FORM_PHASE2_ARCHITECTURE.md) (Phase 2 P2a–P2h)
-  - [FORM_RELEASE_GATE.md](../../release/FORM_RELEASE_GATE.md) (Stage A2 Preview readiness)
+  - [FORM_RELEASE_GATE.md](../../release/FORM_RELEASE_GATE.md) (Stage A3 Preview readiness)
   - [DIAGNOSTICS_PROTOCOL.md](../../architecture/DIAGNOSTICS_PROTOCOL.md) (`vii.trace` `0.1` protocol)
   - [DOMAIN_DRIVEN_ARCHITECTURE.md](../../architecture/DOMAIN_DRIVEN_ARCHITECTURE.md)
   - [SYSTEM_DESIGN_GUIDELINES.md](../../architecture/SYSTEM_DESIGN_GUIDELINES.md)
@@ -19,7 +19,7 @@
   - [ADR 0005](../../../adr/0005-react-19-form-actions-delegate-to-submit.md) (ADR P3-2, Accepted)
 
 > [!IMPORTANT]
-> **Approval Gate:** On 2026-12-24 the owner approved the P3b System Design, RFC 0025, and ADR 0004. P3b implementation merged as PR #212 on 2026-12-25. On 2026-12-25 the owner accepted RFC 0026, ADR 0005 (ADR P3-2), and the P3c System Design, and authorized P3c implementation. That acceptance is **not** implementation evidence and does **not** authorize package publication, version bumps, peer-range changes, merge, or P3d.
+> **Approval Gate:** On 2026-12-24 the owner approved the P3b System Design, RFC 0025, and ADR 0004. P3b implementation merged as PR #212 on 2026-12-25. On 2026-12-25 the owner accepted RFC 0026, ADR 0005 (ADR P3-2), and the P3c System Design, and authorized P3c implementation. P3c merged as PR #215. P3d merged as PR #217. Architecture acceptance is **not** implementation evidence and does **not** authorize package publication, version bumps, or peer-range changes.
 
 ---
 
@@ -215,15 +215,17 @@ An inspection of `packages/form/src/`, `packages/core/src/diagnostics.ts`, and `
 
 ---
 
-## 5. System Design: Proposed Phase 3 Architecture
+## 5. System Design: Phase 3 Architecture
 
-### 5.1 Current vs Proposed Architecture (C4 Component View)
+P3b and P3c are implemented. The API sketches in §5.4 are the design-time record; RFC 0025, RFC 0026, and the merged implementations define the current contracts.
+
+### 5.1 Architecture (C4 Component View)
 
 ```mermaid
 flowchart TB
   subgraph Adapters["Framework Adapters (Edges)"]
     direction LR
-    React["@vii-labs/form/react<br/>useField, useForm, Controller<br/>[PROPOSED P3c: 'use client' + Action bridge]"]
+    React["@vii-labs/form/react<br/>useField, useForm, Controller<br/>[P3c: 'use client' + useFormAction]"]
     Vanilla["@vii-labs/form/vanilla<br/>bindField, bindForm, focusInvalid"]
     Angular["@vii-labs/form/angular<br/>Signals, [viiField], CVA, DI"]
     Vue["@vii-labs/form/vue<br/>ShallowRef, useViiField, vViiField"]
@@ -234,7 +236,7 @@ flowchart TB
     API["Public Form API<br/>createForm, createField, createFieldGroup, createFieldArray"]
     Val["Validation & Parsers<br/>Sync/Async, Standard Schema, Topo Deps"]
     Sub["SubmissionCoordinator<br/>Model A State Machine, ServerIssue Router"]
-    DiagPort["[PROPOSED P3b] FormDiagnosticsEmitter<br/>Value-free structured form.* events"]
+    DiagPort["[P3b] FormDiagnosticsEmitter<br/>Value-free structured form.* events"]
     API --> Val
     API --> Sub
     API --> DiagPort
@@ -244,7 +246,7 @@ flowchart TB
 
   subgraph Core["@vii-labs/core (Foundation)"]
     Primitives["State, Computed, Batch, Scope"]
-    DiagCore["Diagnostics Collector (vii.trace 0.1)<br/>[PROPOSED P3b: Public Producer Channel]"]
+    DiagCore["Diagnostics Collector (vii.trace 0.1)<br/>[P3b: createDiagnosticsChannel]"]
   end
 
   subgraph Tooling["Devtools & Inspection (Consumer)"]
@@ -344,16 +346,16 @@ export function useFormAction<TFields extends FormFieldsRecord, TResult = void>(
 
 The second P3c review revision requires a native reset listener and optional `onSubmitException`. The third review revision returns a callback ref instead of attaching that listener in an effect keyed on `formRef`. The fourth review revision keeps that callback ref identity constant and leaves one module-level listener attached when the callback receives `null`. See `docs/designs/form-p3c/DESIGN.md` §5.4 and §5.6.
 
-### 5.5 Data Flow & Lifecycle (`SubmissionCoordinator` Actual Transitions + Proposed P3b/P3c)
+### 5.5 Data Flow & Lifecycle (`SubmissionCoordinator` Transitions with P3b/P3c)
 
 ```mermaid
 sequenceDiagram
   autonumber
   actor User
-  participant ReactForm as React <form action={...}> (Provisional P3c)
-  participant Adapter as React Action Bridge (Provisional P3c)
+  participant ReactForm as React <form action={...}> (P3c)
+  participant Adapter as React Action Bridge (P3c)
   participant Coord as SubmissionCoordinator (@vii-labs/form)
-  participant Diag as DiagnosticsChannel (@vii-labs/core, Proposed P3b)
+  participant Diag as DiagnosticsChannel (@vii-labs/core, P3b)
 
   User->>ReactForm: Submits form
   ReactForm->>Adapter: Invokes action handler
@@ -442,22 +444,22 @@ sequenceDiagram
 
 ---
 
-## 9. Proposed Phase 3 Roadmap & Slices
+## 9. Phase 3 Roadmap & Slices
 
-1. **P3a — Discovery & System Design** _(Merged as PR #208; design remains Proposed)_
+1. **P3a — Discovery & System Design** _(Merged as PR #208; P3b and P3c designs later approved)_
    - **Stop Condition:** `DESIGN.md` reviewed and approved by owner.
 2. **P3b — Form Diagnostics & `vii.trace` Producer Integration** _(Owner-approved 2026-12-24; merged as PR #212 on 2026-12-25)_
    - **Dependencies:** Owner approval of this design, RFC 0025, and ADR 0004. Form publication also depends on a later Core release that exports `createDiagnosticsChannel`.
    - **Scope:** Public `createDiagnosticsChannel` on `@vii-labs/core`; `FormDiagnosticsEmitter` in `@vii-labs/form` emitting schema-validated value-free events; `inspectTrace()` verification; 41/41 performance gates.
    - **Stop Condition:** Duck-typing removed, privacy sentinel & `inspectTrace()` tests pass, all 41 HARD gates pass. Implementation must not start from this documentation PR.
-3. **P3c — React 19 Form Actions & RSC Boundary Hygiene** _(Owner-approved 2026-12-25; implementation authorized separately)_
+3. **P3c — React 19 Form Actions & RSC Boundary Hygiene** _(Owner-approved 2026-12-25; merged as PR #215 on 2026-12-27)_
    - **Dependencies:** P3b merged. Sequential P3b -> P3c is now the recorded baseline.
    - **Scope:** `"use client"` directive preservation in `@vii-labs/form/react`; `useFormAction` bridge; React 18 & 19 packed consumer + browser verification.
    - **Design record:** [docs/designs/form-p3c/DESIGN.md](../form-p3c/DESIGN.md)
    - **Accepted RFC:** [RFC 0026](../../../rfcs/0026-react-form-actions.md)
    - **Accepted ADR:** [ADR 0005](../../../adr/0005-react-19-form-actions-delegate-to-submit.md) (ADR P3-2)
-   - **Stop Condition:** Implementation evidence lives in the implementation PR. After implementation: React 18 & 19 packed consumers pass, `"use client"` verified in `dist/`, 41/41 HARD gates pass. Merge, publication, and P3d remain unauthorized.
-4. **P3d — Phase 3 Graduation & Release Readiness Review**
+   - **Stop Condition:** Implementation evidence lives in the implementation PR. After implementation: React 18 & 19 packed consumers pass, `"use client"` verified in `dist/`, 41/41 HARD gates pass. Publication remains unauthorized.
+4. **P3d — Phase 3 Graduation & Release Readiness Review** _(Merged as PR #217 on 2026-12-27; graduation GO, publication NO-GO)_
    - **Dependencies:** P3b, P3c.
    - **Scope:** API surface audit (`api-surface.json`), docs sync, full cross-browser + packed consumer + performance audit.
 
@@ -569,7 +571,7 @@ The owner confirmed the recommended answers below on 2026-12-24.
 | `package: string`              | Package spoofing                                |
 | Immediate `vii.trace` `0.2`    | No current consumer requires a version bump     |
 
-### 12.6 Component view (P3b proposed)
+### 12.6 Component view (P3b, implemented in PR #212)
 
 Existing P3a diagrams in §5 remain the Phase 3 overview. The P3b slice is:
 
@@ -584,7 +586,7 @@ flowchart TB
   end
 
   subgraph Diag["Diagnostics bounded context — @vii-labs/core"]
-    Factory["createDiagnosticsChannel()<br/>PROPOSED"]
+    Factory["createDiagnosticsChannel()<br/>IMPLEMENTED"]
     Channel["DiagnosticsChannel<br/>allowlisted package + namespace"]
     Collector["createDiagnostics collector<br/>vii.trace 0.1"]
     Internal["internal record()<br/>package @vii-labs/core"]
@@ -679,7 +681,9 @@ See RFC 0025 for the normative contract. Compatibility intent:
 
 **Effort (implementation, not this docs PR):** human review of RFC/ADR; one Core module + Form emitter; Core/Form/CLI tests; packed consumers; 41 gates. Calendar duration is not estimated here. This PR is documentation only.
 
-### 12.12 Future P3b implementation acceptance criteria
+### 12.12 P3b implementation acceptance criteria
+
+These criteria were recorded before implementation. Implementation evidence is in PR #212.
 
 The next implementation PR, after explicit owner approval, must:
 

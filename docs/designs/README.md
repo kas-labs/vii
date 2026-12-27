@@ -14,3 +14,7 @@ Current Form Phase 3 design records:
 
 - `docs/designs/form-phase3/DESIGN.md` — P3a discovery and P3b architecture gate
 - `docs/designs/form-p3c/DESIGN.md` — P3c React 19 Form Actions and RSC boundary hygiene (accepted 2026-12-25; RFC 0026 and ADR 0005 / ADR P3-2)
+
+Release audit records:
+
+- `docs/designs/core-release-readiness/README.md` — Core experimental release-readiness audit pointer

@@ -30,4 +30,4 @@ Diagnostics receives its own deeper documentation in D7.
 
 ## Current availability
 
-`@vii-labs/core` is still experimental. Follow the acquisition instructions in Getting Started rather than assuming normal registry installation is available.
+`@vii-labs/core` is experimental. Install the published `0.1.0-experimental.2` package with `pnpm add @vii-labs/core@next`. See [Getting Started](/docs/getting-started/) for the acquisition details.

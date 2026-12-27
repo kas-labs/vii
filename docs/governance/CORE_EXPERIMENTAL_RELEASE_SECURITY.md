@@ -5,10 +5,11 @@ publication, or workflow execution.
 
 ## Purpose
 
-This record defines the minimum supply-chain evidence and maintainer-controlled setup for the first
-public `@vii-labs/core@0.1.0-experimental.2` candidate on npm's `next` tag. It is deliberately a runbook,
-not a publishing workflow: a workflow capable of external publication must be reviewed in the
-separately approved release change.
+This record defines the minimum supply-chain evidence and maintainer-controlled setup for
+experimental `@vii-labs/core` publication on npm's `next` tag. `.2` is already published. The next
+proposed candidate is `0.1.0-experimental.3`. This file remains a runbook, not a publishing
+workflow: a workflow capable of external publication must be reviewed in the separately approved
+release change.
 
 ## Current repository evidence
 
@@ -90,7 +91,8 @@ pull requests. It must:
 - use a clean install with the locked dependency graph, build, test, pack, inspect the Core tarball,
   and re-run the production dependency audit before `npm stage publish`;
 - stage only `@vii-labs/core`, only with `--tag next`, and only after verifying the applied version is
-  `0.1.0-experimental.2`; require a separate npm 2FA approval before it becomes public;
+  the approved candidate (`0.1.0-experimental.3` when that RC is authorized); require a separate npm
+  2FA approval before it becomes public;
 - fail closed if the package is still private, the version/tag differs, release evidence is missing,
   npm authentication falls back to a token, or any validation fails;
 - write no secrets, package contents, diagnostics values, source uploads, telemetry, or arbitrary
@@ -102,7 +104,8 @@ still defined by the receiving service's trust policy. See [GitHub OIDC permissi
 ## Release approval order
 
 1. Approve a dedicated release change containing the workflow, the prerelease changeset application,
-   generated Core changelog, version update, and removal of `private`.
+   generated Core changelog, and version update. Core is already public; do not treat this as a first
+   `private` removal.
 2. Configure the external GitHub Environment and npm Trusted Publisher against the reviewed workflow.
 3. Re-run all release-time evidence at the immutable candidate commit and review the tarball.
 4. Obtain explicit maintainer approval for the tag and the one-time publish run.

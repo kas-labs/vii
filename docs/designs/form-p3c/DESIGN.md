@@ -1,9 +1,9 @@
 # Vii Form P3c — React 19 Form Actions & RSC Boundary Hygiene
 
-- **Status:** Accepted on 2026-12-25. Owner architecture approval recorded. Implementation is a separate authorized slice. Acceptance is not implementation evidence.
+- **Status:** Accepted on 2026-12-25. Owner architecture approval recorded. Implementation merged as PR #215 on 2026-12-27. P3d graduation review merged as PR #217. Acceptance is not implementation evidence. Publication remains unauthorized.
 - **Owner:** Kas Labs / Vii Maintainers
 - **Date:** 2026-12-25
-- **Slice:** P3c (System Design accepted; implementation authorized separately)
+- **Slice:** P3c (System Design accepted; implementation merged as PR #215)
 - **Target package:** `@vii-labs/form/react` (`packages/form/src/adapters/react/`)
 - **Parent design:** [Form Phase 3 DESIGN.md](../form-phase3/DESIGN.md) candidate C2 and ADR P3-2
 - **Accepted RFC:** [RFC 0026](../../../rfcs/0026-react-form-actions.md)
@@ -20,7 +20,7 @@
   - Repository-pinned types: `@types/react@19.2.17`, `@types/react-dom@19.2.3`
 
 > [!IMPORTANT]
-> **Approval gate:** On 2026-12-25 the owner accepted RFC 0026, ADR 0005 (ADR P3-2), this System Design, and the recommendations in §12, and authorized P3c implementation. Acceptance is not implementation evidence. This decision does not authorize merge, publication, version changes, peer-range changes, or P3d.
+> **Approval gate:** On 2026-12-25 the owner accepted RFC 0026, ADR 0005 (ADR P3-2), this System Design, and the recommendations in §12, and authorized P3c implementation. P3c merged as PR #215. P3d merged as PR #217. Acceptance is not implementation evidence. This decision does not authorize publication, version changes, or peer-range changes.
 
 Editable diagram and proof sources in this directory:
 
@@ -467,6 +467,8 @@ This preserves Model A as the single source of truth and isolates the change to 
 
 ## 7. System design
 
+This section is the design-time record. Implementation evidence is in PR #215.
+
 ### 7.1 Component view
 
 ```mermaid
@@ -478,9 +480,9 @@ flowchart TB
   end
 
   subgraph ReactAdapter["@vii-labs/form/react — Client Component module"]
-    Marker["PROPOSED: use client"]
+    Marker["P3c: use client"]
     Hooks["EXISTING: useForm, useField, Controller"]
-    ActionHook["PROPOSED: useFormAction"]
+    ActionHook["P3c: useFormAction"]
     Marker --> Hooks
     Marker --> ActionHook
   end
@@ -861,7 +863,7 @@ On 2026-12-25 the owner accepted these recommendations together with RFC 0026, A
 7. Preserve all HARD budgets.
 8. Accept RFC 0026 for the Preview `useFormAction` export, including the returned callback ref and optional `onSubmitException`.
 9. Accept the constant callback-ref identity, the module-level reset listener that stays attached on `null`, and the optional containment error policy.
-10. Acceptance of this design does not authorize publication, merge, version changes, or P3d. P3c implementation is authorized separately after this record.
+10. Acceptance of this design does not authorize publication or version changes. P3c implementation merged as PR #215. P3d graduation review merged as PR #217.
 
 ---
 
@@ -872,5 +874,7 @@ On 2026-12-25 the owner accepted these recommendations together with RFC 0026, A
 - ADR 0005 / ADR P3-2: Accepted on 2026-12-25
 - Owner architecture approval: accepted on 2026-12-25, including §12 recommendations
 - Implementation authorization: granted on 2026-12-25 for P3c only
-- Merge, publication, version changes, and P3d: not authorized
+- Implementation merge: PR #215 on 2026-12-27 (`e8f3515`)
+- P3d graduation review: PR #217 on 2026-12-27 (`a450b3a`)
+- Publication and version changes: not authorized
 - Acceptance is not implementation evidence

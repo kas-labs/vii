@@ -4,10 +4,20 @@ Experimental runtime-neutral State, Scope, and bounded diagnostics primitives fo
 
 ## Experimental release status
 
-`@vii-labs/core` is not published to npm yet. The first planned public candidate is
-`0.1.0-experimental.2` on the `next` tag; it will not be a `latest` release or a production-support
-promise. Until that separately approved publication happens, use the repository workspace or a packed
-tarball:
+`@vii-labs/core@0.1.0-experimental.2` is published on npm. Install the experimental channel
+explicitly:
+
+```bash
+pnpm add @vii-labs/core@next
+```
+
+`next` and an accidental `latest` tag both currently resolve to `0.1.0-experimental.2`. That
+published artifact exports State, Computed, Batch, Scope, and `createDiagnostics`. It does not
+export `createDiagnosticsChannel`. Workspace Core on `main` does export that experimental factory.
+The next experimental candidate is proposed as `0.1.0-experimental.3` and is not published.
+
+This package remains experimental. It is not a `latest` support promise. Users must not treat the
+accidental `latest` tag as a Stable release. Workspace evaluation can still use a packed tarball:
 
 ```bash
 pnpm --filter @vii-labs/core pack --pack-destination ./artifacts
@@ -16,13 +26,15 @@ pnpm add ./artifacts/vii-labs-core-0.1.0-experimental.2.tgz
 
 The public API and the `vii.trace` diagnostics protocol remain experimental and may change under
 repository governance. This package has no hidden network, telemetry, or automatic-install behavior.
+Supported package consumers are ESM and TypeScript. The package `exports` map does not declare a
+CommonJS `require` entry.
 
 ## Known limitations and support
 
 This is a pre-alpha package for evaluation, not a production support commitment. In particular:
 
-- State, Computed, Batch, Scope, and Diagnostics are the only public Core primitives; adapters and
-  CLI packages are private and are not part of this release candidate;
+- State, Computed, Batch, Scope, Diagnostics, and the experimental `createDiagnosticsChannel`
+  factory are the public Core primitives; adapters and CLI packages remain private;
 - the `vii.trace` `0.1` protocol and `recordSecurity()` are experimental and may change or be removed
   under the RFC process;
 - Scope disposal is synchronous; async disposal, resource transfer, and async context propagation are

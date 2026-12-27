@@ -1,9 +1,10 @@
 # Vii Form Production Architecture & Package Contract
 
-> **Status:** Phase 1 production architecture implemented. Phase 2 product development complete. Preview readiness confirmed. Package remains Preview, private, and unpublished.
+> **Status:** Phase 1 production architecture implemented. Phase 2 product development complete. Phase 3 graduation review complete. Preview readiness confirmed. Package remains Preview, private, and unpublished. Form publication is NO-GO until a published `@vii-labs/core` exports `createDiagnosticsChannel`.
 > **Package Target:** `@vii-labs/form` (`packages/form/`)
 > **Phase 2 Strategy:** [FORM_PHASE2_ARCHITECTURE.md](./FORM_PHASE2_ARCHITECTURE.md) (P2a–P2h complete)
-> **Prerequisites:** `@vii-labs/core` (Stable Reactive Primitives), Form Research F0–F10 Acceptance (PR #166, SHA `b908a52c`)
+> **Phase 3 Strategy:** [Form Phase 3 design](../designs/form-phase3/DESIGN.md) (P3a–P3d complete)
+> **Prerequisites:** `@vii-labs/core` (experimental reactive primitives), Form Research F0–F10 Acceptance (PR #166, SHA `b908a52c`)
 > **Maturity Level:** Preview (under `docs/governance/API_STABILITY.md`). Not Stable. Not published.
 > **Governing Strategy:** Small-Core Headless Reactive Engine with Clean Framework Projections
 

@@ -38,13 +38,13 @@ export const capabilities: readonly CapabilityStatus[] = [
     id: "core",
     name: "Core",
     maturity: "Experimental",
-    availability: "repository-only",
+    availability: "public",
     summary:
-      "State, Computed, Batch, Scope, and Diagnostics are implemented. Public package publication remains separately gated.",
+      "State, Computed, Batch, Scope, and Diagnostics are published as an experimental package on the npm next channel.",
     package: "@vii-labs/core",
     version: "0.1.0-experimental.2",
     documentation: "public",
-    lastVerified: verified,
+    lastVerified: "2026-12-28",
     evidence: [
       "https://github.com/kas-labs/vii/blob/main/packages/core/package.json",
       "https://github.com/kas-labs/vii/blob/main/packages/core/README.md",
@@ -136,11 +136,11 @@ export const capabilities: readonly CapabilityStatus[] = [
     maturity: "In Development",
     availability: "private",
     summary:
-      "Phase 1 implementation is active. The package describes itself as an internal development / experimental candidate and remains private.",
+      "Phase 3 graduation review is complete. The package is a Preview candidate and remains private and unpublished.",
     package: "@vii-labs/form",
     version: "0.1.0-experimental.1",
     documentation: "internal",
-    lastVerified: verified,
+    lastVerified: "2026-12-28",
     evidence: [
       "https://github.com/kas-labs/vii/blob/main/packages/form/package.json",
       "https://github.com/kas-labs/vii/blob/main/packages/form/README.md",

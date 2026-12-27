@@ -4,11 +4,11 @@ Preview reactive headless form state and validation engine for the Vii ecosystem
 
 ## Status
 
-**Preview (Phase 2 product development complete; publication deferred)**
+**Preview (Phase 3 graduation review complete; publication deferred)**
 
 - **Stability Classification:** `preview` (under [`docs/governance/API_STABILITY.md`](../../docs/governance/API_STABILITY.md)). Usable and documented; still subject to refinement. Not Stable.
-- **Phase status:** Phase 2 product development complete (P2a–P2h). Preview readiness confirmed. P3b diagnostics integration is implemented against the workspace Core channel and remains unpublished. P3c React 19 Form Actions are implemented on `@vii-labs/form/react` and remain unpublished.
-- **Publication Status:** **Private / Unpublished.** Publication remains strictly deferred pending explicit maintainer release approval (`"private": true` in `package.json`). Version remains `0.1.0-experimental.1`.
+- **Phase status:** Phase 2 product development complete (P2a–P2h). Phase 3 graduation review complete (P3a–P3d). Preview readiness confirmed. P3b diagnostics integration is implemented against the workspace Core channel. P3c React 19 Form Actions are implemented on `@vii-labs/form/react`.
+- **Publication Status:** **Private / Unpublished.** Publication remains **NO-GO** until a published `@vii-labs/core` exports `createDiagnosticsChannel` and maintainers grant explicit release approval (`"private": true` in `package.json`). Version remains `0.1.0-experimental.1`.
 - **Public API (current, from `api-surface.json`):** 36 runtime exports and 97 public named types across 5 entrypoints (root 7/50, React 8/16, Vanilla 4/9, Angular 8/9, Vue 9/13).
 
 ---
@@ -696,14 +696,14 @@ All performance metrics and size budgets are enforced by 41 automated HARD budge
 
 - **Leaf Mutation Latency:** Single-field update with local subscriber executes in ~0.45 – 0.81 µs ($O(1)$ size-insensitive across 10 to 1,000 fields) with 0 sibling subscriber notifications.
 - **Memory Retention:** 0 retained scopes, 0 retained subscriptions, 0 retained timers, 0 stale commits, and 0 unhandled rejections after the hard memory gate (including 500 complete form lifecycle cycles).
-- **Tree-Shaking Boundaries (current P2h measurements; Core external):**
-  - Standalone `createField`: 15,997 B minified / 4,589 B gzip / 4,113 B brotli.
-  - Root `@vii-labs/form`: 54,065 B minified / 12,464 B gzip / 10,822 B brotli.
+- **Tree-Shaking Boundaries (current P3d/CI measurements; Core external):**
+  - Standalone `createField`: 17,107 B minified / 4,925 B gzip / 4,408 B brotli.
+  - Root `@vii-labs/form`: 58,224 B minified / 13,654 B gzip / 11,974 B brotli.
   - React adapter: 6,978 B minified / 1,816 B gzip / 1,594 B brotli.
   - Vanilla adapter: 10,918 B minified / 3,567 B gzip / 3,182 B brotli.
   - Angular adapter: 6,625 B minified / 1,975 B gzip / 1,779 B brotli.
   - Vue adapter: 7,462 B minified / 1,863 B gzip / 1,577 B brotli.
-  - Packed tarball: 98,664 B compressed (budget 120,000 B; exact-head CI measurement including current README).
+  - Packed tarball: 105,437 B compressed at `a450b3a` (budget 120,000 B).
 
 See [`docs/performance/FORM_P1L_BASELINE.md`](../../docs/performance/FORM_P1L_BASELINE.md) for full benchmark methodology and runner environment details.
 
@@ -712,7 +712,7 @@ See [`docs/performance/FORM_P1L_BASELINE.md`](../../docs/performance/FORM_P1L_BA
 ## 20. Stability & Migration Policy
 
 - **Current Level:** `preview` (under [`docs/governance/API_STABILITY.md`](../../docs/governance/API_STABILITY.md)).
-- **Pre-1.0 Compatibility:** As Preview, APIs are usable and documented but subject to refinement before 1.0. Any breaking changes will include explicit migration notes in changesets and release documentation. Phase 2 completion is not a Stable promotion and not a public npm release.
+- **Pre-1.0 Compatibility:** As Preview, APIs are usable and documented but subject to refinement before 1.0. Any breaking changes will include explicit migration notes in changesets and release documentation. Phase 2 and Phase 3 completion is not a Stable promotion and not a public npm release.
 - **Zero Silent Removals:** Deprecated APIs will provide replacement guidance before scheduled retirement.
 
 ---

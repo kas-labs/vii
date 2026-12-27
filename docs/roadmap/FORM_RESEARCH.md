@@ -1,7 +1,7 @@
 # Vii Form Research Roadmap
 
 > **Status**: Research Concluded & Accepted (F0-F10 Completed via PR #166)
-> **Current Phase**: Production Form Phase 2 complete (P2h). Preview readiness confirmed. Package remains private and unpublished.
+> **Current Phase**: Production Form Phase 3 graduation review complete (P3d). Preview readiness confirmed. Package remains private and unpublished.
 > **Governing Strategy**: Evidence-driven Build-vs-Buy (Option A: Graduate to Build)
 > **Prerequisites**: Phase 1 (Core State), Phase 2 (Adapters/CLI), Scope/Lifecycle Foundations, Schema Research (`Wrap + Reduce`)
 

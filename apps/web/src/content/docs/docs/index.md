@@ -17,4 +17,4 @@ The guide covers the current Core acquisition status, State, subscriptions, Comp
 
 The public documentation is being built incrementally alongside the Vii runtime. Content appears here only when the corresponding implementation or accepted architecture is mature enough to document without inventing behavior.
 
-At the current stage, Core primitives are experimental, `@vii-labs/core` is not yet published to npm, and framework adapters, CLI, Form, Query, HTTP, Schema, and Flow remain subject to their own maturity and availability boundaries.
+At the current stage, Core primitives are experimental, `@vii-labs/core@0.1.0-experimental.2` is published on the npm `next` channel, and framework adapters, CLI, Form, Query, HTTP, Schema, and Flow remain subject to their own maturity and availability boundaries.

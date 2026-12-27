@@ -119,11 +119,11 @@ Vii Schema may move to Planned only after a real consumer need, an integration-v
 
 See `docs/architecture/SCHEMA_ARCHITECTURE.md` and `docs/quality/SCHEMA_BENCHMARK_PLAN.md`.
 
-### Vii Form — Complete (Research Accepted) / Production Phase 2 Complete (Preview, Unpublished)
+### Vii Form — Complete (Research Accepted) / Production Phase 3 Graduation Review Complete (Preview, Unpublished)
 
 Vii Form is the reactive, headless form state and validation engine for the Vii ecosystem, reusing State, Scope, diagnostics, and framework adapters.
 
-Research track F0–F10 is complete and accepted via PR #166. Production Form Phase 1 (P1a–P1m) and Phase 2 (P2a–P2h) product development are complete. Preview readiness is confirmed. The package remains Preview, private, and unpublished. Publication remains a separate explicit maintainer gate. No P2i. Form Phase 3 P3a design and P3b diagnostics architecture were recorded first; P3b implementation merged as PR #212. On 2026-12-25 the owner accepted RFC 0026, ADR 0005 (ADR P3-2), and the P3c System Design, and authorized P3c implementation. P3c implementation adds `"use client"` on `@vii-labs/form/react` and the Preview `useFormAction` hook. Architecture acceptance is not implementation evidence; P3c evidence lives in the implementation PR. P3d, publication, and merge remain unauthorized.
+Research track F0–F10 is complete and accepted via PR #166. Production Form Phase 1 (P1a–P1m), Phase 2 (P2a–P2h), and Phase 3 (P3a–P3c plus P3d graduation review) are complete. Preview readiness is confirmed. The package remains Preview, private, and unpublished. Publication remains a separate explicit maintainer gate and is **NO-GO** until a published `@vii-labs/core` exports `createDiagnosticsChannel`. No P2i. P3b implementation merged as PR #212. P3c implementation merged as PR #215 (`e8f3515`) and adds `"use client"` on `@vii-labs/form/react` plus Preview `useFormAction`. Exact-head `main` Validate and CodeQL succeeded for that merge commit. P3d audited the public API (36 runtime exports, 97 named types), packed consumers, React 18/19, SSR/RSC, the 198/198 cross-browser matrix, accessibility, security/privacy, memory, and 41/41 HARD gates without changing budgets, versions, or publication status. Phase 3 graduation is **GO**. Form publication is not authorized by P3d.
 
 Production Phase 1 scope:
 

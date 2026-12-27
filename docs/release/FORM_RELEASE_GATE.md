@@ -1,8 +1,13 @@
 # Vii Form Release Readiness Gate
 
-Status: Form Production Phase 1 complete. Form Phase 2 product development complete. Preview readiness confirmed. Package remains Preview, private, and unpublished.
+Status: Form Production Phase 1 complete. Form Phase 2 product development complete. Form Phase 3 graduation review (P3d) complete. Preview readiness confirmed. Package remains Preview, private, and unpublished.
 
-Publication status: **Deferred** — Package remains `"private": true`. Publication requires explicit maintainer release approval. P2h does not publish, version, tag, or consume the existing Changeset.
+Publication status: **Deferred / NO-GO** — Package remains `"private": true`. Publication requires explicit maintainer release approval and a published `@vii-labs/core` that exports `createDiagnosticsChannel`. P3d does not publish, version, tag, or consume the existing Changeset.
+
+P3d recommendation:
+
+- **Phase 3 graduation: GO.** P3a–P3c evidence is present on exact-head `main` `e8f3515`. Preview readiness remains confirmed.
+- **Form publication: NO-GO.** Published `@vii-labs/core@0.1.0-experimental.2` does not export `createDiagnosticsChannel`. RFC 0025, ADR 0004, and the Phase 3 design keep Form publication after P3d and after a Core release that exports the factory.
 
 ---
 
@@ -11,8 +16,9 @@ Publication status: **Deferred** — Package remains `"private": true`. Publicat
 This document defines the release gate for `@vii-labs/form`. It formally separates:
 
 1. **P1m Phase 1 Graduation (Historical, achieved):** Verified Phase 1 package readiness, API snapshot, documentation, packed-consumer matrix, Chromium browser/a11y gate, and 41 HARD performance/bundle budgets. Historical inventory at P1m: 18 runtime exports and 74 named types; Chromium browser suite 31/31.
-2. **P2h Phase 2 Graduation (Achieved):** Final Phase 2 API review, documentation sync, and performance audit. Current inventory: 35 runtime exports and 93 public named types across 5 preview entrypoints. Cross-browser acceptance: Chromium 46/46, Firefox 46/46, WebKit 46/46 (138/138). Packed consumers 8/8 plus Angular 17 signal-only / no-`@angular/forms`. 41/41 HARD gates still pass. Package remains unpublished.
-3. **Explicit Publication Gate (Deferred):** The manual maintainer approval process required before making the package publishable, applying Changeset versions, and publishing the package artifact to npm.
+2. **P2h Phase 2 Graduation (Historical, achieved):** Final Phase 2 API review, documentation sync, and performance audit. Historical inventory at P2h: 35 runtime exports and 93 public named types. Cross-browser acceptance at P2h: Chromium 46/46, Firefox 46/46, WebKit 46/46 (138/138). Packed consumers 8/8 plus Angular 17 signal-only / no-`@angular/forms`. 41/41 HARD gates passed. Package remained unpublished.
+3. **P3d Phase 3 Graduation (Achieved as a review):** API, packed-consumer, cross-browser, accessibility, security/privacy, SSR/RSC, memory, and 41 HARD performance audit after P3b and P3c. Current inventory: 36 runtime exports and 97 public named types. Package remains unpublished.
+4. **Explicit Publication Gate (Deferred / NO-GO):** The manual maintainer approval process required before making the package publishable, applying Changeset versions, and publishing the package artifact to npm. The published Core factory gap is a release blocker.
 
 Phase completion is not Stable API status and is not publication. Preview under `docs/governance/API_STABILITY.md` means the design is usable and documented, still subject to refinement; breaking changes require migration notes and explicit release communication.
 
@@ -23,14 +29,15 @@ The repository Changesets configuration (`.changeset/config.json`) does **not** 
 - Packages marked `"private": true` (such as `@vii-labs/form`) are intentionally skipped by `pnpm changeset version`.
 - Running `pnpm changeset status` detects zero packages to be bumped while `@vii-labs/form` remains private.
 - Version application will occur only when publication is explicitly authorized and `@vii-labs/form` is made publishable in a dedicated publication PR.
-- P2h must not consume `.changeset/preview-form-candidate.md`, bump `0.1.0-experimental.1`, remove `"private": true`, add `publishConfig`, enter prerelease mode, publish, or create a release tag.
+- P2h and P3d must not consume `.changeset/preview-form-candidate.md`, bump `0.1.0-experimental.1`, remove `"private": true`, add `publishConfig`, enter prerelease mode, publish, or create a release tag.
+- The existing changeset still describes the P1m 18/74 inventory and Chromium-only browser gate. A later publication PR must replace that text with the current Preview inventory before versioning.
 
 ### Three Distinct Versioning & Stability Concepts
 
 To prevent ambiguity, the following three concepts must never be conflated:
 
 1. **API Stability Tier (`vii.stability: "preview"`):**
-   A Vii governance classification under `docs/governance/API_STABILITY.md` indicating that the API surface has graduated from experimental exploration to a hardened candidate, subject to pre-1.0 stability rules. P2h does not promote Form to Stable.
+   A Vii governance classification under `docs/governance/API_STABILITY.md` indicating that the API surface has graduated from experimental exploration to a hardened candidate, subject to pre-1.0 stability rules. P2h and P3d do not promote Form to Stable.
 2. **Package Publishability (`"private": true` vs `"private": false`):**
    A packaging status in `package.json`. While `"private": true` is retained, package publication is strictly blocked and Changesets ignores the package.
 3. **npm Semver Release String:**
@@ -62,9 +69,9 @@ These counts and browser facts are the frozen Phase 1 graduation snapshot. Do no
 - [x] Package stability classified as `preview` in `packages/form/package.json`.
 - [x] Package remains `"private": true`.
 
-### Stage A2: Phase 2 Graduation / Current Preview Readiness (P2h — Completed)
+### Stage A2: Phase 2 Graduation (P2h — Historical, Completed)
 
-Current public API and test inventory are derived from `packages/form/api-surface.json` and the live CI/test matrix. They supersede P1m counts for current-state claims.
+These counts and browser facts are the frozen Phase 2 graduation snapshot. Do not copy them forward as current readiness.
 
 - [x] Public API audit: 35 runtime exports and 93 public named types across 5 preview entrypoints (`.` 7/50, `./react` 7/12, `./vanilla` 4/9, `./angular` 8/9, `./vue` 9/13). Stability `preview` on package and entrypoints.
 - [x] Runtime exports and public types match `packages/form/api-surface.json` and package `exports`. Zero production API delta in P2h.
@@ -78,9 +85,43 @@ Current public API and test inventory are derived from `packages/form/api-surfac
 - [x] Phase 2 slices P2a–P2h complete. No P2i. Phase 3 not started.
 - [x] Package remains `"private": true`, version `0.1.0-experimental.1`, stability `preview`, unpublished. Publication was not performed.
 
+### Stage A3: Phase 3 Graduation / Current Preview Readiness (P3d — Completed as a review)
+
+Current public API and test inventory are derived from `packages/form/api-surface.json` and the live CI/test matrix on exact-head `main` `e8f3515e51afb05b0c5f2cbed29ec723909f2f88`. They supersede P2h counts for current-state claims. P3d adds no production source, budget, version, or publication change.
+
+Baseline:
+
+- PR #215 merged as `e8f3515` on 2026-12-27 23:12 CET.
+- Exact-head `main` Validate run [52179404690](https://github.com/kas-labs/vii/actions/runs/52179404690) succeeded, including packed consumers, `pnpm test:browser` 198/198, and `pnpm nx performance form` 41/41 HARD.
+- Exact-head `main` CodeQL run [52179404668](https://github.com/kas-labs/vii/actions/runs/52179404668) succeeded.
+
+Audit:
+
+- [x] Public API audit: 36 runtime exports and 97 public named types across 5 preview entrypoints (`.` 7/50, `./react` 8/16, `./vanilla` 4/9, `./angular` 8/9, `./vue` 9/13). Stability `preview` on package and entrypoints. P3c added Preview `useFormAction` and types `FormAction`, `FormElementRef`, `UseFormActionOptions`, and `UseFormActionResult`.
+- [x] Runtime exports and public types match `packages/form/api-surface.json` and package `exports`. Deep internal imports rejected. LICENSE present.
+- [x] Root `@vii-labs/form` remains DOM-free, framework-neutral, and headless. Framework peers stay optional and subpath-isolated. `@vii-labs/form/react` emits `"use client"`; the root entry does not.
+- [x] RFC 0025 and ADR 0004 remain Accepted for the experimental Core `createDiagnosticsChannel` factory. RFC 0026 and ADR 0005 remain Accepted for the React 19 Form Actions bridge. RFC 0004 remains Draft. `vii.trace` remains `0.1`.
+- [x] Packed consumer matrix 8/8: Root/Core-only, Vanilla, React 18.3.1, React 19.2.8, Angular 17.3.12, Angular 22.1.4, Vue 3.3.13, Vue 3.5.41. Additional Angular 17 signal-only / no-`@angular/forms` consumer passes. React 18 and React 19 packed consumers import `useFormAction`. Assigning the action to `<form action>` remains React 19 only.
+- [x] Additional packed consumers pass: published `@vii-labs/core@0.1.0-experimental.2` compatibility with diagnostics disabled, and mixed Core/Form `vii.trace` `0.1` `inspectTrace()` using workspace Core.
+- [x] SSR: React adapter tests render `useForm` / `useField` / `useFormAction` with `renderToStaticMarkup` and do not attach DOM reset listeners during server render. RSC hygiene: `"use client"` is preserved in source, `dist`, and the packed React entry. `FormInstance` must not cross the RSC serialization boundary.
+- [x] Cross-browser Form acceptance is Chromium, Firefox, and WebKit with identical inventory: 66/66 per engine, 198/198 total. Axe WCAG 2.2 AA scans, including the P3c React 19 action form, report 0 violations on all three engines.
+- [x] Security/privacy: Vanilla issue messages stay `textContent` sinks; FormData is ignored by `useFormAction`; Form diagnostics remain value-free and omit field keys and submitted values; missing `createDiagnosticsChannel` disables Form diagnostics without changing submit behavior.
+- [x] 41/41 HARD performance, bundle, and memory budgets pass on exact-head CI. `packages/form/performance-budgets.json` unchanged (`construct1000MaxMs` 100, React adapter 7000 / 2000 / 1800). CI `construct1000MaxMs`: 29.619 ms. React adapter: 6,978 B minified / 1,816 B gzip / 1,594 B brotli. Memory: 0 retained subscriptions, 0 retained scopes, 0 retained timers, 0 stale commits, 0 unhandled rejections.
+- [x] Previously reported local `construct1000MaxMs` misses (142.995 ms and 136.615 ms during P3c review) did not reproduce on this P3d exact-head run. Local `pnpm nx performance form` passed 41/41 with `construct1000MaxMs` 29.96 ms. Isolated quiet construct median was 25.43 ms. Under four CPU busy workers the isolated median was 46.83 ms and still under 100 ms; one sample reached 187.44 ms. Thresholds were not weakened. Canonical evidence remains the exact-head CI gate.
+- [x] Phase 3 slices P3a–P3c complete. P3d is this review. Package remains `"private": true`, version `0.1.0-experimental.1`, stability `preview`, unpublished.
+
+Release blockers and remaining documentation drift:
+
+- **Publication NO-GO:** npm `@vii-labs/core@0.1.0-experimental.2` exports `createDiagnostics` and does not export `createDiagnosticsChannel`. Workspace Core does export the factory. Form uses a namespace import and disables diagnostics when the factory is absent. Publication requires a later Core release that exports the factory, then a separate owner publication decision.
+- Consumer README API inventory is current (36/97) and documents `useFormAction`. Bundle numbers in `packages/form/README.md` §19 still mix older root/`createField`/tarball measurements with the current React adapter size. Current CI measurements: root 58,224 / 13,654 / 11,974; `createField` 17,107 / 4,925 / 4,408; tarball 105,437 B compressed.
+- `docs/architecture/FORM_ARCHITECTURE.md`, `docs/designs/form-phase3/DESIGN.md`, and `docs/designs/form-p3c/DESIGN.md` still describe earlier Phase 3 authorization state. Those files were outside this P3d documentation mutation list.
+- `.changeset/preview-form-candidate.md` remains the unconsumed P1m candidate text.
+
 ### Stage B: Future Publication Authorization (Pending Maintainer Approval)
 
-The following steps are **strictly future actions** and must NOT be executed as part of P1m or P2h. They must follow this exact ordered sequence:
+The following steps are **strictly future actions** and must NOT be executed as part of P1m, P2h, or P3d. They must follow this exact ordered sequence. Stage B remains **NO-GO** until the published Core factory blocker is cleared and maintainers explicitly authorize publication.
+
+0. **Core factory release:** Publish a Core version that exports `createDiagnosticsChannel`, then raise or re-validate the Form Core peer against that release.
 
 1. **Explicit Maintainer Authorization:** Maintainers formally authorize the public release of `@vii-labs/form`.
 2. **Release Format Decision:** Maintainers decide whether the release format is a normal pre-1.0 release (yielding `0.2.0`) or Changesets prerelease mode (yielding `0.2.0-preview.0`).

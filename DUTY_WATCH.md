@@ -37,6 +37,55 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-27 23:24 CET | Form P3d Phase 3 graduation and release-readiness review
+
+Status: completed (audit and documentation; independent review and owner approval pending)
+Branch: `docs/form-p3d-graduation-review`
+PR: https://github.com/kas-labs/vii/pull/217
+
+### Scope
+
+- Verify PR #215 merge and exact-head `main` CI. Stop if required checks fail.
+- Audit public API, package boundaries, RFC/ADR compliance, documentation, packed consumers, React 18/19, SSR, RSC, cross-browser tests, accessibility, security, diagnostics privacy, memory, and all 41 HARD performance gates.
+- Investigate the previously reported local `construct1000MaxMs` miss without weakening thresholds.
+- Confirm whether published Core supports `createDiagnosticsChannel`, or record a release blocker.
+- Update `PROJECT_STATE.md`, `ROADMAP.md`, `docs/release/FORM_RELEASE_GATE.md`, and `DUTY_WATCH.md` with a GO/NO-GO recommendation.
+- No new features, production refactoring, version bumps, publication, release tags, or budget changes.
+
+### Changes
+
+- Recorded P3d graduation evidence and the split recommendation: Phase 3 graduation **GO**; Form publication **NO-GO**.
+- Froze P2h counts as historical in `docs/release/FORM_RELEASE_GATE.md` and added Stage A3 current inventory.
+- Updated durable Form state in `PROJECT_STATE.md` and `ROADMAP.md`.
+- No production source, `api-surface.json`, performance budgets, versions, Changesets, or package privacy flags changed.
+
+### Validation
+
+- PR #215 merged: yes. Merge commit `e8f3515e51afb05b0c5f2cbed29ec723909f2f88` at 2026-12-27 23:12 CET.
+- Exact-head `main` Validate [52179404690](https://github.com/kas-labs/vii/actions/runs/52179404690): PASS. Browser 198/198. Performance 41/41 HARD. CI `construct1000MaxMs` 29.619 ms.
+- Exact-head `main` CodeQL [52179404668](https://github.com/kas-labs/vii/actions/runs/52179404668): PASS.
+- Local `pnpm validate`: PASS.
+- Local `pnpm test:browser`: PASS 198/198.
+- Local `pnpm --filter @vii-labs/form test`: PASS 542/542 across 40 files.
+- Local `pnpm nx performance form`: PASS 41/41 HARD. `construct1000MaxMs` 29.96 ms. React adapter 6,978 B minified / 1,816 B gzip / 1,594 B brotli.
+- Isolated construct samples: quiet median 25.43 ms; under four CPU busy workers median 46.83 ms. Threshold remains 100 ms.
+- Published Core tarball `@vii-labs/core@0.1.0-experimental.2`: `createDiagnostics` present; `createDiagnosticsChannel` absent.
+- `git diff --check`: PASS
+
+### Architecture / compatibility
+
+- Public API unchanged by P3d. Current inventory 36 runtime exports / 97 named types.
+- Dependency direction unchanged. Form still detects a missing Core factory through a namespace import.
+- Publication remains blocked by the published Core factory gap and by the separate owner publication gate.
+- Remaining documentation drift: README §19 bundle numbers, Phase 3 design headers, `FORM_ARCHITECTURE.md` status line, and the unconsumed P1m changeset text.
+
+### Remaining / recovery
+
+- Independent review of https://github.com/kas-labs/vii/pull/217 and confirmation of PR CI. PR #216 remains open only as the failed `cursor/` branch attempt and should not be merged.
+- Owner approval of the GO/NO-GO recommendation.
+- Do not merge, publish, bump versions, or change budgets from this handoff.
+- Publication remains NO-GO until a Core release exports `createDiagnosticsChannel` and maintainers authorize Stage B.
+
 ## 2026-12-26 00:58 CET | Form P3c review round 1 CI confirmation
 
 Status: completed (review-round fixes; independent re-review pending)

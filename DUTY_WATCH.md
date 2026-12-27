@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (audit and documentation; independent review and owner approval pending)
 Branch: `docs/form-p3d-graduation-review`
-PR: pending replacement after delivery-policy rejected `cursor/docs-form-p3d-graduation-3526`
+PR: https://github.com/kas-labs/vii/pull/217
 
 ### Scope
 
@@ -81,7 +81,7 @@ PR: pending replacement after delivery-policy rejected `cursor/docs-form-p3d-gra
 
 ### Remaining / recovery
 
-- Independent review of the replacement P3d pull request on `docs/form-p3d-graduation-review` and confirmation of PR CI.
+- Independent review of https://github.com/kas-labs/vii/pull/217 and confirmation of PR CI. PR #216 remains open only as the failed `cursor/` branch attempt and should not be merged.
 - Owner approval of the GO/NO-GO recommendation.
 - Do not merge, publish, bump versions, or change budgets from this handoff.
 - Publication remains NO-GO until a Core release exports `createDiagnosticsChannel` and maintainers authorize Stage B.

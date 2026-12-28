@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (implementation and local validation; independent review and owner merge pending)
 Branch: `security/dev-audit-remediation`
-PR: opened from this branch after this commit
+PR: https://github.com/kas-labs/vii/pull/220
 
 ### Scope
 

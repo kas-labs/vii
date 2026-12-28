@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: Type publish-v0.1.0-experimental.2 to confirm the one-time bootstrap publication.
+        description: Type publish-v0.1.0-experimental.3 to confirm staged Core publication.
         required: true
         type: choice
         options:
-          - publish-v0.1.0-experimental.2
+          - publish-v0.1.0-experimental.3
 
 permissions:
   contents: read
@@ -16,8 +16,8 @@ permissions:
 jobs:
   publish:
     if: >-
-      github.ref == 'refs/tags/v0.1.0-experimental.2' &&
-      inputs.confirm == 'publish-v0.1.0-experimental.2'
+      github.ref == 'refs/tags/v0.1.0-experimental.3' &&
+      inputs.confirm == 'publish-v0.1.0-experimental.3'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: npm-publish
@@ -31,7 +31,16 @@ jobs:
       - name: Check out the approved release tag
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: refs/tags/v0.1.0-experimental.2
+          ref: refs/tags/v0.1.0-experimental.3
+          fetch-depth: 0
+
+      - name: Fail if the tag commit is not on main
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "Release tag commit $(git rev-parse HEAD) is not on origin/main."
+            exit 1
+          fi
 
       - name: Set up pnpm
         uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2 # v4.0.0
@@ -41,15 +50,24 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
         with:
-          node-version: 22.17.0
+          node-version: 22.23.4
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
-      - name: Provision the bootstrap npm CLI
+      - name: Provision the npm CLI for trusted staged publishing
         run: npm install --global npm@11.15.0
 
       - name: Verify release toolchain
         run: node --version && npm --version && pnpm --version
+
+      - name: Reject token authentication
+        run: |
+          # actions/setup-node exports this placeholder when registry-url is set
+          # and no token is provided. Accept only that placeholder or an unset value.
+          if [ -n "${NPM_TOKEN:-}" ] || [ "${NODE_AUTH_TOKEN:-XXXXX-XXXXX-XXXXX-XXXXX}" != "XXXXX-XXXXX-XXXXX-XXXXX" ]; then
+            echo "Token authentication is forbidden; use OIDC trusted publishing only."
+            exit 1
+          fi
 
       - name: Install the locked dependency graph
         run: pnpm install --frozen-lockfile
@@ -65,9 +83,7 @@ jobs:
 
       - name: Stage the exact Core candidate for npm approval
         run: >-
-          npm stage publish .artifacts/vii-labs-core-0.1.0-experimental.2.tgz
+          npm stage publish .artifacts/vii-labs-core-0.1.0-experimental.3.tgz
           --access public
           --tag next
           --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

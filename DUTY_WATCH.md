@@ -37,6 +37,97 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-28 22:38 CET | Core experimental.3 README and tarball record fix
+
+Status: completed (missing README and tarball records committed; independent review and owner merge pending)
+Branch: `release/core-0-1-0-experimental-3`
+PR: https://github.com/kas-labs/vii/pull/221
+
+### Scope
+
+- Commit the packed Core README fix that was missing from `60669ac`.
+- Assert the Core README no longer contains branch-specific or pre-publication wording.
+- Re-pack Core and record the real size, digests, and integrity.
+- Do not rewrite history. Do not change runtime code or Form. Do not merge, tag, dispatch, stage, or publish.
+
+### Changes
+
+- `packages/core/README.md` now tells users to install `@vii-labs/core@next`, notes that `createDiagnosticsChannel` is available from `0.1.0-experimental.3`, keeps the APIs experimental, and states that `latest` is not a Stable promise.
+- `scripts/release-validation/validate-core-release-candidate.mjs` asserts the Core README does not contain `on this branch`, `not published`, or `release candidate`.
+- Updated the release readiness record, security record, and this Duty Watch entry with the re-packed tarball evidence.
+- Left the empty commits `3571f42` and `60669ac` in history.
+
+### Validation
+
+- `pnpm validate`: PASS; Core 94/94, Form 542/542.
+- `pnpm release:core:check`: PASS, including the Core README wording assertions.
+- `pnpm audit --prod --json`: PASS; 0 findings across 466 production dependencies.
+- `pnpm pack:check`: PASS, including packed Form + published `@vii-labs/core@0.1.0-experimental.2`.
+- `git diff --check`: PASS.
+- Local `.3` tarball: 29,904 bytes packed, 117,954 bytes unpacked, 68 entries, SHA-256 `cc75e5bd926b060d9515b6ff4cfa938b7ae8c5d05d307e201ef8ff56ddd1677c`, integrity `sha512-5lnBhMWi6ZaDXCHUWIg1jxoEyqvmd1+NYQrVdwc+7MXdA/Ha1oLjFyOki/SwRtowNsj0Et+GGARSwz1MA0hd+A==`.
+- The README inside that tarball matches the new publication-status-independent text.
+
+### Architecture / compatibility
+
+- No runtime or Form changes.
+- Packed README is valid both before and after `.3` publication.
+
+### Remaining / recovery
+
+- Independent review and owner merge of the RC PR.
+- Do not tag, dispatch `publish-core.yml`, stage, or publish.
+
+## 2026-12-28 21:38 CET | Core 0.1.0-experimental.3 RC preparation
+
+Status: completed (RC preparation, local validation, and PR CI; independent review and owner merge pending)
+Branch: `release/core-0-1-0-experimental-3`
+PR: https://github.com/kas-labs/vii/pull/221
+
+### Scope
+
+- Prepare the Core `0.1.0-experimental.3` release candidate from `main` `27f0539` after PR #220.
+- Authorize RC preparation only. Do not tag, dispatch the publish workflow, stage or publish npm packages, change npm or GitHub environment settings, publish Form, or merge.
+- Keep `.changeset/preview-form-candidate.md` pending and keep Form private at `0.1.0-experimental.1` with peer `@vii-labs/core >=0.1.0-experimental.2`.
+- Investigate the `subscription-disposal` benchmark regression and recommend accept or fix without changing runtime code.
+
+### Changes
+
+- Added and applied a `minor` Core changeset covering the post-`.2` runtime and API changes, migration notes, and the ESM support statement. Workspace Core is `0.1.0-experimental.3`.
+- Changesets skipped private Form and left `.changeset/preview-form-candidate.md` unchanged. The automatic Form peer rewrite to `.3` was restored to `>=0.1.0-experimental.2`.
+- Retargeted `.github/workflows/publish-core.yml` and `scripts/release-validation/validate-core-release-candidate.mjs` to the `.3` OIDC contract: no npm token secrets, `npm stage publish --tag next --provenance`, Node `22.23.4`, npm `11.15.0`, and a fail-closed check that the tag commit is on `main`.
+- Updated the Core README and website acquisition text to keep `@vii-labs/core@next` as the install path. `.3` is prepared and unpublished; published `next` remains `.2` until an owner publication.
+- Updated the release readiness and security records, `EXPERIMENTAL_CORE_RELEASE.md`, and `PROJECT_STATE.md`.
+- Did not change Core runtime code.
+
+### Validation
+
+- Exact-head `main` Validate [52351190673](https://github.com/kas-labs/vii/actions/runs/52351190673) and CodeQL [52351190658](https://github.com/kas-labs/vii/actions/runs/52351190658): PASS.
+- Local `pnpm validate` before changes: PASS.
+- `pnpm validate` after RC changes: PASS; Core 94/94, Form 542/542; packed Form + published `@vii-labs/core@0.1.0-experimental.2` PASS.
+- `pnpm release:core:check`: PASS.
+- `pnpm audit --prod --json`: PASS; 0 findings across 466 production dependencies.
+- `pnpm pack:check`: PASS.
+- `pnpm test:browser`: PASS 198/198.
+- `pnpm nx performance form`: FAIL locally; `construct1000MaxMs` 111.137 ms, then 110.458 ms on rerun. Threshold unchanged at 100 ms. This RC does not change Form runtime.
+- PR Validate [52381116038](https://github.com/kas-labs/vii/actions/runs/52381116038): PASS, including Form performance 41/41 and `construct1000MaxMs` 26.159 ms.
+- PR CodeQL [52381116088](https://github.com/kas-labs/vii/actions/runs/52381116088), Governance, and Dependency Review: PASS.
+- `pnpm --filter @vii/web build`: PASS; 25 pages.
+- `git diff --check`: PASS.
+- Local `.3` tarball: 30,049 bytes, 68 entries, SHA-256 `6f3e2c05fa9b4b1be651df00bde1c666326b7e6a34e1f28040768e1740e0196f`.
+- Same-host `subscription-disposal` comparison: published `.2` 7,197,798 ops/s; workspace `.3` 3,127,998 ops/s. Recommendation: accept for this experimental RC.
+
+### Architecture / compatibility
+
+- Public Core API is unchanged by this RC beyond the already-landed post-`.2` experimental surface now recorded in the changelog.
+- Form peer remains `>=0.1.0-experimental.2`. Published `.2` compatibility coverage remains.
+- ESM remains the supported module format.
+- Publication, tags, environment retargeting, and Form publication remain separate owner gates.
+
+### Remaining / recovery
+
+- Independent review and owner merge of the RC PR.
+- Do not tag, dispatch `publish-core.yml`, stage, or publish.
+
 ## 2026-12-28 08:14 CET | Development dependency audit remediation
 
 Status: completed (implementation and local validation; independent review and owner merge pending)

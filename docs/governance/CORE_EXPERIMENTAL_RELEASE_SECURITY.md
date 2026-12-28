@@ -1,15 +1,16 @@
 # Core Experimental Release Security Readiness
 
-Status: release-preparation evidence only. It does not authorize versioning, tag creation, package
-publication, or workflow execution.
+Status: RC preparation evidence for `0.1.0-experimental.3`. The 2026-12-28 owner decision
+authorizes RC preparation only. It does not authorize tag creation, workflow execution, package
+publication, or environment changes.
 
 ## Purpose
 
 This record defines the minimum supply-chain evidence and maintainer-controlled setup for
-experimental `@vii-labs/core` publication on npm's `next` tag. `.2` is already published. The next
-proposed candidate is `0.1.0-experimental.3`. This file remains a runbook, not a publishing
-workflow: a workflow capable of external publication must be reviewed in the separately approved
-release change.
+experimental `@vii-labs/core` publication on npm's `next` tag. `.2` is already published. The
+prepared candidate is `0.1.0-experimental.3`. This file remains a runbook. The RC workflow is
+reviewable in the RC pull request and must not be dispatched without a later owner publication
+decision.
 
 ## Current repository evidence
 
@@ -19,10 +20,12 @@ release change.
 | Dependency review | GitHub Dependency Review fails pull requests for high-severity dependency changes. | Pass on the release pull request. |
 | Repository policy | Governance validates branch names, Conventional Commit subjects, and forbidden attribution. | Pass on the release pull request. |
 | Build and consumer proof | `pnpm validate` includes tests, builds, and packed clean consumers. | Re-run from the intended release commit. |
-| Production dependency audit | `pnpm audit --prod --json` on 2026-12-28 reported 0 info, low, moderate, high, and critical findings across 470 production dependencies after [remediation](../release/PRODUCTION_DEPENDENCY_AUDIT_REMEDIATION.md). The website build now requires Node `>=22.23.4`. | Re-run immediately before publication and retain the result with the release record. |
-| Artifact boundary | Packed validation asserts allowed files and Core's exported manifest metadata. | Inspect the versioned candidate tarball before publication. |
+| Production dependency audit | RC `pnpm audit --prod --json` on 2026-12-28 reported 0 info, low, moderate, high, and critical findings across 466 production dependencies. The website build requires Node `>=22.23.4`. | Re-run immediately before publication and retain the result with the release record. |
+| Artifact boundary | Packed validation asserts allowed files and Core's exported manifest metadata. The local `.3` tarball is 29,904 bytes, 68 entries, SHA-256 `cc75e5bd926b060d9515b6ff4cfa938b7ae8c5d05d307e201ef8ff56ddd1677c`. | Re-inspect the versioned candidate tarball from the approved tag before publication. |
 | Registry preflight | The original `@vii` namespace is owned by an unrelated npm user; `@vii-labs` is owned by `vitalii.kas`. The `.2` package is published and `next` is the supported experimental channel. npm rejected removing `latest` with E400 while `.2` is the only version. | Confirm package ownership and dist-tags immediately before each future publication; users must install experimental versions through `@next`. |
-| Publisher toolchain | Local preflight used Node.js 22.17.0 and npm 10.9.2. Node meets the trusted-publishing minimum; npm does not. | Provision npm 11.5.1+ on the protected release runner and record the exact versions. |
+| Publisher toolchain | RC local inspection used Node.js 22.24.0 and npm 10.9.9. `publish-core.yml` now pins Node 22.23.4 and npm 11.15.0. | Keep Node `>=22.23.4` and npm `>=11.5.1` on the protected release runner and record the exact versions. |
+| Token authentication | The `.3` workflow no longer references `NPM_TOKEN` or `NODE_AUTH_TOKEN` secrets. The guard accepts only an unset `NODE_AUTH_TOKEN` or the `actions/setup-node` placeholder `XXXXX-XXXXX-XXXXX-XXXXX`, and fails on any other `NODE_AUTH_TOKEN` or any `NPM_TOKEN`. | Keep OIDC trusted publishing only. |
+| Tag provenance | The `.3` workflow checks out `refs/tags/v0.1.0-experimental.3` and fails if that commit is not on `origin/main`. | Re-run the ancestry check on the immutable tag. |
 
 The audit is a point-in-time registry result, not a claim that future dependency resolution is safe.
 It must never be fixed automatically as part of a release.
@@ -38,6 +41,9 @@ interactive 2FA. The `.2` staged bootstrap then failed because the package did n
 maintainer published the reviewed `.2` artifact locally with 2FA. The Environment is restricted to the
 `.2` tag and its bootstrap secret has been deleted. npm Trusted Publisher is configured for
 `publish-core.yml` with stage-only permission (`createStagedPackage`); the npm bootstrap token is revoked.
+The RC workflow now targets `.3`, but the GitHub Environment still permits only
+`v0.1.0-experimental.2` until the owner retargets it after RC merge. That environment change is
+outside this RC preparation.
 
 ## External maintainer setup
 

@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (RC preparation and local validation except the host-sensitive Form performance ceiling; independent review and owner merge pending)
 Branch: `release/core-0-1-0-experimental-3`
-PR: not opened
+PR: https://github.com/kas-labs/vii/pull/221
 
 ### Scope
 

@@ -423,16 +423,18 @@ Repository governance CI additionally checks branch naming and forbidden authors
 The public repository also runs CodeQL analysis for JavaScript/TypeScript and GitHub Actions workflows,
 plus Dependency Review on pull requests. Third-party review apps remain optional external integrations
 and are not part of the Vii runtime or repository-required toolchain. GitHub vulnerability alerts are
-enabled so the dependency graph can power Dependency Review. Development-only transitive resolutions
-pin `axios` to 1.18.0 and `brace-expansion` to 5.0.9 through pnpm overrides; runtime package
-dependencies and public Vii APIs are unaffected. The website's `svgo` dependency is overridden to
+enabled so the dependency graph can power Dependency Review. The website's `svgo` dependency is overridden to
 `css-select` 7.0.0 and `css-what` 8.1.0. `pnpm audit --prod --json` reports no known vulnerabilities
 after the Astro 7.5.3, Starlight 0.43.4, and Vue 3.5.48 upgrades. The root workspace `engines.node` field and contributor setup require Node
 `>=22.23.4`. Published `@vii-labs/core` still declares no `engines` field, and packed Vue and Form
 consumer pins remain unchanged. The `publish-core.yml` Node 22.17.0 pin must be raised before
 publication. Root `esbuild` 0.28.2 is a declared development dependency for Form's Angular test
-transform and bundle measurement. Remaining development-dependency advisories are tracked in
-`docs/security/DEVELOPMENT_DEPENDENCY_AUDIT_FOLLOW_UP.md`. See
+transform and bundle measurement. Development dependencies were remediated to Vite 8.2.6, Vitest
+4.1.12, Nx 24.1.1, ESLint 10.15.0, typescript-eslint 8.73.0, axios 1.22.0, zod 4.6.7, and Form's
+test-only happy-dom 21.0.4. The former `axios` and `brace-expansion` overrides are removed, and
+`nx>minimatch` is overridden to 11.0.28. `nx.json` sets `neverConnectToCloud` so Nx does not contact
+Nx Cloud. `pnpm audit --json` reports no known vulnerabilities. See
+`docs/security/DEVELOPMENT_DEPENDENCY_AUDIT_FOLLOW_UP.md` and
 `docs/release/PRODUCTION_DEPENDENCY_AUDIT_REMEDIATION.md`.
 
 ## Source-of-truth documents

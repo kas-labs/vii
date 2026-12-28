@@ -19,6 +19,9 @@ All comparative evaluations utilize exact pinned dependency versions:
 - **`ofetch`**: `1.4.1`
 - **`axios`**: `1.18.0`
 
+The recorded results use `axios@1.18.0`. The workspace now installs `axios@1.22.0` for security
+remediation, so a rerun of the harness measures that version.
+
 ---
 
 ## 2. Bundle Size Measurements (Browser Target, Production Minification)

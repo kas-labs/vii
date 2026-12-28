@@ -1173,7 +1173,7 @@ export function runReactApp() {
           "zone.js": zoneJsVersion,
         },
         devDependencies: {
-          "happy-dom": "20.0.10",
+          "happy-dom": "21.0.4",
         },
       },
       repositoryRoot,

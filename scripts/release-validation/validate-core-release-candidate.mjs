@@ -8,12 +8,14 @@ const SETUP_NODE_PLACEHOLDER = "XXXXX-XXXXX-XXXXX-XXXXX";
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "../..");
 const coreManifestPath = path.join(repositoryRoot, "packages/core/package.json");
+const coreReadmePath = path.join(repositoryRoot, "packages/core/README.md");
 const coreChangelogPath = path.join(repositoryRoot, "packages/core/CHANGELOG.md");
 const publishWorkflowPath = path.join(repositoryRoot, ".github/workflows/publish-core.yml");
 const formManifestPath = path.join(repositoryRoot, "packages/form/package.json");
 
 const coreManifest = JSON.parse(await readFile(coreManifestPath, "utf8"));
 const formManifest = JSON.parse(await readFile(formManifestPath, "utf8"));
+const coreReadme = await readFile(coreReadmePath, "utf8");
 const coreChangelog = await readFile(coreChangelogPath, "utf8");
 const publishWorkflow = await readFile(publishWorkflowPath, "utf8");
 
@@ -23,6 +25,18 @@ assert.deepEqual(coreManifest.publishConfig, { access: "public", tag: "next" });
 assert.ok(coreManifest.files.includes("CHANGELOG.md"));
 assert.match(coreChangelog, /## 0\.1\.0-experimental\.3/);
 assert.match(coreChangelog, /ESM is the supported module format/);
+assert.match(coreReadme, /pnpm add @vii-labs\/core@next/);
+assert.match(
+  coreReadme,
+  /createDiagnosticsChannel` is available from `@vii-labs\/core@0\.1\.0-experimental\.3`/,
+);
+for (const forbiddenReadmeFragment of ["on this branch", "not published", "release candidate"]) {
+  assert.equal(
+    coreReadme.toLowerCase().includes(forbiddenReadmeFragment),
+    false,
+    `Core README must not contain: ${forbiddenReadmeFragment}`,
+  );
+}
 assert.equal(formManifest.private, true);
 assert.equal(formManifest.version, "0.1.0-experimental.1");
 assert.equal(formManifest.peerDependencies?.["@vii-labs/core"], ">=0.1.0-experimental.2");

@@ -10,14 +10,9 @@ Install the experimental channel explicitly:
 pnpm add @vii-labs/core@next
 ```
 
-`@vii-labs/core@0.1.0-experimental.3` is the prepared release candidate on this branch. It is not
-published. Until an owner-approved publication moves the `next` tag, `@vii-labs/core@next` and the
-accidental `latest` tag still resolve to the published `0.1.0-experimental.2` artifact. That
-published `.2` package exports State, Computed, Batch, Scope, and `createDiagnostics`. It does not
-export `createDiagnosticsChannel`. The `.3` candidate exports that experimental factory.
-
-This package remains experimental. It is not a `latest` support promise. Users must not treat the
-accidental `latest` tag as a Stable release. Workspace evaluation can still use a packed tarball:
+`createDiagnosticsChannel` is available from `@vii-labs/core@0.1.0-experimental.3`. State, Computed,
+Batch, Scope, Diagnostics, and that factory remain experimental. The `latest` tag is not a Stable
+support promise. Workspace evaluation can still use a packed tarball:
 
 ```bash
 pnpm --filter @vii-labs/core pack --pack-destination ./artifacts

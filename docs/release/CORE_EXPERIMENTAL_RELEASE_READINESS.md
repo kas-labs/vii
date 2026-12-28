@@ -423,7 +423,9 @@ Local environment: Node `v22.24.0` for investigation and `v22.23.4` for `pnpm` s
 | `pnpm audit --prod --json` | PASS; 0 findings across 466 production dependencies |
 | `pnpm pack:check` | PASS, including packed Form + published `@vii-labs/core@0.1.0-experimental.2` |
 | `pnpm test:browser` | PASS 198/198 |
-| `pnpm nx performance form` | FAIL locally: `construct1000MaxMs` 111.137 ms, then 110.458 ms on rerun. Threshold remains 100 ms. This RC does not change Form runtime. Canonical evidence remains PR CI. |
+| `pnpm nx performance form` | FAIL locally: `construct1000MaxMs` 111.137 ms, then 110.458 ms on rerun. Threshold remains 100 ms. This RC does not change Form runtime. |
+| PR Validate [52381116038](https://github.com/kas-labs/vii/actions/runs/52381116038) | PASS, including Form performance 41/41 and `construct1000MaxMs` 26.159 ms |
+| PR CodeQL [52381116088](https://github.com/kas-labs/vii/actions/runs/52381116088) | PASS |
 | `pnpm --filter @vii/web build` | PASS; 25 pages |
 | `git diff --check` | PASS |
 

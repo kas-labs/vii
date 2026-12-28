@@ -39,7 +39,7 @@ PR: <number or not opened>
 
 ## 2026-12-28 21:38 CET | Core 0.1.0-experimental.3 RC preparation
 
-Status: completed (RC preparation and local validation except the host-sensitive Form performance ceiling; independent review and owner merge pending)
+Status: completed (RC preparation, local validation, and PR CI; independent review and owner merge pending)
 Branch: `release/core-0-1-0-experimental-3`
 PR: https://github.com/kas-labs/vii/pull/221
 
@@ -68,7 +68,9 @@ PR: https://github.com/kas-labs/vii/pull/221
 - `pnpm audit --prod --json`: PASS; 0 findings across 466 production dependencies.
 - `pnpm pack:check`: PASS.
 - `pnpm test:browser`: PASS 198/198.
-- `pnpm nx performance form`: FAIL locally; `construct1000MaxMs` 111.137 ms, then 110.458 ms on rerun. Threshold unchanged at 100 ms. This RC does not change Form runtime. Canonical evidence remains PR CI.
+- `pnpm nx performance form`: FAIL locally; `construct1000MaxMs` 111.137 ms, then 110.458 ms on rerun. Threshold unchanged at 100 ms. This RC does not change Form runtime.
+- PR Validate [52381116038](https://github.com/kas-labs/vii/actions/runs/52381116038): PASS, including Form performance 41/41 and `construct1000MaxMs` 26.159 ms.
+- PR CodeQL [52381116088](https://github.com/kas-labs/vii/actions/runs/52381116088), Governance, and Dependency Review: PASS.
 - `pnpm --filter @vii/web build`: PASS; 25 pages.
 - `git diff --check`: PASS.
 - Local `.3` tarball: 30,049 bytes, 68 entries, SHA-256 `6f3e2c05fa9b4b1be651df00bde1c666326b7e6a34e1f28040768e1740e0196f`.
@@ -84,7 +86,6 @@ PR: https://github.com/kas-labs/vii/pull/221
 ### Remaining / recovery
 
 - Independent review and owner merge of the RC PR.
-- PR CI must re-run Form performance; local host missed `construct1000MaxMs`.
 - Do not tag, dispatch `publish-core.yml`, stage, or publish.
 
 ## 2026-12-28 08:14 CET | Development dependency audit remediation

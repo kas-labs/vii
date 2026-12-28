@@ -384,8 +384,11 @@ Exact-head `main` `27f0539e3d8b868b5af23463896b3f9d2b2fb4bf` after PR #220:
 
 `publish-core.yml` and `scripts/release-validation/validate-core-release-candidate.mjs` now target
 `.3`. The workflow is OIDC-only, keeps `npm stage publish --tag next --provenance`, pins Node
-`22.23.4` and npm `11.15.0`, rejects token authentication, and fails if the tag commit is not on
-`main`.
+`22.23.4` and npm `11.15.0`, and fails if the tag commit is not on `main`. The token guard accepts
+only an unset `NODE_AUTH_TOKEN` or the `actions/setup-node` placeholder
+`XXXXX-XXXXX-XXXXX-XXXXX`, and fails on any other `NODE_AUTH_TOKEN` or any `NPM_TOKEN`. The
+release check executes that guard script and asserts the packed Core README has no branch-specific
+or pre-publication wording.
 
 ### Candidate tarball
 
@@ -394,11 +397,11 @@ Packed locally from the RC workspace after versioning:
 | Item | Value |
 | --- | --- |
 | File | `vii-labs-core-0.1.0-experimental.3.tgz` |
-| Size | 30,049 bytes packed; 118,360 bytes unpacked |
+| Size | 29,904 bytes packed; 117,954 bytes unpacked |
 | Entries | 68, matching the Core allowlist, including `LICENSE`, `CHANGELOG.md`, and `README.md` |
-| SHA-256 | `6f3e2c05fa9b4b1be651df00bde1c666326b7e6a34e1f28040768e1740e0196f` |
-| SHA-512 | `9c3c85edd0ca71deac53bd2a70435d442c7e4d3106e37a14a0d5714441a321fde6d4bedc94ef2b3b75e352168ca1ba25c7349779b0e0a66f2a1c0d47e13661a5` |
-| npm integrity | `sha512-nDyF7dDKcd6sU70qcENdRCx+TTEG43oUoNVxREGjIf3m1L7clO8rO3XjUhaMobolxzSXebDgpm8qHA1H4TZhpQ==` |
+| SHA-256 | `cc75e5bd926b060d9515b6ff4cfa938b7ae8c5d05d307e201ef8ff56ddd1677c` |
+| SHA-512 | `e659c184c5a2e996835c21d45888358f1a04caabe6775f8d610ad577073eecc5dd03f1dad682e31723a48bf4b046da3036c8f412df86180452c33d4c03485df8` |
+| npm integrity | `sha512-5lnBhMWi6ZaDXCHUWIg1jxoEyqvmd1+NYQrVdwc+7MXdA/Ha1oLjFyOki/SwRtowNsj0Et+GGARSwz1MA0hd+A==` |
 | Runtime exports | `ScopeDisposalError`, `batch`, `computed`, `createDiagnostics`, `createDiagnosticsChannel`, `createScope`, `state` |
 
 This digest is a local RC inspection result. Publication must re-pack and re-inspect from the

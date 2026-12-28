@@ -37,6 +37,46 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-28 22:38 CET | Core experimental.3 README and tarball record fix
+
+Status: completed (missing README and tarball records committed; independent review and owner merge pending)
+Branch: `release/core-0-1-0-experimental-3`
+PR: https://github.com/kas-labs/vii/pull/221
+
+### Scope
+
+- Commit the packed Core README fix that was missing from `60669ac`.
+- Assert the Core README no longer contains branch-specific or pre-publication wording.
+- Re-pack Core and record the real size, digests, and integrity.
+- Do not rewrite history. Do not change runtime code or Form. Do not merge, tag, dispatch, stage, or publish.
+
+### Changes
+
+- `packages/core/README.md` now tells users to install `@vii-labs/core@next`, notes that `createDiagnosticsChannel` is available from `0.1.0-experimental.3`, keeps the APIs experimental, and states that `latest` is not a Stable promise.
+- `scripts/release-validation/validate-core-release-candidate.mjs` asserts the Core README does not contain `on this branch`, `not published`, or `release candidate`.
+- Updated the release readiness record, security record, and this Duty Watch entry with the re-packed tarball evidence.
+- Left the empty commits `3571f42` and `60669ac` in history.
+
+### Validation
+
+- `pnpm validate`: PASS; Core 94/94, Form 542/542.
+- `pnpm release:core:check`: PASS, including the Core README wording assertions.
+- `pnpm audit --prod --json`: PASS; 0 findings across 466 production dependencies.
+- `pnpm pack:check`: PASS, including packed Form + published `@vii-labs/core@0.1.0-experimental.2`.
+- `git diff --check`: PASS.
+- Local `.3` tarball: 29,904 bytes packed, 117,954 bytes unpacked, 68 entries, SHA-256 `cc75e5bd926b060d9515b6ff4cfa938b7ae8c5d05d307e201ef8ff56ddd1677c`, integrity `sha512-5lnBhMWi6ZaDXCHUWIg1jxoEyqvmd1+NYQrVdwc+7MXdA/Ha1oLjFyOki/SwRtowNsj0Et+GGARSwz1MA0hd+A==`.
+- The README inside that tarball matches the new publication-status-independent text.
+
+### Architecture / compatibility
+
+- No runtime or Form changes.
+- Packed README is valid both before and after `.3` publication.
+
+### Remaining / recovery
+
+- Independent review and owner merge of the RC PR.
+- Do not tag, dispatch `publish-core.yml`, stage, or publish.
+
 ## 2026-12-28 21:38 CET | Core 0.1.0-experimental.3 RC preparation
 
 Status: completed (RC preparation, local validation, and PR CI; independent review and owner merge pending)

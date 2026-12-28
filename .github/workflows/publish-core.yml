@@ -62,7 +62,9 @@ jobs:
 
       - name: Reject token authentication
         run: |
-          if [ -n "${NODE_AUTH_TOKEN:-}" ] || [ -n "${NPM_TOKEN:-}" ]; then
+          # actions/setup-node exports this placeholder when registry-url is set
+          # and no token is provided. Accept only that placeholder or an unset value.
+          if [ -n "${NPM_TOKEN:-}" ] || [ "${NODE_AUTH_TOKEN:-XXXXX-XXXXX-XXXXX-XXXXX}" != "XXXXX-XXXXX-XXXXX-XXXXX" ]; then
             echo "Token authentication is forbidden; use OIDC trusted publishing only."
             exit 1
           fi

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+const SETUP_NODE_PLACEHOLDER = "XXXXX-XXXXX-XXXXX-XXXXX";
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "../..");
 const coreManifestPath = path.join(repositoryRoot, "packages/core/package.json");
@@ -78,6 +80,28 @@ assert.ok(
   `npm ${npmVersionMatch[1]} is below 11.5.1`,
 );
 
+const tokenGuardScript = extractTokenGuardScript(publishWorkflow);
+assertTokenGuard(tokenGuardScript, {}, 0, "unset token environment");
+assertTokenGuard(
+  tokenGuardScript,
+  { NODE_AUTH_TOKEN: SETUP_NODE_PLACEHOLDER },
+  0,
+  "setup-node placeholder NODE_AUTH_TOKEN",
+);
+assertTokenGuard(
+  tokenGuardScript,
+  { NODE_AUTH_TOKEN: "npm_realLookingTokenValue0001" },
+  1,
+  "real-looking NODE_AUTH_TOKEN",
+);
+assertTokenGuard(tokenGuardScript, { NPM_TOKEN: "npm_anyTokenValue0001" }, 1, "NPM_TOKEN");
+assertTokenGuard(
+  tokenGuardScript,
+  { NODE_AUTH_TOKEN: SETUP_NODE_PLACEHOLDER, NPM_TOKEN: "npm_anyTokenValue0001" },
+  1,
+  "placeholder NODE_AUTH_TOKEN with NPM_TOKEN",
+);
+
 console.log("Core experimental release candidate configuration validated.");
 
 function compareSemver(left, right) {
@@ -89,4 +113,32 @@ function compareSemver(left, right) {
     }
   }
   return 0;
+}
+
+function extractTokenGuardScript(workflow) {
+  const match = workflow.match(
+    /- name: Reject token authentication\n\s+run: \|\n((?:[ ]{10}.*\n)+)/,
+  );
+  assert.ok(match, "workflow must contain the Reject token authentication shell script");
+  return match[1]
+    .split("\n")
+    .map((line) => line.replace(/^ {10}/, ""))
+    .join("\n")
+    .trim();
+}
+
+function assertTokenGuard(script, extraEnv, expectedStatus, label) {
+  const env = { ...process.env };
+  delete env.NODE_AUTH_TOKEN;
+  delete env.NPM_TOKEN;
+  Object.assign(env, extraEnv);
+  const result = spawnSync("bash", ["-c", script], {
+    encoding: "utf8",
+    env,
+  });
+  assert.equal(
+    result.status,
+    expectedStatus,
+    `${label}: expected exit ${expectedStatus}, got ${result.status}; stderr=${result.stderr}`,
+  );
 }

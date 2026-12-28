@@ -37,6 +37,54 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-28 08:14 CET | Development dependency audit remediation
+
+Status: completed (implementation and local validation; independent review and owner merge pending)
+Branch: `security/dev-audit-remediation`
+PR: https://github.com/kas-labs/vii/pull/220
+
+### Scope
+
+- Verify PR #219 merge and exact-head `main` CI.
+- Remediate the 52 development-dependency findings recorded in `docs/security/DEVELOPMENT_DEPENDENCY_AUDIT_FOLLOW_UP.md`.
+- Keep the production audit at zero findings. Do not suppress advisories, change performance budgets, release versions, or publication workflows, publish, tag, or merge.
+- Keep `@vii-labs/form` private.
+
+### Changes
+
+- Upgraded Vite 8.2.6, Vitest 4.1.12, Nx 24.1.1, ESLint 10.15.0, typescript-eslint 8.73.0, axios 1.22.0, zod 4.6.7, and Form's test-only happy-dom 21.0.4.
+- Refreshed stale in-range transitive resolutions and removed the outdated `axios` and `brace-expansion` overrides. Added an `nx>minimatch` 11.0.28 override.
+- Set `neverConnectToCloud` in `nx.json` and kept full Nx task output with `--outputStyle=static`.
+- Updated the remediation record, `PROJECT_STATE.md`, and the research benchmark version labels.
+
+### Validation
+
+- PR #219 merged: yes. Merge commit `c99d24000f40b52d1904a0d2c554e96bf27b1a35` at 2026-12-28 03:52 CET.
+- Exact-head `main` Validate [52212676153](https://github.com/kas-labs/vii/actions/runs/52212676153) and CodeQL [52212676131](https://github.com/kas-labs/vii/actions/runs/52212676131): PASS.
+- `pnpm audit --json`: FAIL 52 findings before; PASS 0 findings after.
+- `pnpm audit --prod --json`: PASS 0 findings before and after.
+- `pnpm install --frozen-lockfile`: PASS.
+- `pnpm validate`: PASS; Core 94/94, Form 542/542.
+- `pnpm pack:check`: PASS, including packed Form + published `@vii-labs/core@0.1.0-experimental.2`.
+- `pnpm test:browser`: PASS 198/198.
+- `pnpm nx performance form`: PASS 41/41; `construct1000MaxMs` 28.308 ms.
+- `pnpm --filter @vii/web build`: PASS; 25 pages.
+- `pnpm changeset status`: PASS; no packages to bump.
+- `git diff --check`: PASS.
+- PR CI: pending.
+
+### Architecture / compatibility
+
+- Public APIs, peer ranges, release versions, and supported consumer versions are unchanged.
+- Nx 24 is a major development-tool upgrade. `neverConnectToCloud` prevents Nx from contacting `cloud.nx.app`.
+- Form remains private.
+
+### Remaining / recovery
+
+- Independent review and owner merge.
+- The later Core RC task must raise the `publish-core.yml` Node version.
+- Do not merge or publish from this handoff.
+
 ## 2026-12-28 03:24 CET | Production audit review follow-up
 
 Status: completed (review fixes and local validation; independent review and owner merge pending)

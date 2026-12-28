@@ -132,8 +132,8 @@ Local environment: Node `v22.24.0`, pnpm `10.12.4`, clean `pnpm install --frozen
    production audit would still fail.
 3. **SVGO overrides.** The overrides exceed SVGO's declared ranges. Remove them once SVGO depends on
    the patched majors.
-4. **Development dependencies.** Remaining development-dependency findings are recorded as a separate
-   follow-up in
+4. **Development dependencies.** The development-dependency findings left by this change were
+   remediated separately in
    [`DEVELOPMENT_DEPENDENCY_AUDIT_FOLLOW_UP.md`](../security/DEVELOPMENT_DEPENDENCY_AUDIT_FOLLOW_UP.md).
    They are outside the production audit gate.
 5. **Packed Vue consumers.** The disposable packed-consumer checks still install Vue 3.5.41 and

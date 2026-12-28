@@ -180,7 +180,7 @@ All planned research slices have been completed and verified under `research/sch
 ### Pinned Competitors & Environment
 - **Node.js**: `v22.17.0` | **V8**: `12.4` | **Architecture**: `darwin-arm64` (Apple Silicon)
 - **Handwritten Baseline**: Plain conditional JavaScript validator (`check()`)
-- **Zod 4**: `zod@4.4.3` (Pinned)
+- **Zod 4**: `zod@4.4.3` (Pinned for the recorded results; the workspace now installs `zod@4.6.7` for security remediation)
 - **Valibot**: `valibot@1.4.2` (Pinned)
 - **ArkType**: `arktype@2.2.3` (Pinned)
 - **TypeBox**: `@sinclair/typebox@0.34.52` (`TypeCompiler.Compile` JIT)

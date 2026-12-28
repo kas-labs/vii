@@ -80,7 +80,7 @@
     "@types/react-dom": "19.2.3",
     "@types/react-test-renderer": "19.0.0",
     "@vii-labs/core": "workspace:*",
-    "happy-dom": "^20.14.5",
+    "happy-dom": "^21.0.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-test-renderer": "19.2.8",

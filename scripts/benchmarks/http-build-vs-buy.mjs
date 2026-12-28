@@ -7,7 +7,7 @@
  * 3. Vii HTTP research prototype
  * 4. ky@1.7.5
  * 5. ofetch@1.4.1
- * 6. axios@1.18.0
+ * 6. axios@1.22.0
  */
 
 import { Buffer } from "node:buffer";
@@ -475,7 +475,7 @@ async function main() {
     `OS/Platform: ${platform()} ${release()} (${arch()}), CPU: ${cpus()[0]?.model || "unknown"}`,
   );
   console.log(
-    `Node.js: ${process.version}, Pinned Competitors: ky@1.7.5, ofetch@1.4.1, axios@1.18.0\n`,
+    `Node.js: ${process.version}, Pinned Competitors: ky@1.7.5, ofetch@1.4.1, axios@1.22.0\n`,
   );
 
   console.log("1. Measuring Bundle Sizes...");

@@ -8,7 +8,7 @@ import { v } from "./index.js";
 
 // Pinned Competitor Versions:
 // - Handwritten Baseline: Pure conditional JavaScript function
-// - Zod 4: zod@4.4.3
+// - Zod 4: zod@4.6.7
 // - Valibot: valibot@1.4.2
 // - ArkType: arktype@2.2.3
 // - TypeBox (Compiled): @sinclair/typebox@0.34.52 (TypeCompiler.Compile)

@@ -12,6 +12,6 @@
   "dependencies": {
     "@vii-labs/core": "workspace:*",
     "@vii-labs/vue": "workspace:*",
-    "vue": "3.5.41"
+    "vue": "3.5.48"
   }
 }

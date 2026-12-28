@@ -97,7 +97,7 @@ A reviewer separate from the implementing agent checks both code and tests. The 
 
 ## Quality requirements
 
-The repository uses pnpm. Enable Corepack or install pnpm 10.12.4, then run:
+The repository uses pnpm. Use Node.js 22.23.4 or newer and pnpm 10.12.4 or newer. The Node.js floor matches the website's Astro requirement and the root `engines` field. Enable Corepack or install pnpm 10.12.4, then run:
 
 ```bash
 pnpm install --frozen-lockfile

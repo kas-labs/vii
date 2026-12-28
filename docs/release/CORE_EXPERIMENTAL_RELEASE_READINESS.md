@@ -12,7 +12,7 @@ Recommended next experimental version: `0.1.0-experimental.3`.
 | Gate | Verdict | Reason |
 | --- | --- | --- |
 | Core Release Candidate preparation | **GO** | Workspace Core exports `createDiagnosticsChannel`, exact-head `main` Validate and CodeQL succeeded, packed ESM/TypeScript consumers pass, and Form compatibility against published `.2` still passes. The RC preparation change must resolve the blockers in §9. |
-| Core publication | **NO-GO** | Version, changelog, Changeset, `publish-core.yml`, `release:core:check`, and the protected environment still target `.2`. The workflow's production audit currently fails. Owner publication approval is absent. |
+| Core publication | **NO-GO** | Version, changelog, Changeset, `publish-core.yml`, `release:core:check`, and the protected environment still target `.2`. The workflow's production audit failed at this baseline; after [remediation](./PRODUCTION_DEPENDENCY_AUDIT_REMEDIATION.md) the workflow's Node 22.17.0 pin is too old for the website build. Owner publication approval is absent. |
 | Form publication | **NO-GO** | `@vii-labs/form` remains private and unpublished. Published Core still lacks the factory. |
 
 This audit is the preparation record. Independent review and owner merge of the documentation PR
@@ -180,8 +180,8 @@ runs (`.0`, `.1`, `.2`) failed.
 | Git ref | `refs/tags/v0.1.0-experimental.2` | must use the approved next tag and verify it is on `main` |
 | Environment | `npm-publish`; one required reviewer `vitala89`, self-review allowed; only tag `v0.1.0-experimental.2` permitted | keep protected; replace the allowed tag with `v0.1.0-experimental.3` |
 | Permissions | `contents: read`, `id-token: write` | keep |
-| Toolchain | Node 22.17.0, npm 11.15.0 | keep at or above the staged-publishing minimums (npm 11.15.0, Node 22.14.0) |
-| Dependency audit | `pnpm audit --prod --json` over the whole workspace | currently fails and would stop the workflow; resolve before publication |
+| Toolchain | Node 22.17.0, npm 11.15.0 | keep at or above the staged-publishing minimums (npm 11.15.0, Node 22.14.0) and raise Node to at least 22.23.4 for the website build |
+| Dependency audit | `pnpm audit --prod --json` over the whole workspace | remediated in [`PRODUCTION_DEPENDENCY_AUDIT_REMEDIATION.md`](./PRODUCTION_DEPENDENCY_AUDIT_REMEDIATION.md); re-run before publication |
 | Dist-tag | `--tag next` | keep; do not pass `latest` |
 | Stage-only | `npm stage publish` | keep |
 | Provenance | `--provenance` | keep and verify the attestation after approval |
@@ -240,7 +240,7 @@ sequenceDiagram
    stays in place. RFC 0025 raises that peer in the later Form release PR.
 5. Update `publish-core.yml` and `scripts/release-validation/validate-core-release-candidate.mjs`
    for `.3`. Remove `NODE_AUTH_TOKEN`, keep `--tag next`, and fail if the tag commit is not on `main`.
-6. Resolve the production dependency audit failure in a separately reviewed dependency change.
+6. Resolve the production dependency audit failure in a separately reviewed dependency change, and raise the workflow Node version to at least 22.23.4.
 7. Update the Core README and website acquisition text for `.3`.
 8. Re-run validation, inspect the `.3` tarball, and record its digest.
 9. After independent review and owner merge, the owner retargets `npm-publish` to the `.3` tag and
@@ -339,7 +339,7 @@ These block publication, not RC preparation:
 2. No pending Core Changeset covers the post-`.2` fixes and `createDiagnosticsChannel`.
 3. `publish-core.yml` is hardcoded to `.2` and still references `NPM_TOKEN`.
 4. `scripts/release-validation/validate-core-release-candidate.mjs` asserts the `.2` contract.
-5. `pnpm audit --prod --json` fails, so the current workflow would stop before staging.
+5. `pnpm audit --prod --json` failed at this baseline. [`PRODUCTION_DEPENDENCY_AUDIT_REMEDIATION.md`](./PRODUCTION_DEPENDENCY_AUDIT_REMEDIATION.md) resolves it, but the upgraded website requires Node `>=22.23.4`, so `publish-core.yml` must raise its Node 22.17.0 pin.
 6. `npm-publish` permits only `v0.1.0-experimental.2`. Trusted Publisher settings must be reconfirmed.
 7. Changesets would raise the Form peer to `.3`; the RC PR must keep it at `.2`.
 8. Explicit owner approval for tag, staging, and npm 2FA is absent.

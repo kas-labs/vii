@@ -25,6 +25,10 @@ The following are intentionally deferred:
 - Cloudflare production configuration and DNS connection;
 - analytics.
 
+## Toolchain
+
+Website development and builds require Node.js 22.23.4 or newer, matching Astro 7.5.3 and the root workspace `engines` field. Install workspace dependencies from the repository root with `pnpm install --frozen-lockfile`.
+
 ## Commands
 
 From the repository root:

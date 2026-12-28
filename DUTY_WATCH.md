@@ -37,6 +37,101 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-28 03:24 CET | Production audit review follow-up
+
+Status: completed (review fixes and local validation; independent review and owner merge pending)
+Branch: `security/prod-audit-remediation`
+PR: https://github.com/kas-labs/vii/pull/219
+
+### Scope
+
+- Address the PR #219 review request: align the root Node.js engine and contributor/website setup docs with Astro's minimum, preserve published Core and Form consumer contracts, and record remaining development-dependency findings as a separate follow-up.
+- Keep the production audit at zero findings.
+- Do not modify `publish-core.yml`, merge, or publish.
+
+### Changes
+
+- Raised root `engines.node` from `>=22.0.0` to `>=22.23.4`.
+- Documented that floor in `CONTRIBUTING.md`, `apps/web/README.md`, and `docs/website/API_REFERENCE_GENERATION.md`.
+- Added `docs/security/DEVELOPMENT_DEPENDENCY_AUDIT_FOLLOW_UP.md` for the remaining development-dependency findings.
+- Left `@vii-labs/core` without an `engines` field, Form peers unchanged, and packed Vue consumer pins at 3.5.41 and 3.3.13.
+
+### Validation
+
+- `pnpm install --frozen-lockfile`: PASS.
+- `pnpm audit --prod`: PASS; no known vulnerabilities found.
+- `pnpm audit --json`: FAIL; metadata reports 3 critical, 24 high, 24 moderate, and 1 low finding.
+- `pnpm format:check`: PASS.
+- `pnpm --filter @vii/web build`: PASS; 25 pages.
+- `pnpm validate`: PASS, including packed Form + published `@vii-labs/core@0.1.0-experimental.2`.
+- `pnpm test:browser`: PASS 198/198.
+- `git diff --check`: PASS.
+- PR CI for this follow-up commit: pending.
+
+### Architecture / compatibility
+
+- Published Core package metadata is unchanged and still declares no Node engine.
+- Form remains private. Form Core peer remains `>=0.1.0-experimental.2`.
+- Root engine floor applies to repository development and the website build. It is not a published Core consumer contract.
+
+### Remaining / recovery
+
+- Independent review and owner merge of https://github.com/kas-labs/vii/pull/219.
+- Development-dependency remediation remains a separate security follow-up.
+- The later Core RC task must raise the `publish-core.yml` Node version.
+- Do not merge or publish from this handoff.
+
+## 2026-12-28 00:54 CET | Production dependency audit remediation
+
+Status: completed (implementation and local validation; independent review and owner merge pending)
+Branch: `security/prod-audit-remediation`
+PR: https://github.com/kas-labs/vii/pull/219
+
+### Scope
+
+- Verify PR #218 merge and exact-head `main` Validate and CodeQL.
+- Reproduce `pnpm audit --prod --json` and remediate production findings without suppressing advisories or excluding workspace packages.
+- Keep Core and Form versions unchanged. Do not consume Changesets, tag, publish, or modify `publish-core.yml` or performance budgets.
+- Keep `@vii-labs/form` private.
+
+### Changes
+
+- Upgraded `@vii/web` from Astro 7.2.9 / Starlight 0.41.10 to Astro 7.5.3 / Starlight 0.43.4.
+- Upgraded workspace Vue pins in `fixtures/vue`, `packages/vue`, and `packages/form` from 3.5.41 to 3.5.48.
+- Refreshed in-range transitive resolutions on the website production graph.
+- Added `svgo>css-select` 7.0.0 and `svgo>css-what` 8.1.0 overrides because `svgo@4.1.0` still declares unpatched majors.
+- Declared root development dependency `esbuild@0.28.2`, previously supplied by Astro 7.2.9 and required by Form's Angular test transform and bundle measurement.
+- Added `docs/release/PRODUCTION_DEPENDENCY_AUDIT_REMEDIATION.md` and updated release-readiness, release-security, and `PROJECT_STATE.md` records.
+
+### Validation
+
+- PR #218 merged: yes. Merge commit `68dc45036ef2df63a91d64806621d8893151ea95` at 2026-12-28 00:29 CET.
+- Exact-head `main` Validate [52188290541](https://github.com/kas-labs/vii/actions/runs/52188290541): PASS.
+- Exact-head `main` CodeQL [52188290547](https://github.com/kas-labs/vii/actions/runs/52188290547): PASS.
+- Baseline `pnpm audit --prod --json`: FAIL; 57 findings (1 critical, 21 high, 28 moderate, 7 low) across 508 production dependencies.
+- Remediated `pnpm audit --prod --json`: PASS; 0 findings across 470 production dependencies.
+- Local checks ran from a clean `pnpm install --frozen-lockfile` on Node `v22.24.0`.
+- `pnpm validate`: PASS, including the 25-page website build, Vue adapter 9/9, Vue fixture 1/1, Form 542/542, packed Vue consumers, and packed Form + published `@vii-labs/core@0.1.0-experimental.2`.
+- `pnpm test:browser`: PASS 198/198.
+- `pnpm nx performance form`: PASS 41/41; `construct1000MaxMs` 25.856 ms.
+- SVGO override comparison: 754 fixture comparisons matched the unoverridden dependencies.
+- Website build on Node 22.17.0: FAIL; Astro 7.5.3 requires Node `>=22.23.4`.
+- Full `pnpm audit --json`: FAIL; 52 development-dependency findings remain.
+- `git diff --check`: PASS.
+- PR Validate, CodeQL, delivery-policy, and Dependency Review: pending on https://github.com/kas-labs/vii/pull/219.
+
+### Architecture / compatibility
+
+- Public Core and Form APIs unchanged. Core remains free of runtime dependencies. Form remains private at `0.1.0-experimental.1`.
+- Packed Vue consumer evidence remains Vue 3.5.41 and 3.3.13. Workspace Vue tests now run against Vue 3.5.48.
+- The website build now requires Node `>=22.23.4`.
+
+### Remaining / recovery
+
+- Independent review and owner merge of https://github.com/kas-labs/vii/pull/219.
+- The later RC change must raise the `publish-core.yml` Node version to at least 22.23.4 and re-run `pnpm audit --prod --json`.
+- Do not prepare Core `0.1.0-experimental.3`, consume Changesets, or publish from this handoff.
+
 ## 2026-12-28 00:18 CET | Core experimental release-readiness audit
 
 Status: completed (audit and documentation; independent review and owner merge pending)

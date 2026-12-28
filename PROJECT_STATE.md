@@ -427,10 +427,12 @@ enabled so the dependency graph can power Dependency Review. Development-only tr
 pin `axios` to 1.18.0 and `brace-expansion` to 5.0.9 through pnpm overrides; runtime package
 dependencies and public Vii APIs are unaffected. The website's `svgo` dependency is overridden to
 `css-select` 7.0.0 and `css-what` 8.1.0. `pnpm audit --prod --json` reports no known vulnerabilities
-after the Astro 7.5.3, Starlight 0.43.4, and Vue 3.5.48 upgrades. The website build requires Node
-`>=22.23.4`, so the `publish-core.yml` Node 22.17.0 pin must be raised before publication. Root
-`esbuild` 0.28.2 is a declared development dependency for Form's Angular test transform and bundle
-measurement. Development-only advisories remain. See
+after the Astro 7.5.3, Starlight 0.43.4, and Vue 3.5.48 upgrades. The root workspace `engines.node` field and contributor setup require Node
+`>=22.23.4`. Published `@vii-labs/core` still declares no `engines` field, and packed Vue and Form
+consumer pins remain unchanged. The `publish-core.yml` Node 22.17.0 pin must be raised before
+publication. Root `esbuild` 0.28.2 is a declared development dependency for Form's Angular test
+transform and bundle measurement. Remaining development-dependency advisories are tracked in
+`docs/security/DEVELOPMENT_DEPENDENCY_AUDIT_FOLLOW_UP.md`. See
 `docs/release/PRODUCTION_DEPENDENCY_AUDIT_REMEDIATION.md`.
 
 ## Source-of-truth documents

@@ -132,9 +132,10 @@ Local environment: Node `v22.24.0`, pnpm `10.12.4`, clean `pnpm install --frozen
    production audit would still fail.
 3. **SVGO overrides.** The overrides exceed SVGO's declared ranges. Remove them once SVGO depends on
    the patched majors.
-4. **Development dependencies.** `pnpm audit --json` still reports 52 findings (3 critical, 24 high,
-   24 moderate, 1 low) in development dependencies, including root `vite@8.2.1`, `cross-spawn`,
-   `shell-quote`, `axios@1.18.0`, and `brace-expansion@5.0.9`. These need a separate change.
+4. **Development dependencies.** Remaining development-dependency findings are recorded as a separate
+   follow-up in
+   [`DEVELOPMENT_DEPENDENCY_AUDIT_FOLLOW_UP.md`](../security/DEVELOPMENT_DEPENDENCY_AUDIT_FOLLOW_UP.md).
+   They are outside the production audit gate.
 5. **Packed Vue consumers.** The disposable packed-consumer checks still install Vue 3.5.41 and
    3.3.13. They are outside the workspace lockfile and keep the recorded compatibility matrix.
 6. **Point-in-time result.** Re-run `pnpm audit --prod --json` immediately before any publication.

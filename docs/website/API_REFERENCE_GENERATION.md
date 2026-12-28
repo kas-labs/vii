@@ -28,7 +28,7 @@ Pinned D11b toolchain:
 - `typedoc` 0.28.20
 - `typedoc-plugin-markdown` 4.12.0
 - TypeScript 6.0.2 from the workspace
-- Node.js 22+ from repository engines
+- Node.js 22.23.4 or newer from repository engines
 
 TypeDoc 0.28.20 supports TypeScript 6.0. The Markdown plugin 4.12.x targets TypeDoc 0.28.x.
 

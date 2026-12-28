@@ -37,6 +37,50 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-28 03:24 CET | Production audit review follow-up
+
+Status: completed (review fixes and local validation; independent review and owner merge pending)
+Branch: `security/prod-audit-remediation`
+PR: https://github.com/kas-labs/vii/pull/219
+
+### Scope
+
+- Address the PR #219 review request: align the root Node.js engine and contributor/website setup docs with Astro's minimum, preserve published Core and Form consumer contracts, and record remaining development-dependency findings as a separate follow-up.
+- Keep the production audit at zero findings.
+- Do not modify `publish-core.yml`, merge, or publish.
+
+### Changes
+
+- Raised root `engines.node` from `>=22.0.0` to `>=22.23.4`.
+- Documented that floor in `CONTRIBUTING.md`, `apps/web/README.md`, and `docs/website/API_REFERENCE_GENERATION.md`.
+- Added `docs/security/DEVELOPMENT_DEPENDENCY_AUDIT_FOLLOW_UP.md` for the remaining development-dependency findings.
+- Left `@vii-labs/core` without an `engines` field, Form peers unchanged, and packed Vue consumer pins at 3.5.41 and 3.3.13.
+
+### Validation
+
+- `pnpm install --frozen-lockfile`: PASS.
+- `pnpm audit --prod`: PASS; no known vulnerabilities found.
+- `pnpm audit --json`: FAIL; metadata reports 3 critical, 24 high, 24 moderate, and 1 low finding.
+- `pnpm format:check`: PASS.
+- `pnpm --filter @vii/web build`: PASS; 25 pages.
+- `pnpm validate`: PASS, including packed Form + published `@vii-labs/core@0.1.0-experimental.2`.
+- `pnpm test:browser`: PASS 198/198.
+- `git diff --check`: PASS.
+- PR CI for this follow-up commit: pending.
+
+### Architecture / compatibility
+
+- Published Core package metadata is unchanged and still declares no Node engine.
+- Form remains private. Form Core peer remains `>=0.1.0-experimental.2`.
+- Root engine floor applies to repository development and the website build. It is not a published Core consumer contract.
+
+### Remaining / recovery
+
+- Independent review and owner merge of https://github.com/kas-labs/vii/pull/219.
+- Development-dependency remediation remains a separate security follow-up.
+- The later Core RC task must raise the `publish-core.yml` Node version.
+- Do not merge or publish from this handoff.
+
 ## 2026-12-28 00:54 CET | Production dependency audit remediation
 
 Status: completed (implementation and local validation; independent review and owner merge pending)

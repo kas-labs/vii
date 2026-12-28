@@ -1,6 +1,6 @@
 # Experimental Core Release Decision
 
-Status: `.2` is published; the next experimental candidate is audit-only until a separate RC and publication approval.
+Status: `.2` is published. `0.1.0-experimental.3` is a prepared RC pending independent review and owner merge. Publication is not authorized.
 
 ## Decision
 
@@ -9,8 +9,8 @@ on npm's `next` channel. It replaced the unpublishable `@vii/core` candidate aft
 `@vii` is not project-owned. It is experimental and is not a production-support promise. An accidental
 `latest` tag currently also points at `.2`; future candidates must not intentionally update `latest`.
 
-The next experimental candidate proposed by `docs/release/CORE_EXPERIMENTAL_RELEASE_READINESS.md`
-is `0.1.0-experimental.3`. That proposal does not authorize versioning or publication.
+The prepared experimental candidate is `0.1.0-experimental.3`. RC preparation does not authorize
+tag creation or publication.
 
 React, Angular, Vue, and CLI Core remain private workspace packages for this release candidate.
 They need their own consumer, compatibility, and release decisions.
@@ -32,15 +32,15 @@ They need their own consumer, compatibility, and release decisions.
 
 ## Release preparation record
 
-The `.2` Changeset was applied for the first experimental publication. No pending Core Changeset
-currently covers the post-`.2` fixes or `createDiagnosticsChannel`. A later RC preparation change
-must add that Changeset, keep experimental prerelease mode, and must not apply a stable `0.1.0`
-release. npm distribution remains the separately configured `next` tag. Changeset application,
-generated changelog changes, tag creation, and publication remain protected release actions.
+The `.2` Changeset was applied for the first experimental publication. The `.3` RC applied a
+`minor` Core Changeset covering the post-`.2` fixes, `createDiagnosticsChannel`, migration notes,
+and the ESM support statement. Experimental prerelease mode remains. This is not a stable `0.1.0`
+release. npm distribution remains the separately configured `next` tag. Tag creation and
+publication remain protected release actions.
 
 The first candidate used the one-time bootstrap exception in
-`CORE_EXPERIMENTAL_RELEASE_SECURITY.md`. The next candidate must use OIDC Trusted Publishing and
-staged approval. This audit does not modify the publication workflow.
+`CORE_EXPERIMENTAL_RELEASE_SECURITY.md`. The `.3` workflow uses OIDC Trusted Publishing and
+staged approval. Dispatching that workflow still requires a later owner publication decision.
 
 ## Non-goals
 

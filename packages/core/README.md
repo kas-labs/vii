@@ -4,24 +4,24 @@ Experimental runtime-neutral State, Scope, and bounded diagnostics primitives fo
 
 ## Experimental release status
 
-`@vii-labs/core@0.1.0-experimental.2` is published on npm. Install the experimental channel
-explicitly:
+Install the experimental channel explicitly:
 
 ```bash
 pnpm add @vii-labs/core@next
 ```
 
-`next` and an accidental `latest` tag both currently resolve to `0.1.0-experimental.2`. That
-published artifact exports State, Computed, Batch, Scope, and `createDiagnostics`. It does not
-export `createDiagnosticsChannel`. Workspace Core on `main` does export that experimental factory.
-The next experimental candidate is proposed as `0.1.0-experimental.3` and is not published.
+`@vii-labs/core@0.1.0-experimental.3` is the prepared release candidate on this branch. It is not
+published. Until an owner-approved publication moves the `next` tag, `@vii-labs/core@next` and the
+accidental `latest` tag still resolve to the published `0.1.0-experimental.2` artifact. That
+published `.2` package exports State, Computed, Batch, Scope, and `createDiagnostics`. It does not
+export `createDiagnosticsChannel`. The `.3` candidate exports that experimental factory.
 
 This package remains experimental. It is not a `latest` support promise. Users must not treat the
 accidental `latest` tag as a Stable release. Workspace evaluation can still use a packed tarball:
 
 ```bash
 pnpm --filter @vii-labs/core pack --pack-destination ./artifacts
-pnpm add ./artifacts/vii-labs-core-0.1.0-experimental.2.tgz
+pnpm add ./artifacts/vii-labs-core-0.1.0-experimental.3.tgz
 ```
 
 The public API and the `vii.trace` diagnostics protocol remain experimental and may change under

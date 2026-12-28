@@ -1,22 +1,23 @@
 # Core Experimental Release Readiness Audit
 
-Status: audit and documentation only. This record does not authorize versioning, Changeset
-consumption, tag creation, workflow changes, npm staging, or publication.
+Status: RC preparation record. The project owner authorized RC preparation on 2026-12-28.
+This record does not authorize tag creation, workflow dispatch, npm staging, publication,
+environment changes, Form publication, or merge.
 
-Baseline: `main` `a450b3a42364a63ee5e32af2b45313e9a8c3ce7d` after PR #217.
+RC baseline: `main` `27f0539e3d8b868b5af23463896b3f9d2b2fb4bf` after PR #220.
+Audit baseline: `main` `a450b3a42364a63ee5e32af2b45313e9a8c3ce7d` after PR #217.
 Published Core: `@vii-labs/core@0.1.0-experimental.2`.
-Recommended next experimental version: `0.1.0-experimental.3`.
+Prepared candidate: `0.1.0-experimental.3`.
 
 ## 1. Recommendation
 
 | Gate | Verdict | Reason |
 | --- | --- | --- |
-| Core Release Candidate preparation | **GO** | Workspace Core exports `createDiagnosticsChannel`, exact-head `main` Validate and CodeQL succeeded, packed ESM/TypeScript consumers pass, and Form compatibility against published `.2` still passes. The RC preparation change must resolve the blockers in §9. |
-| Core publication | **NO-GO** | Version, changelog, Changeset, `publish-core.yml`, `release:core:check`, and the protected environment still target `.2`. The workflow's production audit failed at this baseline; after [remediation](./PRODUCTION_DEPENDENCY_AUDIT_REMEDIATION.md) the workflow's Node 22.17.0 pin is too old for the website build. Owner publication approval is absent. |
-| Form publication | **NO-GO** | `@vii-labs/form` remains private and unpublished. Published Core still lacks the factory. |
+| Core Release Candidate preparation | **PREPARED, review pending** | Workspace Core is versioned `0.1.0-experimental.3`, the Core changeset is applied, the `.3` OIDC workflow and release check are in place, and Form remains private with the `.2` peer. Independent review and owner merge of the RC PR are still required. |
+| Core publication | **NO-GO** | `.3` is not tagged, staged, or published. `npm-publish` still permits only `v0.1.0-experimental.2`. Owner approval for tag, environment retarget, staging, and npm 2FA is absent. |
+| Form publication | **NO-GO** | `@vii-labs/form` remains private at `0.1.0-experimental.1`. Published Core still lacks the factory. |
 
-This audit is the preparation record. Independent review and owner merge of the documentation PR
-are required before any RC preparation change.
+The original audit remains in §§2–10. RC preparation evidence is recorded in §11.
 
 ## 2. Preflight evidence
 
@@ -353,3 +354,121 @@ These block publication, not RC preparation:
 - publishing Form
 - changing runtime behavior
 - merging this PR
+
+## 11. RC preparation record
+
+Owner decision 2026-12-28 authorized RC preparation only. Tag creation, workflow dispatch, npm
+staging or publication, npm or GitHub environment settings, Form publication, and merge remain
+unauthorized.
+
+### Preflight
+
+Exact-head `main` `27f0539e3d8b868b5af23463896b3f9d2b2fb4bf` after PR #220:
+
+- Validate [52351190673](https://github.com/kas-labs/vii/actions/runs/52351190673): PASS
+- CodeQL [52351190658](https://github.com/kas-labs/vii/actions/runs/52351190658): PASS
+- Local `pnpm validate` before RC changes: PASS
+
+### Versioning
+
+- Added a `minor` Core changeset covering the §3 changes, migration notes, and the ESM support
+  statement.
+- `pnpm version:packages` produced `@vii-labs/core@0.1.0-experimental.3`.
+- Changesets skipped private `@vii-labs/form`. `.changeset/preview-form-candidate.md` was not
+  consumed, deleted, or altered.
+- Changesets rewrote the Form peer to `>=0.1.0-experimental.3`. The RC restored
+  `>=0.1.0-experimental.2` so packed Form + published `.2` coverage stays in place.
+- Form remains private at `0.1.0-experimental.1`.
+
+### Workflow and release check
+
+`publish-core.yml` and `scripts/release-validation/validate-core-release-candidate.mjs` now target
+`.3`. The workflow is OIDC-only, keeps `npm stage publish --tag next --provenance`, pins Node
+`22.23.4` and npm `11.15.0`, rejects token authentication, and fails if the tag commit is not on
+`main`.
+
+### Candidate tarball
+
+Packed locally from the RC workspace after versioning:
+
+| Item | Value |
+| --- | --- |
+| File | `vii-labs-core-0.1.0-experimental.3.tgz` |
+| Size | 30,049 bytes packed; 118,360 bytes unpacked |
+| Entries | 68, matching the Core allowlist, including `LICENSE`, `CHANGELOG.md`, and `README.md` |
+| SHA-256 | `6f3e2c05fa9b4b1be651df00bde1c666326b7e6a34e1f28040768e1740e0196f` |
+| SHA-512 | `9c3c85edd0ca71deac53bd2a70435d442c7e4d3106e37a14a0d5714441a321fde6d4bedc94ef2b3b75e352168ca1ba25c7349779b0e0a66f2a1c0d47e13661a5` |
+| npm integrity | `sha512-nDyF7dDKcd6sU70qcENdRCx+TTEG43oUoNVxREGjIf3m1L7clO8rO3XjUhaMobolxzSXebDgpm8qHA1H4TZhpQ==` |
+| Runtime exports | `ScopeDisposalError`, `batch`, `computed`, `createDiagnostics`, `createDiagnosticsChannel`, `createScope`, `state` |
+
+This digest is a local RC inspection result. Publication must re-pack and re-inspect from the
+approved tag commit.
+
+### Subscription-disposal benchmark
+
+See §11.1. Recommendation: **accept** the regression for this experimental RC. Do not change
+runtime code without a separate owner decision.
+
+### RC validation
+
+Local environment: Node `v22.24.0` for investigation and `v22.23.4` for `pnpm` scripts, pnpm
+`10.12.4`.
+
+| Check | Result |
+| --- | --- |
+| Exact-head `main` Validate / CodeQL on `27f0539` | PASS |
+| Local `pnpm validate` before changes | PASS |
+| `pnpm validate` after RC changes | PASS; Core 94/94, Form 542/542; packed Form + published `.2` PASS |
+| `pnpm release:core:check` | PASS against the `.3` OIDC contract |
+| `pnpm audit --prod --json` | PASS; 0 findings across 466 production dependencies |
+| `pnpm pack:check` | PASS, including packed Form + published `@vii-labs/core@0.1.0-experimental.2` |
+| `pnpm test:browser` | PASS 198/198 |
+| `pnpm nx performance form` | FAIL locally: `construct1000MaxMs` 111.137 ms, then 110.458 ms on rerun. Threshold remains 100 ms. This RC does not change Form runtime. Canonical evidence remains PR CI. |
+| `pnpm --filter @vii/web build` | PASS; 25 pages |
+| `git diff --check` | PASS |
+
+### Remaining publication blockers
+
+1. Independent review and owner merge of the RC PR.
+2. Owner retarget of `npm-publish` to `v0.1.0-experimental.3` and reconfirmation of Trusted
+   Publisher stage-only settings.
+3. Owner tag, workflow dispatch, staged-package inspection, and npm 2FA.
+4. Form remains private.
+
+## 11.1 Subscription-disposal investigation
+
+The official `subscription-disposal` microbenchmark repeatedly creates one State subscription and
+immediately unsubscribes it, with no ambient Scope.
+
+Same-host isolated comparison, Node `v22.24.0`, 50,000 iterations, 9 repetitions:
+
+| Build | Median ops/s |
+| --- | ---: |
+| Published `@vii-labs/core@0.1.0-experimental.2` | 7,197,798 |
+| Workspace `0.1.0-experimental.3` | 3,127,998 |
+
+That reproduces the audit observation of about 6.7M to 3.1M ops/s.
+
+Cause:
+
+- `1323fea` changed notifier storage from an `Array` to a `Set` so unsubscribe is O(1) under
+  fan-out churn.
+- Isolated 1-element `Array.push`/`splice` measured about 7.4M–10.0M ops/s; `Set.add`/`delete`
+  measured about 3.9M–4.4M ops/s.
+- Default `SubscribeOptions = {}` allocation was not the cause.
+- `c3b1aff` added detach-handle bookkeeping so a self-unsubscribed resource leaves its owning
+  Scope immediately. That extra work is required for the leak fix.
+
+The same `.3` runtime is faster where the Set and detach changes matter:
+
+| Scenario | Published `.2` | Workspace `.3` |
+| --- | ---: | ---: |
+| Subscribe/unsubscribe with 100 live subscribers | 3,540,039 ops/s | 6,417,196 ops/s |
+| 1,000 scoped subscribe/unsubscribe cycles, then `scope.dispose()` | 1,843 ops/s | 3,273 ops/s |
+
+`.2` retained self-unsubscribed resources on the owning Scope until dispose. `.3` releases them
+immediately. The official microbenchmark does not measure that path.
+
+`docs/quality/PERFORMANCE_BUDGETS.md` does not set a subscription-disposal budget. Recommendation:
+accept the microbenchmark regression for this experimental RC. A later runtime change needs owner
+approval and must preserve O(1) fan-out unsubscribe and immediate Scope resource release.

@@ -2,12 +2,12 @@
 
 Status: Form Production Phase 1 complete. Form Phase 2 product development complete. Form Phase 3 graduation review (P3d) complete. Preview readiness confirmed. Package remains Preview, private, and unpublished.
 
-Publication status: **Deferred / NO-GO** — Package remains `"private": true`. Publication requires explicit maintainer release approval and a published `@vii-labs/core` that exports `createDiagnosticsChannel`. P3d does not publish, version, tag, or consume the existing Changeset.
+Publication status: **Deferred / NO-GO** — Package remains `"private": true`. Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. Form publication still requires explicit maintainer release approval. P3d does not publish, version, tag, or consume the existing Changeset.
 
 P3d recommendation:
 
 - **Phase 3 graduation: GO.** P3a–P3c evidence is present on exact-head `main` `e8f3515`. Preview readiness remains confirmed.
-- **Form publication: NO-GO.** Published `@vii-labs/core@0.1.0-experimental.2` does not export `createDiagnosticsChannel`. RFC 0025, ADR 0004, and the Phase 3 design keep Form publication after P3d and after a Core release that exports the factory. The Core release-readiness audit is in `docs/release/CORE_EXPERIMENTAL_RELEASE_READINESS.md`.
+- **Form publication: NO-GO.** At P3d, published `@vii-labs/core@0.1.0-experimental.2` did not export `createDiagnosticsChannel`. Published `.3` now exports that factory. Form publication still requires a separate owner decision. See `docs/release/CORE_EXPERIMENTAL_RELEASE_READINESS.md`.
 
 ---
 
@@ -113,16 +113,16 @@ Audit:
 
 Release blockers and documentation status after the Core release-readiness audit:
 
-- **Publication NO-GO:** npm `@vii-labs/core@0.1.0-experimental.2` exports `createDiagnostics` and does not export `createDiagnosticsChannel`. Workspace Core does export the factory. Form uses a namespace import and disables diagnostics when the factory is absent. Publication requires a later Core release that exports the factory, then a separate owner publication decision.
+- **Publication NO-GO:** Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. A clean packed Form consumer against that registry version type-checked, submitted successfully, and emitted Form diagnostics. Form remains private and unpublished. Form uses a namespace import and disables diagnostics when the factory is absent, which still matters for published `.2`. Form publication requires a separate owner publication decision.
 - `packages/form/README.md` §19 now records the current CI bundle measurements: root 58,224 / 13,654 / 11,974; `createField` 17,107 / 4,925 / 4,408. The tarball figure is the `a450b3a` measurement of 105,437 B compressed.
 - `docs/architecture/FORM_ARCHITECTURE.md`, `docs/designs/form-phase3/DESIGN.md`, and `docs/designs/form-p3c/DESIGN.md` now record Phase 3 graduation and the remaining publication NO-GO.
 - `.changeset/preview-form-candidate.md` remains unconsumed. Its text now matches the current Preview inventory.
 
 ### Stage B: Future Publication Authorization (Pending Maintainer Approval)
 
-The following steps are **strictly future actions** and must NOT be executed as part of P1m, P2h, or P3d. They must follow this exact ordered sequence. Stage B remains **NO-GO** until the published Core factory blocker is cleared and maintainers explicitly authorize publication.
+The following steps are **strictly future actions** and must NOT be executed as part of P1m, P2h, or P3d. They must follow this exact ordered sequence. Stage B remains **NO-GO** until maintainers explicitly authorize Form publication.
 
-0. **Core factory release:** Publish a Core version that exports `createDiagnosticsChannel`, then raise or re-validate the Form Core peer against that release.
+0. **Core factory release:** Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. The Form Core peer remains `>=0.1.0-experimental.2` until a later owner decision raises or re-validates it.
 
 1. **Explicit Maintainer Authorization:** Maintainers formally authorize the public release of `@vii-labs/form`.
 2. **Release Format Decision:** Maintainers decide whether the release format is a normal pre-1.0 release (yielding `0.2.0`) or Changesets prerelease mode (yielding `0.2.0-preview.0`).

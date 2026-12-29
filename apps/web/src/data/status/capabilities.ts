@@ -42,9 +42,9 @@ export const capabilities: readonly CapabilityStatus[] = [
     summary:
       "State, Computed, Batch, Scope, and Diagnostics are published as an experimental package on the npm next channel.",
     package: "@vii-labs/core",
-    version: "0.1.0-experimental.2",
+    version: "0.1.0-experimental.3",
     documentation: "public",
-    lastVerified: "2026-12-28",
+    lastVerified: "2026-12-29",
     evidence: [
       "https://github.com/kas-labs/vii/blob/main/packages/core/package.json",
       "https://github.com/kas-labs/vii/blob/main/packages/core/README.md",

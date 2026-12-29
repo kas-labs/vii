@@ -37,6 +37,49 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-29 13:33 CET | Audit Form publication readiness
+
+Status: completed (documentation audit recorded; independent review and owner merge pending)
+Branch: `cursor/form-publication-readiness-audit-45c2`
+PR: not opened
+
+### Scope
+
+- Audit `@vii-labs/form` publication readiness on exact-head `main` `439fa03` after PR #222.
+- Give a GO / NO-GO for preparing a Form release candidate, correct the stale Stage B sequence, dry-run Changesets in a temporary copy, inspect the packed Form tarball, and list blockers and owner-only steps.
+- Do not change runtime code, package versions, private flags, changesets, workflows, npm or GitHub settings. Do not tag, stage, publish, merge, or start RC preparation.
+
+### Changes
+
+- Added `docs/release/FORM_PUBLICATION_READINESS.md`.
+- Corrected `docs/release/FORM_RELEASE_GATE.md` Stage B for experimental pre mode, first-publication bootstrap, and later OIDC staged publishing.
+- Added `docs/designs/form-release-readiness/` as the documentation-only sequence pointer.
+- Updated `PROJECT_STATE.md` with a pointer to the audit. Form remains private and unpublished.
+
+### Validation
+
+- Exact-head `main` Validate [52426470540](https://github.com/kas-labs/vii/actions/runs/52426470540): PASS.
+- Exact-head `main` CodeQL [52426470499](https://github.com/kas-labs/vii/actions/runs/52426470499): PASS.
+- `pnpm validate`: PASS; Core 94/94, Form 542/542.
+- `pnpm audit --prod --json`: PASS; 0 findings across 466 production dependencies.
+- `pnpm pack:check`: PASS.
+- `pnpm test:browser`: PASS 198/198.
+- `pnpm nx performance form`: PASS 41/41; `construct1000MaxMs` 50.685 ms; tarball 105,464 B.
+- `git diff --check`: PASS.
+- Changesets dry run in `/tmp`: publishable Form would become `0.1.0-experimental.2`; Core unchanged. Result not committed.
+
+### Architecture / compatibility
+
+- No runtime, version, private-flag, Changeset, workflow, or registry change.
+- Recommended first Form version `0.1.0-experimental.2` on npm `next`.
+- Recommended Core peer `>=0.1.0-experimental.3` per RFC 0025, with the `.2` trade-off recorded.
+
+### Remaining / recovery
+
+- Independent review and owner merge of this audit PR.
+- Do not start Form RC preparation until the owner separately authorizes it.
+- Form publication remains NO-GO.
+
 ## 2026-12-29 02:30 CET | Complete Core 0.1.0-experimental.3 publication record
 
 Status: completed (additional publication evidence recorded; owner review and merge of PR #222 pending)

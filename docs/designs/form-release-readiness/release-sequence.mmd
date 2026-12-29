@@ -1,0 +1,27 @@
+%% Proposed Form publication sequence. No step after the audit merge is authorized yet.
+sequenceDiagram
+  participant Owner
+  participant Review as Independent review
+  participant RC as RC preparation PR
+  participant Main
+  participant Tag as Release tag
+  participant Npm as npm registry / 2FA
+  participant Env as npm-publish environment
+
+  Owner->>Review: Review the Form publication-readiness audit PR
+  Review->>Owner: Review outcome
+  Owner->>Main: Merge the audit only
+  Owner->>RC: Authorize RC preparation separately
+  RC->>RC: Stay in experimental pre mode
+  RC->>RC: Make Form publishable and apply 0.1.0-experimental.2
+  RC->>RC: Raise Core peer to >=0.1.0-experimental.3
+  RC->>RC: Rewrite README, add next publishConfig, update pins
+  RC->>Review: Review the RC PR and CI evidence
+  Review->>Owner: Review outcome
+  Owner->>Main: Merge the RC after required CI
+  Owner->>Tag: Create the Form release tag on the approved commit
+  Owner->>Npm: First publication of @vii-labs/form with 2FA and --tag next
+  Owner->>Npm: Inspect dist-tags; latest cannot be removed
+  Owner->>Npm: Configure Trusted Publisher after the package exists
+  Owner->>Env: Allow only the Form release tag
+  Note over Npm,Env: Later Form versions use OIDC npm stage publish --tag next

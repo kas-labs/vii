@@ -40,8 +40,8 @@ PR: <number or not opened>
 ## 2026-12-29 13:33 CET | Audit Form publication readiness
 
 Status: completed (documentation audit recorded; independent review and owner merge pending)
-Branch: `cursor/form-publication-readiness-audit-45c2`
-PR: https://github.com/kas-labs/vii/pull/223
+Branch: `docs/form-publication-readiness-audit`
+PR: https://github.com/kas-labs/vii/pull/224
 
 ### Scope
 
@@ -79,6 +79,7 @@ PR: https://github.com/kas-labs/vii/pull/223
 - Independent review and owner merge of this audit PR.
 - Do not start Form RC preparation until the owner separately authorizes it.
 - Form publication remains NO-GO.
+- PR #223 used a `cursor/` branch name and failed repository governance; the review PR is #224.
 
 ## 2026-12-29 02:30 CET | Complete Core 0.1.0-experimental.3 publication record
 

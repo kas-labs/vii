@@ -12,8 +12,9 @@ tag still points at `.2`; future candidates must not intentionally update `lates
 
 Users must install the experimental channel explicitly with `@vii-labs/core@next`.
 
-React, Angular, Vue, CLI Core, and Form remain private workspace packages.
-They need their own consumer, compatibility, and release decisions.
+React, Angular, Vue, and CLI Core remain private workspace packages.
+The Form RC is publishable metadata only and remains unpublished until a separate owner
+publication decision. They need their own consumer, compatibility, and release decisions.
 
 ## Preconditions
 

@@ -1,13 +1,12 @@
 # Vii Form Release Readiness Gate
 
-Status: Form Production Phase 1 complete. Form Phase 2 product development complete. Form Phase 3 graduation review (P3d) complete. Preview readiness confirmed. Package remains Preview, private, and unpublished.
+Status: Form Production Phase 1 complete. Form Phase 2 product development complete. Form Phase 3 graduation review (P3d) complete. Preview readiness confirmed. The workspace Form RC is `@vii-labs/form@0.1.0-experimental.2`. The package remains Preview and unpublished.
 
-Publication status: **Deferred / NO-GO** — Package remains `"private": true`. Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. Form publication still requires explicit maintainer release approval. P3d does not publish, version, tag, or consume the existing Changeset.
+Publication status: **Deferred / NO-GO** — Owner decision 2026-12-29 authorized RC preparation only. Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. Form publication still requires explicit maintainer release approval. Tagging, settings changes, and publication are not authorized by the RC.
 
-The Form publication-readiness audit on exact-head `main` `439fa03` is recorded in
-[`FORM_PUBLICATION_READINESS.md`](./FORM_PUBLICATION_READINESS.md). That audit recommends **GO**
-for a later owner-authorized RC preparation and **NO-GO** for Form publication. This gate still
-does not authorize versioning, publication, or RC preparation.
+The Form publication-readiness audit and the RC preparation record are in
+[`FORM_PUBLICATION_READINESS.md`](./FORM_PUBLICATION_READINESS.md). Form publication remains
+**NO-GO**.
 
 P3d recommendation:
 
@@ -123,7 +122,9 @@ Release blockers and documentation status after the Core release-readiness audit
 
 ### Stage B: Future Publication Authorization (Pending Maintainer Approval)
 
-The following steps are **strictly future actions** and must NOT be executed as part of P1m, P2h, P3d, or this publication-readiness audit. Stage B remains **NO-GO** until maintainers explicitly authorize Form publication. Evidence for this sequence is in
+Owner decision 2026-12-29 authorized RC preparation only. Stage B publication remains **NO-GO**.
+This RC does not tag, publish, or change settings. There is no Form publish workflow in the RC;
+that workflow is prepared after `@vii-labs/form` exists. Evidence is in
 [`FORM_PUBLICATION_READINESS.md`](./FORM_PUBLICATION_READINESS.md).
 
 0. **Core factory release:** Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. RFC 0025 requires the later Form release PR to raise the Core peer to that first factory-exporting version unless the owner explicitly keeps `>=0.1.0-experimental.2`.

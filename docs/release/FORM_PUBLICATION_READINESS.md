@@ -1,14 +1,19 @@
 # Form Publication Readiness Audit
 
-Status: audit and documentation only. This record does not authorize versioning, Changeset
-consumption, tag creation, workflow changes, npm staging, publication, or merge.
+Status: the 2026-12-29 audit remains below. Owner decision 2026-12-29 authorized Form RC
+preparation only. Tag creation, workflow dispatch, npm publication, npm or GitHub settings
+changes, and merge remain unauthorized. `@vii-labs/form` is not published.
 
-Baseline: `main` `439fa03370292f037ea93be5255109e069f51639` after PR #222.
-Workspace Form: `@vii-labs/form@0.1.0-experimental.1`, `"private": true`, unpublished.
+RC baseline: `main` `3c4ae984b309bcc88bef84e3116414c587f36654` after PR #224.
+Audit baseline: `main` `439fa03370292f037ea93be5255109e069f51639` after PR #222.
+Workspace Form RC: `@vii-labs/form@0.1.0-experimental.2`, publishable metadata, unpublished.
 Published Core: `@vii-labs/core@0.1.0-experimental.3` on npm `next`.
 Accidental Core `latest`: `0.1.0-experimental.2`.
-Recommended first Form version: `0.1.0-experimental.2` on npm `next`.
-Recommended first Form Git tag: `form-v0.1.0-experimental.2`.
+First Form version: `0.1.0-experimental.2` on npm `next`.
+First Form Git tag: `form-v0.1.0-experimental.2`.
+Form Core peer: `>=0.1.0-experimental.3`.
+
+RC preparation evidence is in §12.
 
 ## 1. Recommendation
 
@@ -462,3 +467,119 @@ owner separately authorizes it. The RC must resolve the preparation blockers.
 - modifying workflows, npm secrets, or protected environments
 - changing runtime code, budgets, or package metadata
 - merging this PR
+
+## 12. RC preparation record
+
+Owner decision 2026-12-29 authorized RC preparation with version `0.1.0-experimental.2`, npm
+dist-tag `next`, git tag `form-v0.1.0-experimental.2`, and Core peer `>=0.1.0-experimental.3`.
+Publication, tagging, settings changes, and merge remain unauthorized. `@vii-labs/form` is not
+published. There is no Form publish workflow in this RC. The first publication is a manual 2FA
+bootstrap. The Form publish workflow is prepared after `@vii-labs/form` exists on npm.
+
+### Preflight
+
+Exact-head `main` `3c4ae984b309bcc88bef84e3116414c587f36654` after PR #224:
+
+- Validate [52530816929](https://github.com/kas-labs/vii/actions/runs/52530816929): PASS
+- CodeQL [52530817035](https://github.com/kas-labs/vii/actions/runs/52530817035): PASS
+- Local `pnpm validate` before RC changes: PASS
+
+The repository stayed in Changesets experimental pre mode. `changeset pre enter` and
+`changeset pre exit` were not run.
+
+### Versioning
+
+- Rechecked `.changeset/preview-form-candidate.md` against the current 36 runtime export / 97
+  public type API and added migration and peer notes.
+- Removed Form `private`, added public `next` publish metadata, and shipped `CHANGELOG.md`.
+- `pnpm version:packages` produced `@vii-labs/form@0.1.0-experimental.2`.
+- Core version, `packages/core/package.json`, and `packages/core/CHANGELOG.md` did not change.
+- Changesets did not raise the Form Core peer. The RC set `@vii-labs/core` to
+  `>=0.1.0-experimental.3`.
+- Packed Form consumers now install published Core `.3` with diagnostics active. The published
+  Core `.2` consumer remains as a capability-detection regression.
+
+### Release check
+
+`pnpm release:form:check` asserts Form version, `publishConfig`, Core peer, `files`, changelog,
+and forbidden README wording. It also asserts that no Form publish workflow exists yet.
+
+### Candidate tarball
+
+Packed locally from the RC workspace after versioning:
+
+```text
+pnpm --filter @vii-labs/form pack --pack-destination /tmp/form-rc-pack
+```
+
+| Item | Value |
+| --- | --- |
+| File | `vii-labs-form-0.1.0-experimental.2.tgz` |
+| Size | 105,577 bytes packed; 534,635 bytes unpacked |
+| Entries | 256, including `LICENSE`, `CHANGELOG.md`, `README.md`, and `package.json` |
+| SHA-256 | `25d379a4c5ffc159386634ac0eb49d87c63d976141142dff96f725190ff8deb7` |
+| SHA-512 | `bda574304cc6a60c4cb413421338ef34b00684d38a7f2d018c02827a7cf2b6ef81310e252b180215e5beea1af0abac78d96f149200394d353072f5447a9f77d5` |
+| npm integrity | `sha512-vaV0MEzGpgxMtBNCEzjvNLAGhNOKfy0BjAKCenzytu+BMQ4lKxgCFeW+6hrwq6x42W8UkgA5TTUwcvVEep931Q==` |
+| npm shasum | `f6ca9e9eb7f87d9000d2dfd989811a81ccf05cf9` |
+| `private` | absent |
+| `publishConfig` | `{ "access": "public", "tag": "next" }` |
+| Exports | `.`, `./react`, `./vanilla`, `./angular`, `./vue` |
+| Core peer | `>=0.1.0-experimental.3` |
+
+These digests are the RC inspection result for this workspace candidate. They are not a
+published registry artifact. Re-inspect after merge from `form-v0.1.0-experimental.2` before
+publication.
+
+### Owner bootstrap commands
+
+These commands are for the owner after independent review and merge. This RC does not tag,
+publish, or change settings. Do not put an OTP in the repository, a secret, an issue, a pull
+request, or chat.
+
+```bash
+git fetch origin
+git checkout form-v0.1.0-experimental.2
+pnpm install --frozen-lockfile
+pnpm --filter @vii-labs/core build
+pnpm --filter @vii-labs/form build
+pnpm pack
+# compare SHA-256, SHA-512, and npm integrity with the RC record
+npm publish <tarball> --access public --tag next
+npm view @vii-labs/form dist-tags
+```
+
+The packed tarball name is `vii-labs-form-0.1.0-experimental.2.tgz`.
+
+The first local 2FA bootstrap has no CI provenance attestation. After publication, compare the
+registry tarball with the recorded digests and inspect `next` and `latest`. The first Form
+version will likely occupy `latest` even with `--tag next`. That is not a Stable promise.
+Install `@vii-labs/form@next` and `@vii-labs/core@next`.
+
+### RC validation
+
+Local environment: Node `v22.24.0`, pnpm `10.12.4` / `10.33.4`. Budgets were not changed.
+
+| Check | Result |
+| --- | --- |
+| Exact-head `main` Validate / CodeQL on `3c4ae98` | PASS |
+| Local `pnpm validate` before RC changes | PASS |
+| `pnpm validate` after RC changes | PASS; Form 542/542; packed Form + published `.3` diagnostics active; packed Form + published `.2` diagnostics disabled |
+| `pnpm release:core:check` | PASS |
+| `pnpm release:form:check` | PASS |
+| `pnpm audit --prod --json` | PASS; 0 findings across 466 production dependencies |
+| `pnpm pack:check` | PASS |
+| `pnpm test:browser` | PASS 198/198 |
+| `pnpm nx performance form` | FAIL locally: `construct1000MaxMs` 135.552 ms, then 162.309 ms on rerun. Threshold remains 100 ms. This RC does not change Form runtime. Canonical evidence remains the exact-head CI gate. |
+| `pnpm --filter @vii/web build` | PASS; 25 pages |
+| `git diff --check` | PASS |
+
+### Remaining publication blockers at RC completion
+
+1. Independent review and owner merge of the RC PR.
+2. Owner creation of `form-v0.1.0-experimental.2` on the approved `main` commit.
+3. Owner first publication with interactive npm 2FA from that tag.
+4. Digest comparison and dist-tag inspection after publication.
+5. After the package exists, owner configuration of a stage-only Trusted Publisher and the
+   Form publish workflow.
+6. `npm-publish` currently permits only `v0.1.0-experimental.3`. Form needs its own tag rule
+   for `form-v0.1.0-experimental.2`.

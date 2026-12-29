@@ -37,6 +37,57 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-29 23:05 CET | Prepare Form 0.1.0-experimental.2 release candidate
+
+Status: completed (RC prepared; independent review and owner merge pending; local Form performance gate failed)
+Branch: `release/form-0-1-0-experimental-2`
+PR: not opened
+
+### Scope
+
+- Prepare `@vii-labs/form@0.1.0-experimental.2` as a publishable RC from `main` `3c4ae98`.
+- Stay in experimental pre mode. Do not tag, publish, change settings, add a Form publish workflow, or merge.
+- Do not change runtime code or performance budgets.
+
+### Changes
+
+- Rechecked the Form Changeset against the current 36/97 API and added migration and peer notes.
+- Removed Form `private`, added `publishConfig` `{ access: public, tag: next }`, homepage, repository, bugs, keywords, and `CHANGELOG.md` in `files`.
+- `pnpm version:packages` produced `@vii-labs/form@0.1.0-experimental.2`. Core version, manifest, and changelog did not change.
+- Set the Core peer to `>=0.1.0-experimental.3`.
+- Rewrote `packages/form/README.md` for `@next` install wording without unpublished-candidate claims.
+- Packed Form now tests published Core `.3` with diagnostics active and keeps the `.2` capability-detection regression.
+- Added `pnpm release:form:check`. Updated package-boundary tests and `release:core:check`.
+- Recorded packed digests and owner bootstrap commands. Form remains unpublished.
+
+### Validation
+
+- Exact-head `main` Validate [52530816929](https://github.com/kas-labs/vii/actions/runs/52530816929): PASS.
+- Exact-head `main` CodeQL [52530817035](https://github.com/kas-labs/vii/actions/runs/52530817035): PASS.
+- Local `pnpm validate` before RC changes: PASS.
+- `pnpm validate` after RC changes: PASS; Form 542/542.
+- `pnpm release:core:check`: PASS.
+- `pnpm release:form:check`: PASS.
+- `pnpm audit --prod --json`: PASS; 0 findings across 466 production dependencies.
+- `pnpm pack:check`: PASS; packed Form + published `.3` diagnostics active; packed Form + published `.2` diagnostics disabled.
+- `pnpm test:browser`: PASS 198/198.
+- `pnpm nx performance form`: FAIL locally; `construct1000MaxMs` 135.552 ms, then 162.309 ms on rerun. Threshold remains 100 ms. Budgets were not changed.
+- `pnpm --filter @vii/web build`: PASS; 25 pages.
+- `git diff --check`: PASS.
+
+### Architecture / compatibility
+
+- No runtime source change. Form public API remains 36 runtime exports and 97 public types.
+- Package publishability and Core peer range changed. Consumers must install `@vii-labs/core@next`.
+- Packed tarball: 105,577 B; SHA-256 `25d379a4c5ffc159386634ac0eb49d87c63d976141142dff96f725190ff8deb7`.
+
+### Remaining / recovery
+
+- Independent review and owner merge of the RC PR.
+- PR CI must still run, including the canonical Form performance gate.
+- Do not tag, publish, or change settings.
+- Form publication remains NO-GO.
+
 ## 2026-12-29 14:14 CET | Close Form audit tag and provenance gaps
 
 Status: completed (documentation follow-up recorded; independent review and owner merge pending)

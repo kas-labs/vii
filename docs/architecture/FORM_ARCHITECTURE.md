@@ -1,6 +1,6 @@
 # Vii Form Production Architecture & Package Contract
 
-> **Status:** Phase 1 production architecture implemented. Phase 2 product development complete. Phase 3 graduation review complete. Preview readiness confirmed. Package remains Preview, private, and unpublished. Form publication is NO-GO until a separate owner publication decision. Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`.
+> **Status:** Phase 1 production architecture implemented. Phase 2 product development complete. Phase 3 graduation review complete. Preview readiness confirmed. Workspace Form RC is `@vii-labs/form@0.1.0-experimental.2`. The package remains Preview and unpublished. Form publication is NO-GO until a separate owner publication decision. Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`.
 > **Package Target:** `@vii-labs/form` (`packages/form/`)
 > **Phase 2 Strategy:** [FORM_PHASE2_ARCHITECTURE.md](./FORM_PHASE2_ARCHITECTURE.md) (P2a–P2h complete)
 > **Phase 3 Strategy:** [Form Phase 3 design](../designs/form-phase3/DESIGN.md) (P3a–P3d complete)
@@ -59,7 +59,7 @@ Following Vii package conventions and minimizing maintenance overhead while pres
 ```json
 {
   "name": "@vii-labs/form",
-  "version": "0.1.0-experimental.1",
+  "version": "0.1.0-experimental.2",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -92,7 +92,7 @@ Following Vii package conventions and minimizing maintenance overhead while pres
    ```json
    {
      "peerDependencies": {
-       "@vii-labs/core": ">=0.1.0-experimental.2"
+       "@vii-labs/core": ">=0.1.0-experimental.3"
      }
    }
    ```
@@ -100,7 +100,7 @@ Following Vii package conventions and minimizing maintenance overhead while pres
    ```json
    {
      "peerDependencies": {
-       "@vii-labs/core": ">=0.1.0-experimental.2",
+       "@vii-labs/core": ">=0.1.0-experimental.3",
        "react": ">=18.0.0",
        "@angular/core": ">=17.0.0",
        "vue": ">=3.3.0"

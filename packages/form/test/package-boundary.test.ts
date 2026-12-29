@@ -79,12 +79,29 @@ describe("@vii-labs/form package boundary (P1m)", () => {
 
   test("package manifest establishes correct identity, exports map, and safety metadata", () => {
     expect(manifest.name).toBe("@vii-labs/form");
+    expect(manifest.version).toBe("0.1.0-experimental.2");
     expect(manifest.type).toBe("module");
-    expect(manifest.private).toBe(true);
+    expect(manifest.private).not.toBe(true);
     expect(manifest.sideEffects).toBe(false);
     expect(manifest.license).toBe("Apache-2.0");
     expect(manifest.vii?.stability).toBe("preview");
     expect(manifest.description).toContain("Preview reactive headless form state");
+    expect(manifest.publishConfig).toEqual({ access: "public", tag: "next" });
+    expect(manifest.files).toEqual(["CHANGELOG.md", "dist", "README.md", "package.json"]);
+    expect(manifest.homepage).toBe("https://github.com/kas-labs/vii#readme");
+    expect(manifest.repository).toEqual({
+      type: "git",
+      url: "git+https://github.com/kas-labs/vii.git",
+      directory: "packages/form",
+    });
+    expect(manifest.bugs).toEqual({ url: "https://github.com/kas-labs/vii/issues" });
+    expect(manifest.keywords).toEqual([
+      "form",
+      "validation",
+      "typescript",
+      "headless",
+      "reactivity",
+    ]);
 
     expect(manifest.exports).toEqual({
       ".": {
@@ -115,7 +132,7 @@ describe("@vii-labs/form package boundary (P1m)", () => {
     expect(manifest.dependencies["@standard-schema/spec"]).toBe("^1.1.0");
 
     expect(manifest.peerDependencies).toEqual({
-      "@vii-labs/core": ">=0.1.0-experimental.2",
+      "@vii-labs/core": ">=0.1.0-experimental.3",
       react: ">=18.0.0",
       "@angular/core": ">=17.0.0",
       "@angular/forms": ">=17.0.0",

@@ -1,4 +1,4 @@
-%% Proposed Form publication sequence. No step after the audit merge is authorized yet.
+%% Form publication sequence. RC preparation is authorized. Tagging and publication are not.
 sequenceDiagram
   participant Owner
   participant Review as Independent review
@@ -16,7 +16,8 @@ sequenceDiagram
   RC->>RC: Make Form publishable and apply 0.1.0-experimental.2
   RC->>RC: Raise Core peer to >=0.1.0-experimental.3
   RC->>RC: Rewrite README, add next publishConfig, update pins
-  RC->>RC: Use form-v0.1.0-experimental.2 in env rule, workflow, and release check
+  RC->>RC: Use form-v0.1.0-experimental.2 in the Form release check
+  Note over RC: Form publish workflow is prepared after the package exists
   RC->>Review: Review the RC PR and CI evidence
   Review->>Owner: Review outcome
   Owner->>Main: Merge the RC after required CI

@@ -19,6 +19,7 @@
     "changeset": "changeset",
     "version:packages": "changeset version",
     "release:core:check": "node scripts/release-validation/validate-core-release-candidate.mjs",
+    "release:form:check": "node scripts/release-validation/validate-form-release-candidate.mjs",
     "benchmark:core": "pnpm --filter @vii-labs/core build && node scripts/benchmarks/core-state-baseline.mjs",
     "benchmark:form": "pnpm --filter @vii-labs/core build && pnpm --filter @vii-labs/form build && node scripts/benchmarks/form-performance.mjs",
     "pack:check": "node scripts/package-validation/validate-package.mjs && node scripts/package-validation/validate-cli-core.mjs && node scripts/package-validation/validate-form.mjs",

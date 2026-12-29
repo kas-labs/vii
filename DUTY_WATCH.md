@@ -37,6 +37,132 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-29 23:51 CET | Fix Form owner bootstrap commands
+
+Status: completed (commands corrected; independent review and owner merge pending)
+Branch: `release/form-0-1-0-experimental-2`
+PR: https://github.com/kas-labs/vii/pull/225
+
+### Scope
+
+- Replace the failing root `pnpm pack` owner command with complete copy-paste bootstrap commands.
+- Restore `IME candidate UI` in the packed Form README.
+- Re-pack if the tarball changes. Do not tag, publish, change settings, or merge.
+
+### Changes
+
+- Rewrote §12 owner bootstrap commands to create the annotated tag, check it out, install, build, pack with `pnpm --filter @vii-labs/form pack --pack-destination ./artifacts`, compare SHA-256, log in, publish the explicit tarball path with `--access public --tag next`, and inspect dist-tags.
+- `pnpm release:form:check` now asserts the filtered pack command and the exact tarball publish path, and forbids `release candidate` / `preview candidate` instead of the bare word `candidate`.
+- Restored `IME candidate UI`. Re-packed Form: 105,574 B; SHA-256 `54ec501d41e60933f61403e4252a5218d323dc9e765e6cddacaa965cf1faaccf`.
+
+### Validation
+
+- Clean checkout install, Core/Form build, filtered pack, `sha256sum`, and `shasum -a 256`: PASS; digest matched the recorded value.
+- Clean checkout `git checkout form-v0.1.0-experimental.2`: FAIL; tag does not exist.
+- Clean checkout root `pnpm pack`: FAIL; `ERR_PNPM_PACKAGE_VERSION_NOT_FOUND`.
+- Clean checkout `npm view @vii-labs/form dist-tags`: FAIL; `E404` because Form is unpublished.
+- Tag, push, `npm login`, and `npm publish`: not run.
+- `pnpm validate`: PASS; Form 542/542.
+- `pnpm release:form:check`: PASS.
+- `pnpm release:core:check`: PASS.
+- `pnpm pack:check`: PASS.
+- `git diff --check`: PASS.
+
+### Architecture / compatibility
+
+- No runtime source change.
+- Packed README wording restored. `@vii-labs/form` remains unpublished.
+
+### Remaining / recovery
+
+- Independent review and owner merge of PR #225.
+- Do not tag, publish, or change settings.
+- Form publication remains NO-GO.
+
+## 2026-12-29 23:09 CET | Record Form RC CI evidence
+
+Status: completed (CI green; independent review and owner merge pending)
+Branch: `release/form-0-1-0-experimental-2`
+PR: https://github.com/kas-labs/vii/pull/225
+
+### Scope
+
+- Record exact-head PR CI for the Form `0.1.0-experimental.2` RC.
+- Do not merge, tag, publish, or change settings.
+
+### Changes
+
+- Recorded PR Validate and CodeQL success, including Form browser 198/198 and performance 41/41.
+- Left the local `construct1000MaxMs` misses in the earlier handoff. Canonical evidence is the CI gate.
+
+### Validation
+
+- PR Validate [52623541188](https://github.com/kas-labs/vii/actions/runs/52623541188): PASS; browser 198/198; performance 41/41; `construct1000MaxMs` 21.405 ms; tarball 105,577 B.
+- PR CodeQL [52623541271](https://github.com/kas-labs/vii/actions/runs/52623541271): PASS.
+- Governance, Dependency Review: PASS.
+
+### Architecture / compatibility
+
+- No additional package or runtime change.
+- `@vii-labs/form` remains unpublished.
+
+### Remaining / recovery
+
+- Independent review and owner merge of PR #225.
+- Do not tag, publish, or change settings.
+- Form publication remains NO-GO.
+
+## 2026-12-29 23:05 CET | Prepare Form 0.1.0-experimental.2 release candidate
+
+Status: completed (RC prepared; independent review and owner merge pending; local Form performance gate failed)
+Branch: `release/form-0-1-0-experimental-2`
+PR: https://github.com/kas-labs/vii/pull/225
+
+### Scope
+
+- Prepare `@vii-labs/form@0.1.0-experimental.2` as a publishable RC from `main` `3c4ae98`.
+- Stay in experimental pre mode. Do not tag, publish, change settings, add a Form publish workflow, or merge.
+- Do not change runtime code or performance budgets.
+
+### Changes
+
+- Rechecked the Form Changeset against the current 36/97 API and added migration and peer notes.
+- Removed Form `private`, added `publishConfig` `{ access: public, tag: next }`, homepage, repository, bugs, keywords, and `CHANGELOG.md` in `files`.
+- `pnpm version:packages` produced `@vii-labs/form@0.1.0-experimental.2`. Core version, manifest, and changelog did not change.
+- Set the Core peer to `>=0.1.0-experimental.3`.
+- Rewrote `packages/form/README.md` for `@next` install wording without unpublished-candidate claims.
+- Packed Form now tests published Core `.3` with diagnostics active and keeps the `.2` capability-detection regression.
+- Added `pnpm release:form:check`. Updated package-boundary tests and `release:core:check`.
+- Recorded packed digests and owner bootstrap commands. Form remains unpublished.
+
+### Validation
+
+- Exact-head `main` Validate [52530816929](https://github.com/kas-labs/vii/actions/runs/52530816929): PASS.
+- Exact-head `main` CodeQL [52530817035](https://github.com/kas-labs/vii/actions/runs/52530817035): PASS.
+- Local `pnpm validate` before RC changes: PASS.
+- `pnpm validate` after RC changes: PASS; Form 542/542.
+- `pnpm release:core:check`: PASS.
+- `pnpm release:form:check`: PASS.
+- `pnpm audit --prod --json`: PASS; 0 findings across 466 production dependencies.
+- `pnpm pack:check`: PASS; packed Form + published `.3` diagnostics active; packed Form + published `.2` diagnostics disabled.
+- `pnpm test:browser`: PASS 198/198.
+- `pnpm nx performance form`: FAIL locally; `construct1000MaxMs` 135.552 ms, then 162.309 ms on rerun. Threshold remains 100 ms. Budgets were not changed.
+- `pnpm --filter @vii/web build`: PASS; 25 pages.
+- `git diff --check`: PASS.
+
+### Architecture / compatibility
+
+- No runtime source change. Form public API remains 36 runtime exports and 97 public types.
+- Package publishability and Core peer range changed. Consumers must install `@vii-labs/core@next`.
+- Packed tarball: 105,577 B; SHA-256 `25d379a4c5ffc159386634ac0eb49d87c63d976141142dff96f725190ff8deb7`.
+
+### Remaining / recovery
+
+- Independent review and owner merge of the RC PR.
+- PR CI must still run, including the canonical Form performance gate.
+- Do not tag, publish, or change settings.
+- Form publication remains NO-GO.
+
 ## 2026-12-29 14:14 CET | Close Form audit tag and provenance gaps
 
 Status: completed (documentation follow-up recorded; independent review and owner merge pending)

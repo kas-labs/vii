@@ -61,9 +61,12 @@ async function validatePublishedCoreCompatibility({
   repositoryRoot,
   pnpm,
   temporaryRoot,
+  coreVersion,
+  expectFactory,
 }) {
-  const consumerDirectory = path.join(temporaryRoot, "published-core-consumer");
-  const fixtureDirectory = path.join(temporaryRoot, "published-core-fixture");
+  const suffix = coreVersion.replaceAll(".", "-");
+  const consumerDirectory = path.join(temporaryRoot, `published-core-${suffix}-consumer`);
+  const fixtureDirectory = path.join(temporaryRoot, `published-core-${suffix}-fixture`);
   await mkdir(consumerDirectory, { recursive: true });
   await mkdir(path.join(fixtureDirectory, "src"), { recursive: true });
   await import("node:fs/promises").then((fs) =>
@@ -94,12 +97,12 @@ export async function runPublishedCoreCompatibility() {
     directory: consumerDirectory,
     fixtureDirectory,
     packageJson: {
-      name: "vii-packed-form-published-core-consumer",
+      name: `vii-packed-form-published-core-${suffix}-consumer`,
       private: true,
       type: "module",
       dependencies: {
         "@vii-labs/form": `file:${formArtifactPath}`,
-        "@vii-labs/core": "0.1.0-experimental.2",
+        "@vii-labs/core": coreVersion,
       },
     },
     repositoryRoot,
@@ -110,21 +113,28 @@ export async function runPublishedCoreCompatibility() {
   const result = await consumer.runPublishedCoreCompatibility();
   assert.equal(
     result.hasFactory,
-    false,
-    "published Core 0.1.0-experimental.2 must lack createDiagnosticsChannel",
+    expectFactory,
+    `published Core ${coreVersion} factory presence must match the expected capability`,
   );
   assert.equal(
     result.status,
     "succeeded",
-    "Form must submit against published Core without the factory",
+    `Form must submit against published Core ${coreVersion}`,
   );
-  assert.equal(
-    result.formEventCount,
-    0,
-    "Form diagnostics must stay disabled against published Core",
-  );
+  if (expectFactory) {
+    assert.ok(
+      result.formEventCount > 0,
+      `Form diagnostics must stay active against published Core ${coreVersion}`,
+    );
+  } else {
+    assert.equal(
+      result.formEventCount,
+      0,
+      `Form diagnostics must stay disabled against published Core ${coreVersion}`,
+    );
+  }
   console.log(
-    "[validate-form] Packed Form consumer with published @vii-labs/core@0.1.0-experimental.2 passed.",
+    `[validate-form] Packed Form consumer with published @vii-labs/core@${coreVersion} passed.`,
   );
 }
 
@@ -220,14 +230,17 @@ try {
 
   const formManifest = readPackageManifest(formArtifactPath);
   assert.equal(formManifest.name, "@vii-labs/form");
+  assert.equal(formManifest.version, "0.1.0-experimental.2");
   assert.equal(formManifest.license, "Apache-2.0");
-  assert.equal(formManifest.private, true);
+  assert.notEqual(formManifest.private, true);
+  assert.deepEqual(formManifest.publishConfig, { access: "public", tag: "next" });
   assert.equal(formManifest.sideEffects, false);
   assert.equal(formManifest.vii?.stability, "preview");
   assert.equal(formManifest.dependencies?.["@standard-schema/spec"], "^1.1.0");
-  assert.equal(formManifest.peerDependencies?.["@vii-labs/core"], ">=0.1.0-experimental.2");
+  assert.equal(formManifest.peerDependencies?.["@vii-labs/core"], ">=0.1.0-experimental.3");
 
   const expectedFormEntries = new Set([
+    "package/CHANGELOG.md",
     "package/LICENSE",
     "package/README.md",
     "package/package.json",
@@ -1429,6 +1442,17 @@ export function runVueSmoke() {
     repositoryRoot,
     pnpm,
     temporaryRoot,
+    coreVersion: "0.1.0-experimental.3",
+    expectFactory: true,
+  });
+
+  await validatePublishedCoreCompatibility({
+    formArtifactPath,
+    repositoryRoot,
+    pnpm,
+    temporaryRoot,
+    coreVersion: "0.1.0-experimental.2",
+    expectFactory: false,
   });
 
   await validateMixedTraceInspection({

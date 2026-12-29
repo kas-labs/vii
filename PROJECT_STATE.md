@@ -132,7 +132,8 @@ user, while `@vii-labs` is owned by `vitalii.kas`. Published `.3` exports experi
 `createDiagnosticsChannel`. Users must install through `@vii-labs/core@next` because `latest` still
 points at `.2`. Adapters, CLI Core, and Form remain private. Form stays at
 `0.1.0-experimental.1` with peer `@vii-labs/core >=0.1.0-experimental.2`. Form publication remains
-NO-GO until a separate owner publication decision.
+NO-GO until a separate owner publication decision. The Form publication-readiness audit on
+`439fa03` is in `docs/release/FORM_PUBLICATION_READINESS.md`.
 The `examples/core-reference` checkout flow is the first real packed-Core reference consumer: it
 uses only public State, Computed, and Scope APIs and is copied into a clean temporary project by
 package validation, where it installs the packed Core artifact without a workspace alias.

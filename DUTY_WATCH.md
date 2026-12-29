@@ -37,6 +37,48 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-29 23:51 CET | Fix Form owner bootstrap commands
+
+Status: completed (commands corrected; independent review and owner merge pending)
+Branch: `release/form-0-1-0-experimental-2`
+PR: https://github.com/kas-labs/vii/pull/225
+
+### Scope
+
+- Replace the failing root `pnpm pack` owner command with complete copy-paste bootstrap commands.
+- Restore `IME candidate UI` in the packed Form README.
+- Re-pack if the tarball changes. Do not tag, publish, change settings, or merge.
+
+### Changes
+
+- Rewrote §12 owner bootstrap commands to create the annotated tag, check it out, install, build, pack with `pnpm --filter @vii-labs/form pack --pack-destination ./artifacts`, compare SHA-256, log in, publish the explicit tarball path with `--access public --tag next`, and inspect dist-tags.
+- `pnpm release:form:check` now asserts the filtered pack command and the exact tarball publish path, and forbids `release candidate` / `preview candidate` instead of the bare word `candidate`.
+- Restored `IME candidate UI`. Re-packed Form: 105,574 B; SHA-256 `54ec501d41e60933f61403e4252a5218d323dc9e765e6cddacaa965cf1faaccf`.
+
+### Validation
+
+- Clean checkout install, Core/Form build, filtered pack, `sha256sum`, and `shasum -a 256`: PASS; digest matched the recorded value.
+- Clean checkout `git checkout form-v0.1.0-experimental.2`: FAIL; tag does not exist.
+- Clean checkout root `pnpm pack`: FAIL; `ERR_PNPM_PACKAGE_VERSION_NOT_FOUND`.
+- Clean checkout `npm view @vii-labs/form dist-tags`: FAIL; `E404` because Form is unpublished.
+- Tag, push, `npm login`, and `npm publish`: not run.
+- `pnpm validate`: PASS; Form 542/542.
+- `pnpm release:form:check`: PASS.
+- `pnpm release:core:check`: PASS.
+- `pnpm pack:check`: PASS.
+- `git diff --check`: PASS.
+
+### Architecture / compatibility
+
+- No runtime source change.
+- Packed README wording restored. `@vii-labs/form` remains unpublished.
+
+### Remaining / recovery
+
+- Independent review and owner merge of PR #225.
+- Do not tag, publish, or change settings.
+- Form publication remains NO-GO.
+
 ## 2026-12-29 23:09 CET | Record Form RC CI evidence
 
 Status: completed (CI green; independent review and owner merge pending)

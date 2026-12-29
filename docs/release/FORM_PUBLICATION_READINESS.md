@@ -565,6 +565,23 @@ registry tarball with the recorded digests and inspect `next` and `latest`. The 
 version will likely occupy `latest` even with `--tag next`. That is not a Stable promise.
 Install `@vii-labs/form@next` and `@vii-labs/core@next`.
 
+### Bootstrap command verification
+
+A clean checkout of the RC commit ran every owner command except tag creation, tag push,
+`npm login`, and `npm publish`. Tagging and publication remain unauthorized.
+
+| Command | Result |
+| --- | --- |
+| `git checkout form-v0.1.0-experimental.2` | FAIL; tag does not exist yet |
+| Root `pnpm pack` | FAIL; `ERR_PNPM_PACKAGE_VERSION_NOT_FOUND` |
+| `pnpm install --frozen-lockfile` | PASS |
+| `pnpm --filter @vii-labs/core build` | PASS |
+| `pnpm --filter @vii-labs/form build` | PASS |
+| `pnpm --filter @vii-labs/form pack --pack-destination ./artifacts` | PASS; `vii-labs-form-0.1.0-experimental.2.tgz`, 105,574 B |
+| `sha256sum` / `shasum -a 256` | PASS; `54ec501d41e60933f61403e4252a5218d323dc9e765e6cddacaa965cf1faaccf` |
+| `npm view @vii-labs/form dist-tags` | FAIL; registry `E404` because `@vii-labs/form` is unpublished |
+| Tag, push, `npm login`, `npm publish` | not run |
+
 ### RC validation
 
 Local environment: Node `v22.24.0`, pnpm `10.12.4` / `10.33.4`. Budgets were not changed.

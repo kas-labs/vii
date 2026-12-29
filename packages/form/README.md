@@ -715,7 +715,7 @@ See [Form performance baseline](https://github.com/kas-labs/vii/blob/main/docs/p
 ### Limitations
 
 - **Select-Multiple:** Native `<select multiple>` binding is deferred and currently fails closed with an explicit `TypeError`.
-- **Browser Gate Scope:** Automated browser acceptance executes the same Playwright suite against Playwright-managed Chromium, Firefox, and WebKit. Native OS IME conversion UI interaction remains outside automated scope; composition sequencing is proven with synthetic `composition*` / `input` events.
+- **Browser Gate Scope:** Automated browser acceptance executes the same Playwright suite against Playwright-managed Chromium, Firefox, and WebKit. Native OS IME candidate UI interaction remains outside automated scope; composition sequencing is proven with synthetic `composition*` / `input` events.
 
 ### Non-Goals
 

@@ -27,7 +27,11 @@ assert.match(formChangelog, /## 0\.1\.0-experimental\.2/);
 assert.match(formReadme, /pnpm add @vii-labs\/form@next @vii-labs\/core@next/);
 assert.match(formReadme, /@vii-labs\/core` \(`>=0\.1\.0-experimental\.3`\)/);
 assert.match(readiness, /form-v0\.1\.0-experimental\.2/);
-assert.match(readiness, /npm publish <tarball> --access public --tag next/);
+assert.match(readiness, /pnpm --filter @vii-labs\/form pack --pack-destination \.\/artifacts/);
+assert.match(
+  readiness,
+  /npm publish \.\/artifacts\/vii-labs-form-0\.1\.0-experimental\.2\.tgz --access public --tag next/,
+);
 assert.equal(
   workflowNames.some((name) => name.includes("form") && name.includes("publish")),
   false,
@@ -38,11 +42,11 @@ const readmeWithoutExamples = formReadme.replace(/```[\s\S]*?```/g, "").replace(
 for (const forbiddenReadmeFragment of [
   "unpublished",
   "private",
-  "candidate",
   "on this branch",
   "this branch",
   "not published",
   "release candidate",
+  "preview candidate",
   "](../",
 ]) {
   assert.equal(

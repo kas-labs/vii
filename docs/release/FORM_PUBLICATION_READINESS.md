@@ -515,12 +515,12 @@ pnpm --filter @vii-labs/form pack --pack-destination /tmp/form-rc-pack
 | Item | Value |
 | --- | --- |
 | File | `vii-labs-form-0.1.0-experimental.2.tgz` |
-| Size | 105,577 bytes packed; 534,635 bytes unpacked |
+| Size | 105,574 bytes packed; 534,634 bytes unpacked |
 | Entries | 256, including `LICENSE`, `CHANGELOG.md`, `README.md`, and `package.json` |
-| SHA-256 | `25d379a4c5ffc159386634ac0eb49d87c63d976141142dff96f725190ff8deb7` |
-| SHA-512 | `bda574304cc6a60c4cb413421338ef34b00684d38a7f2d018c02827a7cf2b6ef81310e252b180215e5beea1af0abac78d96f149200394d353072f5447a9f77d5` |
-| npm integrity | `sha512-vaV0MEzGpgxMtBNCEzjvNLAGhNOKfy0BjAKCenzytu+BMQ4lKxgCFeW+6hrwq6x42W8UkgA5TTUwcvVEep931Q==` |
-| npm shasum | `f6ca9e9eb7f87d9000d2dfd989811a81ccf05cf9` |
+| SHA-256 | `54ec501d41e60933f61403e4252a5218d323dc9e765e6cddacaa965cf1faaccf` |
+| SHA-512 | `9dbcdb7fe026e17809918a70913ff763541b3f285cd5d3b3c6ac7453de7eef46d3966b38d7b6983c70bd78e9888d99b809366132932a792269019ed007370918` |
+| npm integrity | `sha512-nbzbf+Am4XgJkYpwkT/3Y1QbPyhc1dOzxqx0U95+70bTlms417aYPHC9eOmIjZm4CTZhMpMqeSJpAZ7QBzcJGA==` |
+| npm shasum | `6116d6a6b031382d5d25c867f7a9cfe95643668b` |
 | `private` | absent |
 | `publishConfig` | `{ "access": "public", "tag": "next" }` |
 | Exports | `.`, `./react`, `./vanilla`, `./angular`, `./vue` |
@@ -536,19 +536,29 @@ These commands are for the owner after independent review and merge. This RC doe
 publish, or change settings. Do not put an OTP in the repository, a secret, an issue, a pull
 request, or chat.
 
+Replace `<approved-main-commit>` with the merged RC commit on `main`. Do not use
+`v0.1.0-experimental.2`; that tag belongs to Core `.2`. Root `pnpm pack` is not the Form pack
+command.
+
 ```bash
 git fetch origin
+git checkout main
+git pull origin main
+git tag -a form-v0.1.0-experimental.2 <approved-main-commit> -m "@vii-labs/form 0.1.0-experimental.2"
+git push origin form-v0.1.0-experimental.2
 git checkout form-v0.1.0-experimental.2
 pnpm install --frozen-lockfile
 pnpm --filter @vii-labs/core build
 pnpm --filter @vii-labs/form build
-pnpm pack
-# compare SHA-256, SHA-512, and npm integrity with the RC record
-npm publish <tarball> --access public --tag next
+mkdir -p ./artifacts
+pnpm --filter @vii-labs/form pack --pack-destination ./artifacts
+sha256sum ./artifacts/vii-labs-form-0.1.0-experimental.2.tgz
+# or: shasum -a 256 ./artifacts/vii-labs-form-0.1.0-experimental.2.tgz
+# recorded SHA-256: 54ec501d41e60933f61403e4252a5218d323dc9e765e6cddacaa965cf1faaccf
+npm login
+npm publish ./artifacts/vii-labs-form-0.1.0-experimental.2.tgz --access public --tag next
 npm view @vii-labs/form dist-tags
 ```
-
-The packed tarball name is `vii-labs-form-0.1.0-experimental.2.tgz`.
 
 The first local 2FA bootstrap has no CI provenance attestation. After publication, compare the
 registry tarball with the recorded digests and inspect `next` and `latest`. The first Form

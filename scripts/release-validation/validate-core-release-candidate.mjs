@@ -37,9 +37,9 @@ for (const forbiddenReadmeFragment of ["on this branch", "not published", "relea
     `Core README must not contain: ${forbiddenReadmeFragment}`,
   );
 }
-assert.equal(formManifest.private, true);
-assert.equal(formManifest.version, "0.1.0-experimental.1");
-assert.equal(formManifest.peerDependencies?.["@vii-labs/core"], ">=0.1.0-experimental.2");
+assert.notEqual(formManifest.private, true);
+assert.equal(formManifest.version, "0.1.0-experimental.2");
+assert.equal(formManifest.peerDependencies?.["@vii-labs/core"], ">=0.1.0-experimental.3");
 
 for (const requiredFragment of [
   "workflow_dispatch:",

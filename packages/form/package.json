@@ -1,11 +1,31 @@
 {
   "name": "@vii-labs/form",
-  "version": "0.1.0-experimental.1",
-  "private": true,
+  "version": "0.1.0-experimental.2",
   "license": "Apache-2.0",
   "type": "module",
   "description": "Preview reactive headless form state and validation engine for the Vii ecosystem.",
+  "keywords": [
+    "form",
+    "validation",
+    "typescript",
+    "headless",
+    "reactivity"
+  ],
+  "homepage": "https://github.com/kas-labs/vii#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kas-labs/vii.git",
+    "directory": "packages/form"
+  },
+  "bugs": {
+    "url": "https://github.com/kas-labs/vii/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "next"
+  },
   "files": [
+    "CHANGELOG.md",
     "dist",
     "README.md",
     "package.json"
@@ -49,7 +69,7 @@
   "peerDependencies": {
     "@angular/core": ">=17.0.0",
     "@angular/forms": ">=17.0.0",
-    "@vii-labs/core": ">=0.1.0-experimental.2",
+    "@vii-labs/core": ">=0.1.0-experimental.3",
     "react": ">=18.0.0",
     "vue": ">=3.3.0"
   },

@@ -1,23 +1,25 @@
 # Core Experimental Release Readiness Audit
 
-Status: RC preparation record. The project owner authorized RC preparation on 2026-12-28.
-This record does not authorize tag creation, workflow dispatch, npm staging, publication,
-environment changes, Form publication, or merge.
+Status: publication record for `@vii-labs/core@0.1.0-experimental.3`.
+The owner published that experimental version on npm `next` on 2026-12-29.
+This record documents verified registry, tag, workflow, and tarball evidence.
+It does not authorize another publication, a `latest` update, Form publication, or merge.
 
 RC baseline: `main` `27f0539e3d8b868b5af23463896b3f9d2b2fb4bf` after PR #220.
 Audit baseline: `main` `a450b3a42364a63ee5e32af2b45313e9a8c3ce7d` after PR #217.
-Published Core: `@vii-labs/core@0.1.0-experimental.2`.
-Prepared candidate: `0.1.0-experimental.3`.
+Published Core: `@vii-labs/core@0.1.0-experimental.3` on npm `next`.
+Previous published Core: `@vii-labs/core@0.1.0-experimental.2`, still the accidental `latest` tag.
 
 ## 1. Recommendation
 
 | Gate | Verdict | Reason |
 | --- | --- | --- |
-| Core Release Candidate preparation | **PREPARED, review pending** | Workspace Core is versioned `0.1.0-experimental.3`, the Core changeset is applied, the `.3` OIDC workflow and release check are in place, and Form remains private with the `.2` peer. Independent review and owner merge of the RC PR are still required. |
-| Core publication | **NO-GO** | `.3` is not tagged, staged, or published. `npm-publish` still permits only `v0.1.0-experimental.2`. Owner approval for tag, environment retarget, staging, and npm 2FA is absent. |
-| Form publication | **NO-GO** | `@vii-labs/form` remains private at `0.1.0-experimental.1`. Published Core still lacks the factory. |
+| Core Release Candidate preparation | **MERGED** | PR #221 merged as `e614f0430b9af117ca708542c9d8a2887c61256c`. Workspace Core is `0.1.0-experimental.3`. Form remains private with the `.2` peer. |
+| Core publication | **PUBLISHED on `next`** | Tag `v0.1.0-experimental.3` peels to that merge commit. npm `next` resolves to `0.1.0-experimental.3`. `latest` remains `0.1.0-experimental.2`. This is not a Stable release. |
+| Form publication | **NO-GO** | `@vii-labs/form` remains private at `0.1.0-experimental.1`. Published `.3` exports `createDiagnosticsChannel`, but Form publication still requires a separate owner decision. |
 
 The original audit remains in §§2–10. RC preparation evidence is recorded in §11.
+Publication evidence is recorded in §12.
 
 ## 2. Preflight evidence
 
@@ -404,8 +406,8 @@ Packed locally from the RC workspace after versioning:
 | npm integrity | `sha512-5lnBhMWi6ZaDXCHUWIg1jxoEyqvmd1+NYQrVdwc+7MXdA/Ha1oLjFyOki/SwRtowNsj0Et+GGARSwz1MA0hd+A==` |
 | Runtime exports | `ScopeDisposalError`, `batch`, `computed`, `createDiagnostics`, `createDiagnosticsChannel`, `createScope`, `state` |
 
-This digest is a local RC inspection result. Publication must re-pack and re-inspect from the
-approved tag commit.
+This digest is the RC inspection result. The published registry tarball was re-inspected after
+publication and matches these size, entry, and digest values. See §12.
 
 ### Subscription-disposal benchmark
 
@@ -432,7 +434,9 @@ Local environment: Node `v22.24.0` for investigation and `v22.23.4` for `pnpm` s
 | `pnpm --filter @vii/web build` | PASS; 25 pages |
 | `git diff --check` | PASS |
 
-### Remaining publication blockers
+### Remaining publication blockers at RC completion
+
+These blockers were open when the RC record was written. Publication evidence is in §12.
 
 1. Independent review and owner merge of the RC PR.
 2. Owner retarget of `npm-publish` to `v0.1.0-experimental.3` and reconfirmation of Trusted
@@ -477,3 +481,71 @@ immediately. The official microbenchmark does not measure that path.
 `docs/quality/PERFORMANCE_BUDGETS.md` does not set a subscription-disposal budget. Recommendation:
 accept the microbenchmark regression for this experimental RC. A later runtime change needs owner
 approval and must preserve O(1) fan-out unsubscribe and immediate Scope resource release.
+
+## 12. Publication record
+
+Verified on 2026-12-29 after the owner published `@vii-labs/core@0.1.0-experimental.3`.
+This section records observed publication evidence. It does not authorize another release.
+
+### Merge, tag, and main checks
+
+- PR #221 merged as `e614f0430b9af117ca708542c9d8a2887c61256c`.
+- Annotated tag `v0.1.0-experimental.3` was created on 2026-12-29 01:39 CET and peels to that
+  commit. The tagged commit is on `main`.
+- Exact-head `main` Validate
+  [52393856199](https://github.com/kas-labs/vii/actions/runs/52393856199): PASS.
+- Exact-head `main` CodeQL
+  [52393856132](https://github.com/kas-labs/vii/actions/runs/52393856132): PASS.
+- `npm-publish` now permits only the tag `v0.1.0-experimental.3`. The required reviewer remains
+  `vitala89`, and self-review remains allowed.
+
+### Publish workflow
+
+Run [52418851693](https://github.com/kas-labs/vii/actions/runs/52418851693) was dispatched by
+`vitala89` on tag `v0.1.0-experimental.3` at commit `e614f04`.
+
+| Attempt | Result | Observed evidence |
+| --- | --- | --- |
+| 1 | FAIL | Environment protection rejected tag `v0.1.0-experimental.3`. The job had no steps. |
+| 2 | FAIL | Validation through pack passed. `npm stage publish` signed provenance, then failed with npm `E401`. |
+| 3 | CANCELLED | Cancelled during `Set up job`. |
+| 4 | PASS | Finished 2026-12-29 01:58 CET. Toolchain: Node `v22.23.4`, npm `11.15.0`, pnpm `10.12.4`. Token guard accepted the `actions/setup-node` placeholder. `pnpm audit --prod --json` reported 0 findings across 466 production dependencies. Packed tarball matched the RC digest. `npm stage publish --tag next --provenance` staged `@vii-labs/core@0.1.0-experimental.3` with id `6bab9d8f-9404-4d81-82b1-9b2f33882bbf`. Provenance was published to the Sigstore transparency log at index `4616923129`. |
+
+The workflow stages the package. The registry later made `.3` public. This record does not claim a
+separate observation of the npm approval UI.
+
+### Registry verification
+
+Verified from the npm registry on 2026-12-29:
+
+| Item | Observed |
+| --- | --- |
+| Versions | `0.1.0-experimental.2` and `0.1.0-experimental.3` |
+| `next` | `0.1.0-experimental.3` |
+| `latest` | `0.1.0-experimental.2` (accidental; not updated by this publication) |
+| Published | 2026-12-29 02:03 CET |
+| Maintainer | `vitalii.kas` |
+| Tarball | `https://registry.npmjs.org/@vii-labs/core/-/core-0.1.0-experimental.3.tgz` |
+| Size | 29,904 bytes packed; 117,954 bytes unpacked |
+| Entries | 68 |
+| SHA-256 | `cc75e5bd926b060d9515b6ff4cfa938b7ae8c5d05d307e201ef8ff56ddd1677c` |
+| SHA-512 | `e659c184c5a2e996835c21d45888358f1a04caabe6775f8d610ad577073eecc5dd03f1dad682e31723a48bf4b046da3036c8f412df86180452c33d4c03485df8` |
+| npm integrity | `sha512-5lnBhMWi6ZaDXCHUWIg1jxoEyqvmd1+NYQrVdwc+7MXdA/Ha1oLjFyOki/SwRtowNsj0Et+GGARSwz1MA0hd+A==` |
+| npm shasum | `121974ca0b8600901304131f6f1e50d670210e7d` |
+| Provenance | present; SLSA provenance v1 and npm publish attestation |
+| `@vii-labs/form` | unpublished |
+
+The published tarball exports `ScopeDisposalError`, `batch`, `computed`, `createDiagnostics`,
+`createDiagnosticsChannel`, `createScope`, and `state`. A clean install of `@vii-labs/core@next`
+resolved to `0.1.0-experimental.3` and imported `createDiagnosticsChannel`. The packed README
+matches the publication-status-independent text.
+
+Users must still install the experimental channel with `@vii-labs/core@next`. The accidental
+`latest` tag still points at `.2`.
+
+### Remaining gates
+
+- Form remains private at `0.1.0-experimental.1` with peer `@vii-labs/core >=0.1.0-experimental.2`.
+- Packed Form compatibility coverage against published `.2` remains in place.
+- Form publication remains NO-GO until a separate owner publication decision.
+- This record does not authorize a `latest` update, adapter publication, or another Core release.

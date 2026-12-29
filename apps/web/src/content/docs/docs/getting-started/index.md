@@ -13,7 +13,7 @@ Install the published experimental package:
 pnpm add @vii-labs/core@next
 ```
 
-Until an owner-approved publication moves `next`, that channel still resolves to published `0.1.0-experimental.2`. The prepared `0.1.0-experimental.3` candidate is not published. Workspace evaluation can still use a packed tarball from a Vii checkout:
+That channel currently resolves to published `0.1.0-experimental.3`. The accidental `latest` tag still points at `0.1.0-experimental.2`. Workspace evaluation can still use a packed tarball from a Vii checkout:
 
 ```bash
 pnpm --filter @vii-labs/core pack --pack-destination ./artifacts

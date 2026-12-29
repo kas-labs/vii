@@ -1,6 +1,6 @@
 # Vii Form Production Architecture & Package Contract
 
-> **Status:** Phase 1 production architecture implemented. Phase 2 product development complete. Phase 3 graduation review complete. Preview readiness confirmed. Package remains Preview, private, and unpublished. Form publication is NO-GO until a published `@vii-labs/core` exports `createDiagnosticsChannel`.
+> **Status:** Phase 1 production architecture implemented. Phase 2 product development complete. Phase 3 graduation review complete. Preview readiness confirmed. Package remains Preview, private, and unpublished. Form publication is NO-GO until a separate owner publication decision. Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`.
 > **Package Target:** `@vii-labs/form` (`packages/form/`)
 > **Phase 2 Strategy:** [FORM_PHASE2_ARCHITECTURE.md](./FORM_PHASE2_ARCHITECTURE.md) (P2a–P2h complete)
 > **Phase 3 Strategy:** [Form Phase 3 design](../designs/form-phase3/DESIGN.md) (P3a–P3d complete)

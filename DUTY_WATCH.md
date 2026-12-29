@@ -37,6 +37,49 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-29 02:13 CET | Record Core 0.1.0-experimental.3 publication
+
+Status: completed (publication recorded; independent review and owner merge of this documentation PR pending)
+Branch: `docs/core-experimental-3-publication`
+PR: not opened
+
+### Scope
+
+- Record the verified publication of `@vii-labs/core@0.1.0-experimental.3`.
+- Update current release, security, project-state, Form-gate, and website status text that still described the pre-publication candidate.
+- Do not publish, tag, stage, change runtime code, publish Form, or merge.
+
+### Changes
+
+- Recorded tag, workflow, registry, provenance, and published-tarball evidence in `docs/release/CORE_EXPERIMENTAL_RELEASE_READINESS.md`.
+- Updated `docs/governance/CORE_EXPERIMENTAL_RELEASE_SECURITY.md` and `docs/governance/EXPERIMENTAL_CORE_RELEASE.md` for the published `.3` `next` channel.
+- Updated `PROJECT_STATE.md`, `ROADMAP.md`, `docs/release/FORM_RELEASE_GATE.md`, and `docs/architecture/FORM_ARCHITECTURE.md`. Form remains private and unpublished; Form publication remains a separate owner decision.
+- Updated Getting Started and the public Core status version to `0.1.0-experimental.3`. `latest` remains the accidental `.2` tag.
+
+### Validation
+
+- npm registry on 2026-12-29 02:09 CET: versions `.2` and `.3`; `next` = `0.1.0-experimental.3`; `latest` = `0.1.0-experimental.2`.
+- Published tarball: 29,904 bytes, 68 entries, SHA-256 `cc75e5bd926b060d9515b6ff4cfa938b7ae8c5d05d307e201ef8ff56ddd1677c`, integrity `sha512-5lnBhMWi6ZaDXCHUWIg1jxoEyqvmd1+NYQrVdwc+7MXdA/Ha1oLjFyOki/SwRtowNsj0Et+GGARSwz1MA0hd+A==`.
+- Clean `npm install @vii-labs/core@next` resolved to `0.1.0-experimental.3` and imported `createDiagnosticsChannel`.
+- Tag `v0.1.0-experimental.3` peels to `e614f0430b9af117ca708542c9d8a2887c61256c` on `main`.
+- Publish run [52418851693](https://github.com/kas-labs/vii/actions/runs/52418851693) attempt 4: PASS.
+- `pnpm format:check`: PASS.
+- `pnpm release:core:check`: PASS.
+- `pnpm --filter @vii/web build`: PASS; 25 pages. Built Getting Started and status pages show `.3`.
+- `pnpm validate`: PASS; Core 94/94, Form 542/542; packed Form + published `@vii-labs/core@0.1.0-experimental.2` PASS.
+- `git diff --check`: PASS.
+
+### Architecture / compatibility
+
+- No runtime, package-boundary, or Form peer change.
+- Published Core `.3` exports `createDiagnosticsChannel`. Form still peers `>=0.1.0-experimental.2`.
+
+### Remaining / recovery
+
+- Independent review and owner merge of this documentation PR.
+- Form publication remains NO-GO until a separate owner decision.
+- Do not update `latest`, publish Form, or start another Core release from this handoff.
+
 ## 2026-12-28 22:38 CET | Core experimental.3 README and tarball record fix
 
 Status: completed (missing README and tarball records committed; independent review and owner merge pending)

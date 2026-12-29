@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (publication recorded; independent review and owner merge of this documentation PR pending)
 Branch: `docs/core-experimental-3-publication`
-PR: not opened
+PR: https://github.com/kas-labs/vii/pull/222
 
 ### Scope
 

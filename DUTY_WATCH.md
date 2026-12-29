@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (documentation audit recorded; independent review and owner merge pending)
 Branch: `cursor/form-publication-readiness-audit-45c2`
-PR: not opened
+PR: https://github.com/kas-labs/vii/pull/223
 
 ### Scope
 

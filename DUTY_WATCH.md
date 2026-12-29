@@ -37,6 +37,39 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-29 23:09 CET | Record Form RC CI evidence
+
+Status: completed (CI green; independent review and owner merge pending)
+Branch: `release/form-0-1-0-experimental-2`
+PR: https://github.com/kas-labs/vii/pull/225
+
+### Scope
+
+- Record exact-head PR CI for the Form `0.1.0-experimental.2` RC.
+- Do not merge, tag, publish, or change settings.
+
+### Changes
+
+- Recorded PR Validate and CodeQL success, including Form browser 198/198 and performance 41/41.
+- Left the local `construct1000MaxMs` misses in the earlier handoff. Canonical evidence is the CI gate.
+
+### Validation
+
+- PR Validate [52623541188](https://github.com/kas-labs/vii/actions/runs/52623541188): PASS; browser 198/198; performance 41/41; `construct1000MaxMs` 21.405 ms; tarball 105,577 B.
+- PR CodeQL [52623541271](https://github.com/kas-labs/vii/actions/runs/52623541271): PASS.
+- Governance, Dependency Review: PASS.
+
+### Architecture / compatibility
+
+- No additional package or runtime change.
+- `@vii-labs/form` remains unpublished.
+
+### Remaining / recovery
+
+- Independent review and owner merge of PR #225.
+- Do not tag, publish, or change settings.
+- Form publication remains NO-GO.
+
 ## 2026-12-29 23:05 CET | Prepare Form 0.1.0-experimental.2 release candidate
 
 Status: completed (RC prepared; independent review and owner merge pending; local Form performance gate failed)

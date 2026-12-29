@@ -572,6 +572,8 @@ Local environment: Node `v22.24.0`, pnpm `10.12.4` / `10.33.4`. Budgets were not
 | `pnpm nx performance form` | FAIL locally: `construct1000MaxMs` 135.552 ms, then 162.309 ms on rerun. Threshold remains 100 ms. This RC does not change Form runtime. Canonical evidence remains the exact-head CI gate. |
 | `pnpm --filter @vii/web build` | PASS; 25 pages |
 | `git diff --check` | PASS |
+| PR Validate [52623541188](https://github.com/kas-labs/vii/actions/runs/52623541188) | PASS; browser 198/198; performance 41/41; `construct1000MaxMs` 21.405 ms; tarball 105,577 B |
+| PR CodeQL [52623541271](https://github.com/kas-labs/vii/actions/runs/52623541271) | PASS |
 
 ### Remaining publication blockers at RC completion
 

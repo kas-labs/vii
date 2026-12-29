@@ -507,12 +507,13 @@ Run [52418851693](https://github.com/kas-labs/vii/actions/runs/52418851693) was 
 | Attempt | Result | Observed evidence |
 | --- | --- | --- |
 | 1 | FAIL | Environment protection rejected tag `v0.1.0-experimental.3`. The job had no steps. |
-| 2 | FAIL | Validation through pack passed. `npm stage publish` signed provenance, then failed with npm `E401`. |
+| 2 | FAIL | Validation through pack passed. `npm stage publish` signed provenance, then failed with npm `E401`. The owner reported that the npm Trusted Publisher configuration had status `Expired`, then deleted and recreated it. |
 | 3 | CANCELLED | Cancelled during `Set up job`. |
 | 4 | PASS | Finished 2026-12-29 01:58 CET. Toolchain: Node `v22.23.4`, npm `11.15.0`, pnpm `10.12.4`. Token guard accepted the `actions/setup-node` placeholder. `pnpm audit --prod --json` reported 0 findings across 466 production dependencies. Packed tarball matched the RC digest. `npm stage publish --tag next --provenance` staged `@vii-labs/core@0.1.0-experimental.3` with id `6bab9d8f-9404-4d81-82b1-9b2f33882bbf`. Provenance was published to the Sigstore transparency log at index `4616923129`. |
 
-The workflow stages the package. The registry later made `.3` public. This record does not claim a
-separate observation of the npm approval UI.
+The workflow stages the package. The registry later made `.3` public. Registry metadata for
+`@vii-labs/core@0.1.0-experimental.3` lists publisher `GitHub Actions` through Trusted Publisher
+`github`, and approver `vitalii.kas`. Email addresses are omitted.
 
 ### Registry verification
 
@@ -525,6 +526,8 @@ Verified from the npm registry on 2026-12-29:
 | `latest` | `0.1.0-experimental.2` (accidental; not updated by this publication) |
 | Published | 2026-12-29 02:03 CET |
 | Maintainer | `vitalii.kas` |
+| Approver | `vitalii.kas` |
+| Publisher | `GitHub Actions`, Trusted Publisher `github` |
 | Tarball | `https://registry.npmjs.org/@vii-labs/core/-/core-0.1.0-experimental.3.tgz` |
 | Size | 29,904 bytes packed; 117,954 bytes unpacked |
 | Entries | 68 |
@@ -543,9 +546,49 @@ matches the publication-status-independent text.
 Users must still install the experimental channel with `@vii-labs/core@next`. The accidental
 `latest` tag still points at `.2`.
 
+### Clean-install TypeScript check
+
+Run on 2026-12-29 in `/tmp/core-next-typecheck` with Node `v22.24.0`:
+
+```text
+npm init -y
+npm install @vii-labs/core@next typescript@5.9.3 --ignore-scripts
+npx tsc -p tsconfig.json --pretty false
+```
+
+The consumer imported `batch`, `computed`, `createDiagnostics`, `createDiagnosticsChannel`,
+`createScope`, and `state`, and called `createDiagnosticsChannel`. `npm ls @vii-labs/core`
+resolved to `0.1.0-experimental.3`. `tsc` exited 0.
+
+### Packed Form compatibility with published Core `.3`
+
+This check used a clean temporary project. Repository scripts were not changed. Existing packed
+Form coverage against published `@vii-labs/core@0.1.0-experimental.2` remains in
+`scripts/package-validation/validate-form.mjs`.
+
+```text
+pnpm --filter @vii-labs/form pack --pack-destination /tmp/form-core3-pack
+```
+
+The consumer installed that packed `@vii-labs/form@0.1.0-experimental.1` tarball and registry
+`@vii-labs/core@0.1.0-experimental.3`
+(`https://registry.npmjs.org/@vii-labs/core/-/core-0.1.0-experimental.3.tgz`).
+
+```text
+npm install --ignore-scripts
+npx tsc -p tsconfig.json
+node dist/main.js
+```
+
+Result: PASS. Type-check succeeded. The consumer imported Form and Core. `createDiagnosticsChannel`
+was present. `form.submit()` returned `succeeded`. Form diagnostics were active and emitted
+`form.submission.started`, `form.validation.started`, `form.validation.completed`,
+`form.submission.submitting`, and `form.submission.succeeded`.
+
 ### Remaining gates
 
 - Form remains private at `0.1.0-experimental.1` with peer `@vii-labs/core >=0.1.0-experimental.2`.
 - Packed Form compatibility coverage against published `.2` remains in place.
 - Form publication remains NO-GO until a separate owner publication decision.
+- Before each later publication, confirm that the npm Trusted Publisher configuration is not expired.
 - This record does not authorize a `latest` update, adapter publication, or another Core release.

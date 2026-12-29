@@ -37,6 +37,47 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-29 02:30 CET | Complete Core 0.1.0-experimental.3 publication record
+
+Status: completed (additional publication evidence recorded; owner review and merge of PR #222 pending)
+Branch: `docs/core-experimental-3-publication`
+PR: https://github.com/kas-labs/vii/pull/222
+
+### Scope
+
+- Complete the Core `0.1.0-experimental.3` publication record on PR #222.
+- Run packed Form compatibility against published `@vii-labs/core@0.1.0-experimental.3` without changing repository scripts.
+- Record the attempt 2 Trusted Publisher expiry incident, the clean `@vii-labs/core@next` TypeScript check, and the npm approver.
+- Do not change runtime code, workflows, npm or GitHub settings, or Form publication status. Do not merge.
+
+### Changes
+
+- Recorded the attempt 2 `E401` incident and the recovery check that the Trusted Publisher is not expired.
+- Recorded npm approver `vitalii.kas` without email addresses.
+- Recorded the clean-install TypeScript check of `@vii-labs/core@next`.
+- Recorded packed Form compatibility against registry Core `.3`. Existing `.2` coverage remains.
+
+### Validation
+
+- Packed Form + published `@vii-labs/core@0.1.0-experimental.3`: PASS. Commands: `pnpm --filter @vii-labs/form pack --pack-destination /tmp/form-core3-pack`; clean consumer `npm install --ignore-scripts`; `npx tsc -p tsconfig.json`; `node dist/main.js`. Core resolved from `https://registry.npmjs.org/@vii-labs/core/-/core-0.1.0-experimental.3.tgz`. Submit succeeded. Form diagnostics emitted 5 `form.*` events.
+- Clean `@vii-labs/core@next` TypeScript check: PASS. `npm install @vii-labs/core@next typescript@5.9.3 --ignore-scripts` resolved to `0.1.0-experimental.3`; `npx tsc -p tsconfig.json --pretty false` exited 0.
+- Registry metadata: approver `vitalii.kas`.
+- `pnpm format:check`: PASS.
+- `pnpm release:core:check`: PASS.
+- `git diff --check`: PASS.
+- `pnpm validate`: not run for this documentation follow-up.
+
+### Architecture / compatibility
+
+- No runtime, workflow, script, or Form publication change.
+- Form peer remains `>=0.1.0-experimental.2`. Published `.2` Form coverage remains.
+
+### Remaining / recovery
+
+- Owner review and merge of PR #222.
+- Before each later publication, confirm that the npm Trusted Publisher configuration is not expired.
+- Form publication remains NO-GO until a separate owner decision.
+
 ## 2026-12-29 02:13 CET | Record Core 0.1.0-experimental.3 publication
 
 Status: completed (publication recorded; independent review and owner merge of this documentation PR pending)

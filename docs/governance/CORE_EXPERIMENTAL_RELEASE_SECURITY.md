@@ -41,8 +41,10 @@ maintainer published the reviewed `.2` artifact locally with 2FA. The bootstrap 
 `publish-core.yml` with stage-only permission (`createStagedPackage`); the npm bootstrap token is revoked.
 On 2026-12-29 the Environment permits only the tag `v0.1.0-experimental.3`. Publish run
 [52418851693](https://github.com/kas-labs/vii/actions/runs/52418851693) attempt 1 failed because
-that tag was not yet allowed. Attempt 2 failed at staging with npm `E401`. Attempt 4 staged
-`.3` with provenance. The registry then published `.3` on `next`. `latest` remained `.2`.
+that tag was not yet allowed. Attempt 2 failed at staging with npm `E401`. The owner reported that
+the npm Trusted Publisher configuration had status `Expired`, then deleted and recreated it.
+Attempt 4 staged `.3` with provenance. The registry then published `.3` on `next`. `latest`
+remained `.2`. Registry metadata lists approver `vitalii.kas`.
 
 ## External maintainer setup
 
@@ -112,10 +114,11 @@ still defined by the receiving service's trust policy. See [GitHub OIDC permissi
    generated Core changelog, and version update. Core is already public; do not treat this as a first
    `private` removal.
 2. Configure the external GitHub Environment and npm Trusted Publisher against the reviewed workflow.
+   Before each publication, confirm that the Trusted Publisher configuration is not expired.
 3. Re-run all release-time evidence at the immutable candidate commit and review the tarball.
 4. Obtain explicit maintainer approval for the tag and the one-time publish run.
-5. Verify the npm `next` artifact, version, provenance, and public package contents after publication;
-   record the result and any incident/rollback action.
+5. Verify the npm `next` artifact, version, provenance, approver, and public package contents after
+   publication; record the result and any incident/rollback action.
 
 No step authorizes `latest`, adapters, CLI packages, telemetry, transport, or automatic future
 publications. A failed or partial publication follows the corrective-release policy in

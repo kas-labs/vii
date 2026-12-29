@@ -113,7 +113,7 @@ Audit:
 
 Release blockers and documentation status after the Core release-readiness audit:
 
-- **Publication NO-GO:** Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. Form remains private and unpublished. Form uses a namespace import and disables diagnostics when the factory is absent, which still matters for published `.2`. Form publication requires a separate owner publication decision.
+- **Publication NO-GO:** Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. A clean packed Form consumer against that registry version type-checked, submitted successfully, and emitted Form diagnostics. Form remains private and unpublished. Form uses a namespace import and disables diagnostics when the factory is absent, which still matters for published `.2`. Form publication requires a separate owner publication decision.
 - `packages/form/README.md` §19 now records the current CI bundle measurements: root 58,224 / 13,654 / 11,974; `createField` 17,107 / 4,925 / 4,408. The tarball figure is the `a450b3a` measurement of 105,437 B compressed.
 - `docs/architecture/FORM_ARCHITECTURE.md`, `docs/designs/form-phase3/DESIGN.md`, and `docs/designs/form-p3c/DESIGN.md` now record Phase 3 graduation and the remaining publication NO-GO.
 - `.changeset/preview-form-candidate.md` remains unconsumed. Its text now matches the current Preview inventory.

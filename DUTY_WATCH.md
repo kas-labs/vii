@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (RC prepared; independent review and owner merge pending; local Form performance gate failed)
 Branch: `release/form-0-1-0-experimental-2`
-PR: not opened
+PR: https://github.com/kas-labs/vii/pull/225
 
 ### Scope
 

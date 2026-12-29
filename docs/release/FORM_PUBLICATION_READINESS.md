@@ -8,6 +8,7 @@ Workspace Form: `@vii-labs/form@0.1.0-experimental.1`, `"private": true`, unpubl
 Published Core: `@vii-labs/core@0.1.0-experimental.3` on npm `next`.
 Accidental Core `latest`: `0.1.0-experimental.2`.
 Recommended first Form version: `0.1.0-experimental.2` on npm `next`.
+Recommended first Form Git tag: `form-v0.1.0-experimental.2`.
 
 ## 1. Recommendation
 
@@ -70,7 +71,7 @@ Lifecycle concerns: none for this documentation audit
 File-size budget: <=250 preferred; review >300; >400 requires approved exception. No production source changes.
 Function-size budget: <=40 preferred; >80 requires approved exception. No production source changes.
 Required verification: packed Form inspection, Changesets dry run, pnpm validate, browser, performance, CI
-Unresolved architecture decisions: owner must accept the recommended version, dist-tag, and Core peer range before RC preparation
+Unresolved architecture decisions: owner must accept the recommended version, dist-tag, Git tag name, and Core peer range before RC preparation
 ```
 
 System Design First lightweight exception: this is a documentation-only audit. No production
@@ -207,6 +208,24 @@ exports `createDiagnosticsChannel`. That version is published `.3`.
 
 This audit recommends `.3`. The owner decides before RC preparation.
 
+### Git release tag
+
+Recommend the package-prefixed tag `form-v0.1.0-experimental.2`.
+
+The Core scheme would name Form `0.1.0-experimental.2` as `v0.1.0-experimental.2`. That tag already
+exists and peels to `4c896a9e20c109bf50743c89ac7364999d4528a0`, the Core `.2` bootstrap commit.
+Reusing it would retarget or collide with the published Core `.2` release. This audit does not
+change or create any tag.
+
+The later RC and publication path must use `form-v0.1.0-experimental.2` in all of these places:
+
+- the GitHub `npm-publish` environment tag rule;
+- the Form publish workflow `ref` and confirm input;
+- the Form release check.
+
+Do not use `v0.1.0-experimental.2` for Form. Later Form versions need the same package prefix, for
+example `form-v0.1.0-experimental.3`.
+
 ## 6. Packed Form tarball
 
 Packed on this commit after `pnpm validate`:
@@ -319,11 +338,36 @@ Corrected Stage B is recorded in `FORM_RELEASE_GATE.md`. Summary:
 4. Make Form publishable, apply `0.1.0-experimental.2`, add changelog and `next` publish metadata,
    rewrite the README, and update pins.
 5. Independent review and owner merge of the RC.
-6. First publication is an owner-run 2FA bootstrap of the reviewed tarball with `--access public`
-   and `--tag next`. Trusted Publisher cannot be configured before the package exists.
-7. After `@vii-labs/form` exists, the owner configures a stage-only Trusted Publisher for the
+6. The owner creates `form-v0.1.0-experimental.2` on the approved `main` commit. Do not create
+   `v0.1.0-experimental.2`; that tag already belongs to Core `.2`.
+7. First publication is an owner-run 2FA bootstrap of the reviewed tarball with `--access public`
+   and `--tag next`. Trusted Publisher cannot be configured before the package exists. That local
+   bootstrap has no CI provenance attestation, unlike Core `.3`. Replacement evidence is defined
+   in §7.1.
+8. After `@vii-labs/form` exists, the owner configures a stage-only Trusted Publisher for the
    reviewed Form workflow. Later versions use OIDC `npm stage publish --tag next --provenance`
    and npm 2FA approval.
+
+## 7.1 First-publication provenance
+
+Core `.3` was staged by GitHub Actions through Trusted Publishing. The published `.3` registry
+record includes SLSA provenance and an npm publish attestation.
+
+The first `@vii-labs/form` publication cannot use that path. The package does not exist yet, so a
+Trusted Publisher cannot be configured, and the Core `.2` lesson is that a brand-new package could
+not be staged. The owner therefore publishes the reviewed tarball locally with interactive npm
+2FA. That bootstrap publish has **no CI provenance attestation**.
+
+The evidence that replaces CI provenance for the first Form publication is:
+
+1. `form-v0.1.0-experimental.2` peels to the approved commit, and that commit is on `main`.
+2. The published tarball is built from that tagged commit, not from an untagged working tree.
+3. The RC records packed size, entry count, SHA-256, SHA-512, and npm integrity before publication.
+4. After publication, those recorded digests are compared with the registry tarball. A mismatch
+   is a failed publication, not a documentation correction.
+
+Later Form versions return to the Core `.3` contract: OIDC stage-only publication with provenance,
+then digest comparison against the RC record.
 
 ## 8. Validation evidence
 
@@ -366,18 +410,26 @@ owner separately authorizes it. The RC must resolve the preparation blockers.
 8. Packed Form CI coverage still installs published Core `.2`. RFC 0025 item 3 wants the factory
    Core after publication.
 9. There is no reviewed Form publish workflow or Form release check.
-10. Explicit owner authorization for RC preparation is absent.
+10. The Core-scheme tag `v0.1.0-experimental.2` already exists and points to Core `.2`. The RC
+    must adopt a package-prefixed Form tag such as `form-v0.1.0-experimental.2` and use that name
+    in the GitHub environment tag rule, the Form publish workflow ref and confirm input, and the
+    Form release check.
+11. Explicit owner authorization for RC preparation is absent.
 
 ### Publication blockers
 
 1. Independent review and owner merge of this audit.
 2. Separate owner authorization, independent review, and owner merge of the RC PR.
 3. First `@vii-labs/form` publication cannot use a Trusted Publisher until the package exists.
-4. `npm-publish` currently permits only `v0.1.0-experimental.3`. Form needs its own tag rule.
+4. `npm-publish` currently permits only `v0.1.0-experimental.3`. Form needs its own tag rule for
+   `form-v0.1.0-experimental.2`.
 5. Owner inspection of first-publication dist-tags, including the likely automatic `latest`.
-6. After the package exists, owner configuration of a stage-only Trusted Publisher, with expiry
+6. The first local 2FA publication has no CI provenance attestation. The owner must record the
+   tag commit, confirm it is on `main`, build the tarball from that tag, and compare the recorded
+   digests with the registry artifact.
+7. After the package exists, owner configuration of a stage-only Trusted Publisher, with expiry
    checked before later versions.
-7. Explicit owner approval for tag, first publication or later staging, and npm 2FA.
+8. Explicit owner approval for tag, first publication or later staging, and npm 2FA.
 
 ## 10. Steps only the owner can perform
 
@@ -386,14 +438,16 @@ owner separately authorizes it. The RC must resolve the preparation blockers.
 3. Decide the Form version, `next` dist-tag policy, and Core peer range if the recommendations
    in §5 are not accepted.
 4. Independently review and merge the later RC PR.
-5. Create the Form release tag on the approved `main` commit.
+5. Create `form-v0.1.0-experimental.2` on the approved `main` commit. Do not create or move
+   `v0.1.0-experimental.2`.
 6. Perform the first `@vii-labs/form` publication with interactive npm 2FA from that tag. Do not
    put an OTP in the repository, a secret, an issue, a pull request, or chat.
-7. Inspect the published tarball, provenance if present, and dist-tags immediately after first
-   publication. Record that `latest` cannot be removed.
+7. Inspect the published tarball and dist-tags immediately after first publication. Record that
+   the local bootstrap has no CI provenance attestation, compare the recorded digests with the
+   registry artifact, and record that `latest` cannot be removed.
 8. After the package exists, configure npm Trusted Publisher for the reviewed Form workflow,
    `npm-publish`, and `npm stage publish` only. Confirm the configuration is not expired.
-9. Retarget or extend the protected `npm-publish` environment to the Form release tag.
+9. Retarget or extend the protected `npm-publish` environment to `form-v0.1.0-experimental.2`.
 10. For later Form versions, dispatch the workflow, inspect the staged tarball, and approve or
     reject with npm 2FA.
 11. Create GitHub release notes after registry verification.

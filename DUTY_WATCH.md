@@ -37,6 +37,42 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-29 14:14 CET | Close Form audit tag and provenance gaps
+
+Status: completed (documentation follow-up recorded; independent review and owner merge pending)
+Branch: `docs/form-publication-readiness-audit`
+PR: https://github.com/kas-labs/vii/pull/224
+
+### Scope
+
+- Fix two gaps on PR #224: Form release-tag naming, and first-publication provenance.
+- Keep the change documentation-only. Do not change code, versions, changesets, workflows, or settings. Do not create or move any tag. Do not merge.
+
+### Changes
+
+- Recommended `form-v0.1.0-experimental.2` because `v0.1.0-experimental.2` already peels to Core `.2` at `4c896a9`.
+- Recorded that the GitHub environment tag rule, Form publish workflow ref and confirm input, and Form release check must use the package-prefixed tag.
+- Recorded that the first local 2FA bootstrap has no CI provenance attestation, unlike Core `.3`, and named the replacement evidence.
+- Updated `docs/release/FORM_PUBLICATION_READINESS.md`, `docs/release/FORM_RELEASE_GATE.md`, and `docs/designs/form-release-readiness/release-sequence.mmd`.
+
+### Validation
+
+- Confirmed local and remote tag `v0.1.0-experimental.2` peels to `4c896a9e20c109bf50743c89ac7364999d4528a0`.
+- `pnpm format:check`: PASS.
+- `git diff --check`: PASS.
+- `pnpm validate`: not run for this documentation follow-up.
+
+### Architecture / compatibility
+
+- No runtime, version, private-flag, Changeset, workflow, tag, or registry change.
+- Form remains private and unpublished. Publication remains NO-GO.
+
+### Remaining / recovery
+
+- Independent review and owner merge of PR #224.
+- Do not start Form RC preparation until the owner separately authorizes it.
+- Form publication remains NO-GO.
+
 ## 2026-12-29 13:33 CET | Audit Form publication readiness
 
 Status: completed (documentation audit recorded; independent review and owner merge pending)

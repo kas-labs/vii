@@ -134,7 +134,11 @@ points at `.2`. Adapters and CLI Core remain private. `@vii-labs/form@0.1.0-expe
 published on npm `next` with peer `@vii-labs/core >=0.1.0-experimental.3`. Form `latest` also
 resolves to `0.1.0-experimental.2`. Form remains Preview, not Stable. Users must install
 `@vii-labs/form@next` and `@vii-labs/core@next`. The first Form publication has no provenance
-attestation. Publication evidence is in `docs/release/FORM_PUBLICATION_READINESS.md`.
+attestation. Later Form versions use the reviewed stage-only workflow
+`.github/workflows/publish-form.yml`. That workflow does not publish by itself. The owner
+must still configure the Form Trusted Publisher and an exact `form-v<version>` environment
+tag rule before a later dispatch. Publication evidence and owner steps are in
+`docs/release/FORM_PUBLICATION_READINESS.md`.
 The `examples/core-reference` checkout flow is the first real packed-Core reference consumer: it
 uses only public State, Computed, and Scope APIs and is copied into a clean temporary project by
 package validation, where it installs the packed Core artifact without a workspace alias.
@@ -384,7 +388,7 @@ cost.
 - Public API, package, protocol, compatibility, privacy, security, or migration changes follow the RFC/ADR governance rules.
 
 - Engineering governance process index: `docs/governance/REPOSITORY_OPERATING_MODEL.md` now ties discovery, SWOT/RAID, RACI, estimates, Design First, accessibility, verification, independent PR review, owner merge and release quality gates into one proportional workflow. It extends existing Task Triage and does not change runtime architecture or roadmap sequence.
-- Current CI workflows remain unchanged; full Validate, browser and Form performance checks run on PRs, including documentation-only work. The workflow inventory is recorded for a future, separately approved cost/coverage review.
+- Full Validate, browser and Form performance checks run on PRs, including documentation-only work. `publish-form.yml` is a manual Form stage-only workflow and does not run on ordinary pull requests. The workflow inventory is recorded for a future, separately approved cost/coverage review.
 
 ## Quality baseline
 

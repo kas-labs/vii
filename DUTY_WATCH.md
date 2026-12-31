@@ -37,6 +37,48 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-31 14:34 CET | Add Form staged publish workflow
+
+Status: completed (workflow and documentation change; independent review and owner merge pending)
+Branch: `ci/form-staged-publish-workflow`
+PR: not opened yet
+
+### Scope
+
+- Add a reviewed Form stage-only publish workflow matching the Core OIDC contract.
+- Replace the Form release-check assertion that no publish workflow exists with workflow assertions and executed token, tag/version, and confirm guards.
+- Document owner Trusted Publisher and exact `form-v<version>` environment tag-rule steps.
+- Do not change `publish-core.yml`, package versions, runtime code, or repository settings.
+- Do not create tags, dispatch workflows, stage packages, publish, or merge.
+
+### Changes
+
+- Added `.github/workflows/publish-form.yml`: `workflow_dispatch` only, `npm-publish`, `contents: read` and `id-token: write`, Core action SHAs, Node `22.23.4`, npm `11.15.0`. The workflow does not hardcode a Form version. It runs only on `form-v<version>`, requires `packages/form/package.json` to equal `<version>` and confirm to equal `publish-form-v<version>`, fails if the tag commit is not on `main` or the version already exists on npm, keeps the setup-node token guard, then runs frozen install, `pnpm validate`, `pnpm release:form:check`, `pnpm audit --prod`, pack, gzip and uncompressed-tar SHA-256, and `npm stage publish --access public --tag next --provenance`.
+- Updated `scripts/release-validation/validate-form-release-candidate.mjs` to assert the workflow and execute the token, tag/version, and confirm guards with passing and failing inputs.
+- Documented owner steps in `docs/release/FORM_PUBLICATION_READINESS.md` and `docs/release/FORM_RELEASE_GATE.md`.
+- Updated `PROJECT_STATE.md` and the CI inventory in `docs/governance/REPOSITORY_OPERATING_MODEL.md` because a Form publish workflow now exists.
+
+### Validation
+
+- `pnpm release:form:check`: PASS, including executed token, tag/version, and confirm guards.
+- `pnpm release:core:check`: PASS.
+- `pnpm format:check`: PASS.
+- `pnpm validate`: PASS.
+- `git diff --check`: PASS.
+- GitHub PR checks: not run yet.
+- Workflow dispatch, tag creation, npm staging, and publication: not run.
+
+### Architecture / compatibility
+
+- No runtime source, package version, public API, dist-tag, or `publish-core.yml` change.
+- Form remains Preview. Later Form publication still requires owner Trusted Publisher configuration, an exact environment tag rule, workflow dispatch, and npm 2FA.
+
+### Remaining / recovery
+
+- Open the pull request, wait for independent review, and leave merge to the owner.
+- Owner must still configure the npm Trusted Publisher for `@vii-labs/form` and an exact `form-v<version>` tag rule on `npm-publish` before any later Form dispatch.
+- Do not dispatch `publish-form.yml`, tag, stage, or publish from this task.
+
 ## 2026-12-31 02:52 CET | PR 227 CI completed on current head
 
 Status: completed (CI green on current head; independent review and owner merge pending)

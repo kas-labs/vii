@@ -1,6 +1,6 @@
 # Vii Form P3c — React 19 Form Actions & RSC Boundary Hygiene
 
-- **Status:** Accepted on 2026-12-25. Owner architecture approval recorded. Implementation merged as PR #215 on 2026-12-27. P3d graduation review merged as PR #217. Acceptance is not implementation evidence. Publication remains unauthorized.
+- **Status:** Accepted on 2026-12-25. Owner architecture approval recorded. Implementation merged as PR #215 on 2026-12-27. P3d graduation review merged as PR #217. Acceptance is not implementation evidence. Form remains Preview. Publication evidence is in `docs/release/FORM_PUBLICATION_READINESS.md`.
 - **Owner:** Kas Labs / Vii Maintainers
 - **Date:** 2026-12-25
 - **Slice:** P3c (System Design accepted; implementation merged as PR #215)
@@ -87,7 +87,7 @@ Verified on 2026-12-25 against `main` at `128cf527bde3c08aa1fe9b01d422738ad6e293
 - `main` push CI for P3b merge `28f4ced` succeeded: Validate [51783783034](https://github.com/kas-labs/vii/actions/runs/51783783034) and CodeQL [51783783135](https://github.com/kas-labs/vii/actions/runs/51783783135).
 - `main` push CI for `128cf52` (PR #214) succeeded: Validate [51845174783](https://github.com/kas-labs/vii/actions/runs/51845174783) and CodeQL [51845174641](https://github.com/kas-labs/vii/actions/runs/51845174641).
 - `@vii-labs/core` now exports experimental `createDiagnosticsChannel()`. Form detects a missing factory through a namespace import.
-- `@vii-labs/form` remains Preview, private, version `0.1.0-experimental.1`, unpublished. Peer `react` remains `>=18.0.0`.
+- At P3c, `@vii-labs/form` remained Preview, private, version `0.1.0-experimental.1`, unpublished. Current publication status is in `docs/release/FORM_PUBLICATION_READINESS.md`. Peer `react` remains `>=18.0.0`.
 - Current React public surface (`packages/form/api-surface.json`): 7 runtime exports and 12 public types. `"use client"` is absent from `packages/form/src/adapters/react/index.ts`.
 - Current React adapter uses `useSyncExternalStore` and imports only from `react`. It does not import `react-dom`, `useActionState`, or `useFormStatus`.
 - React submission today is `onSubmit` + `preventDefault` + `useForm(form).submit(action)` as documented in `packages/form/README.md`.

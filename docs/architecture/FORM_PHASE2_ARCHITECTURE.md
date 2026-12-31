@@ -4,11 +4,11 @@ This document establishes the official architecture, scope, and roadmap for `@vi
 
 ## 1. Current Phase 1 Baseline
 
-Vii Form has successfully completed Phase 1 product development. Phase 2 product development is complete (P2a–P2h). Preview readiness is confirmed. The package remains Preview, private, and unpublished.
+Vii Form has successfully completed Phase 1 product development. Phase 2 product development is complete (P2a–P2h). Preview readiness is confirmed. The package remains Preview. `@vii-labs/form@0.1.0-experimental.2` is published on npm `next`.
 
-- **Current Status:** Preview (`vii.stability: "preview"`). Phase 2 product development complete. Preview readiness confirmed. Not Stable. Not published.
-- **Version:** `0.1.0-experimental.1`
-- **Publication:** Deferred (Private). Publication remains a separate explicit maintainer gate. P2h does not publish.
+- **Current Status:** Preview (`vii.stability: "preview"`). Phase 2 product development complete. Preview readiness confirmed. Not Stable. Published on npm `next`.
+- **Version:** `0.1.0-experimental.2`
+- **Publication:** Published on npm `next`. P2h did not publish. Later versions remain a separate explicit maintainer gate.
 - **Architecture Base:** Headless state engine, strictly separating domain values from raw presentation, with framework adapters.
 - **Validation:** Standard Schema native, fully async-capable, independent generation tracking, explicit cross-field dependencies (P2c).
 - **Identity:** Stable key extraction for FieldArrays; explicit logical `register` / `unregister` (P2b).
@@ -182,11 +182,11 @@ _No fourth Core lifecycle state (e.g., active/inactive) is permitted._
 
 ## 11. Compatibility Policy (Preview Phase)
 
-`@vii-labs/form` is a **Preview Candidate** (`0.1.0-experimental.1`).
+`@vii-labs/form` is a **Preview** package (`0.1.0-experimental.2` on npm `next`).
 
 - **API Compatibility Rule:** Additive changes are allowed via minor/patch bumps. Preview breaking changes remain possible, but deprecation should be preferred where practical and support cost is reasonable.
 - **API Snapshot Governance:** Every public API change REQUIRES an update to `packages/form/api-surface.json` and its boundary tests. No accidental exports.
-- **Version/Release Separation:** Package remains private and unpublished. Internal slices do not automatically mandate package version bumps until a release gate is executed.
+- **Version/Release Separation:** Internal slices do not automatically mandate package version bumps. Publication remains a separate explicit maintainer gate.
 
 ## 12. Performance, Security, and Accessibility Continuity
 
@@ -366,7 +366,7 @@ Phase 2 concludes when the following are evidenced. P2h evaluated each criterion
 4. **P1l performance and bundle budgets are met or explicitly justified via ADR.** Satisfied: 41/41 HARD gates pass on the P2h audit; `packages/form/performance-budgets.json` is unchanged.
 5. **Scope is strictly defined by the accepted Phase 2 roadmap slices.** Satisfied: P2a–P2h complete. No P2i. No Phase 3 Form work, Signal Forms implementation, publication, or version bump is part of graduation.
 
-**Graduation conclusion:** Phase 2 product development complete. Preview readiness confirmed. Package remains Preview (`vii.stability: "preview"`), private (`"private": true`), and unpublished. Publication remains a separate explicit maintainer gate. This is not a Stable API promotion and not a production npm release.
+**Graduation conclusion:** Phase 2 product development complete. Preview readiness confirmed. At P2h the package remained Preview (`vii.stability: "preview"`), private (`"private": true`), and unpublished. Later publication did not promote Form to Stable.
 
 ## 15. Open Questions
 

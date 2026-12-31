@@ -1,17 +1,16 @@
 # Vii Form Release Readiness Gate
 
-Status: Form Production Phase 1 complete. Form Phase 2 product development complete. Form Phase 3 graduation review (P3d) complete. Preview readiness confirmed. The workspace Form RC is `@vii-labs/form@0.1.0-experimental.2`. The package remains Preview and unpublished.
+Status: Form Production Phase 1 complete. Form Phase 2 product development complete. Form Phase 3 graduation review (P3d) complete. Preview readiness confirmed. `@vii-labs/form@0.1.0-experimental.2` is published on npm `next`. The package remains Preview, not Stable.
 
-Publication status: **Deferred / NO-GO** — Owner decision 2026-12-29 authorized RC preparation only. Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. Form publication still requires explicit maintainer release approval. Tagging, settings changes, and publication are not authorized by the RC.
+Publication status: **PUBLISHED on `next`** — The owner published `@vii-labs/form@0.1.0-experimental.2` on 2026-12-31 from tag `form-v0.1.0-experimental.2`. `latest` also resolves to that first version. That is not a Stable promise. Install `@vii-labs/form@next` with `@vii-labs/core@next`.
 
-The Form publication-readiness audit and the RC preparation record are in
-[`FORM_PUBLICATION_READINESS.md`](./FORM_PUBLICATION_READINESS.md). Form publication remains
-**NO-GO**.
+The Form publication-readiness audit, RC preparation record, and publication evidence are in
+[`FORM_PUBLICATION_READINESS.md`](./FORM_PUBLICATION_READINESS.md).
 
 P3d recommendation:
 
 - **Phase 3 graduation: GO.** P3a–P3c evidence is present on exact-head `main` `e8f3515`. Preview readiness remains confirmed.
-- **Form publication: NO-GO.** At P3d, published `@vii-labs/core@0.1.0-experimental.2` did not export `createDiagnosticsChannel`. Published `.3` now exports that factory. Form publication still requires a separate owner decision. See `docs/release/CORE_EXPERIMENTAL_RELEASE_READINESS.md` and `docs/release/FORM_PUBLICATION_READINESS.md`.
+- **Form publication at P3d: NO-GO.** At P3d, published `@vii-labs/core@0.1.0-experimental.2` did not export `createDiagnosticsChannel`. Published `.3` later exported that factory. First publication evidence is in `docs/release/FORM_PUBLICATION_READINESS.md`.
 
 ---
 
@@ -21,8 +20,8 @@ This document defines the release gate for `@vii-labs/form`. It formally separat
 
 1. **P1m Phase 1 Graduation (Historical, achieved):** Verified Phase 1 package readiness, API snapshot, documentation, packed-consumer matrix, Chromium browser/a11y gate, and 41 HARD performance/bundle budgets. Historical inventory at P1m: 18 runtime exports and 74 named types; Chromium browser suite 31/31.
 2. **P2h Phase 2 Graduation (Historical, achieved):** Final Phase 2 API review, documentation sync, and performance audit. Historical inventory at P2h: 35 runtime exports and 93 public named types. Cross-browser acceptance at P2h: Chromium 46/46, Firefox 46/46, WebKit 46/46 (138/138). Packed consumers 8/8 plus Angular 17 signal-only / no-`@angular/forms`. 41/41 HARD gates passed. Package remained unpublished.
-3. **P3d Phase 3 Graduation (Achieved as a review):** API, packed-consumer, cross-browser, accessibility, security/privacy, SSR/RSC, memory, and 41 HARD performance audit after P3b and P3c. Current inventory: 36 runtime exports and 97 public named types. Package remains unpublished.
-4. **Explicit Publication Gate (Deferred / NO-GO):** The manual maintainer approval process required before making the package publishable, applying Changeset versions, and publishing the package artifact to npm. Published Core `.3` closed the factory gap. Form publication still requires a separate owner decision.
+3. **P3d Phase 3 Graduation (Achieved as a review):** API, packed-consumer, cross-browser, accessibility, security/privacy, SSR/RSC, memory, and 41 HARD performance audit after P3b and P3c. Current inventory: 36 runtime exports and 97 public named types. At P3d the package remained unpublished.
+4. **Explicit Publication Gate (Published on `next`):** `@vii-labs/form@0.1.0-experimental.2` is published. Form remains Preview. Later versions still require a separate owner decision, Trusted Publisher configuration, and uncompressed-tar digest comparison.
 
 Phase completion is not Stable API status and is not publication. Preview under `docs/governance/API_STABILITY.md` means the design is usable and documented, still subject to refinement; breaking changes require migration notes and explicit release communication.
 
@@ -30,12 +29,10 @@ Phase completion is not Stable API status and is not publication. Preview under 
 
 The repository Changesets configuration (`.changeset/config.json`) does **not** enable `privatePackages.version: true`. Consequently:
 
-- Packages marked `"private": true` (such as `@vii-labs/form`) are intentionally skipped by `pnpm changeset version`.
-- Running `pnpm changeset status` detects zero packages to be bumped while `@vii-labs/form` remains private.
-- Version application will occur only when publication is explicitly authorized and `@vii-labs/form` is made publishable in a dedicated publication PR.
-- P2h and P3d must not consume `.changeset/preview-form-candidate.md`, bump `0.1.0-experimental.1`, remove `"private": true`, add `publishConfig`, enter prerelease mode, publish, or create a release tag.
-- The existing changeset describes the current 36/97 Preview inventory and the three-engine browser gate. A later publication PR must recheck that text before versioning.
-- `.changeset/pre.json` currently keeps the repository in `experimental` prerelease mode. In that mode, `pnpm changeset pre enter preview` fails. A disposable dry run on `439fa03` showed that making Form publishable and running `pnpm changeset version` produces `@vii-labs/form@0.1.0-experimental.2` and does not change `@vii-labs/core`.
+- Packages marked `"private": true` are intentionally skipped by `pnpm changeset version`.
+- P2h and P3d did not consume `.changeset/preview-form-candidate.md`, bump `0.1.0-experimental.1`, remove `"private": true`, add `publishConfig`, enter prerelease mode, publish, or create a release tag.
+- The RC later made Form publishable, consumed that Changeset, and produced `@vii-labs/form@0.1.0-experimental.2`.
+- `.changeset/pre.json` currently keeps the repository in `experimental` prerelease mode. In that mode, `pnpm changeset pre enter preview` fails.
 
 ### Three Distinct Versioning & Stability Concepts
 
@@ -44,7 +41,7 @@ To prevent ambiguity, the following three concepts must never be conflated:
 1. **API Stability Tier (`vii.stability: "preview"`):**
    A Vii governance classification under `docs/governance/API_STABILITY.md` indicating that the API surface has graduated from experimental exploration to a hardened candidate, subject to pre-1.0 stability rules. P2h and P3d do not promote Form to Stable.
 2. **Package Publishability (`"private": true` vs `"private": false`):**
-   A packaging status in `package.json`. While `"private": true` is retained, package publication is strictly blocked and Changesets ignores the package.
+   A packaging status in `package.json`. After the RC, Form is publishable. Publication still requires a separate owner decision.
 3. **npm Semver Release String:**
    The exact version string generated when Changesets versions the package. The repository is already in experimental prerelease mode. A publishable Form with the current `minor` Changeset versions to `0.1.0-experimental.2`. Path A (`0.2.0`) and Path B (`0.2.0-preview.0`) are stale: `changeset pre enter preview` fails while experimental pre mode is active, and `changeset pre exit` would also rewrite Core from `0.1.0-experimental.3` to `0.1.0`.
 
@@ -115,17 +112,18 @@ Audit:
 
 Release blockers and documentation status after the Core release-readiness audit:
 
-- **Publication NO-GO:** Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. A clean packed Form consumer against that registry version type-checked, submitted successfully, and emitted Form diagnostics. Form remains private and unpublished. Form uses a namespace import and disables diagnostics when the factory is absent, which still matters for published `.2`. Form publication requires a separate owner publication decision.
-- `packages/form/README.md` §19 now records the current CI bundle measurements: root 58,224 / 13,654 / 11,974; `createField` 17,107 / 4,925 / 4,408. The tarball figure is the `a450b3a` measurement of 105,437 B compressed.
-- `docs/architecture/FORM_ARCHITECTURE.md`, `docs/designs/form-phase3/DESIGN.md`, and `docs/designs/form-p3c/DESIGN.md` now record Phase 3 graduation and the remaining publication NO-GO.
-- `.changeset/preview-form-candidate.md` remains unconsumed. Its text now matches the current Preview inventory.
+- **Publication after Core `.3`:** Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. A clean packed Form consumer against that registry version type-checked, submitted successfully, and emitted Form diagnostics. Form uses a namespace import and disables diagnostics when the factory is absent, which still matters for published `.2`. First Form publication later completed; see `FORM_PUBLICATION_READINESS.md` §13.
+- `packages/form/README.md` §19 no longer freezes local bundle figures. Performance, memory, and package-size budgets remain the 41 automated HARD checks. Methodology is in `docs/performance/FORM_P1L_BASELINE.md`.
+- `docs/architecture/FORM_ARCHITECTURE.md`, `docs/designs/form-phase3/DESIGN.md`, and `docs/designs/form-p3c/DESIGN.md` recorded Phase 3 graduation. Current publication status is in `FORM_PUBLICATION_READINESS.md`.
+- The RC consumed `.changeset/preview-form-candidate.md`. Current publication status is in `FORM_PUBLICATION_READINESS.md` §13.
 
-### Stage B: Future Publication Authorization (Pending Maintainer Approval)
+### Stage B: First Publication (Completed for `0.1.0-experimental.2`)
 
-Owner decision 2026-12-29 authorized RC preparation only. Stage B publication remains **NO-GO**.
-This RC does not tag, publish, or change settings. There is no Form publish workflow in the RC;
-that workflow is prepared after `@vii-labs/form` exists. Evidence is in
-[`FORM_PUBLICATION_READINESS.md`](./FORM_PUBLICATION_READINESS.md).
+The owner tagged `form-v0.1.0-experimental.2` on `main` `0829b21` and published
+`@vii-labs/form@0.1.0-experimental.2` on 2026-12-31. There is still no Form publish workflow.
+Later versions need a reviewed stage-only Trusted Publisher after the owner configures it.
+Evidence is in [`FORM_PUBLICATION_READINESS.md`](./FORM_PUBLICATION_READINESS.md) §13.
+This record does not authorize another publication, settings change, or merge.
 
 0. **Core factory release:** Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. RFC 0025 requires the later Form release PR to raise the Core peer to that first factory-exporting version unless the owner explicitly keeps `>=0.1.0-experimental.2`.
 
@@ -138,8 +136,8 @@ that workflow is prepared after `@vii-labs/form` exists. Evidence is in
 7. **RC merge:** Independent review and owner merge of the RC PR. Merge is not publication.
 8. **Release tag:** Create `form-v0.1.0-experimental.2` on the approved `main` commit. Do not use `v0.1.0-experimental.2`; that tag already exists and points to Core `.2`. The GitHub environment tag rule, the Form publish workflow ref and confirm input, and the Form release check must all use the package-prefixed name.
 9. **First publication bootstrap:** `@vii-labs/form` does not exist on npm. A Trusted Publisher cannot be configured before the package exists. Core `.2` staged bootstrap failed for a brand-new package. The owner publishes the reviewed tarball once, locally, with interactive npm 2FA, `--access public`, and `--tag next`, from `form-v0.1.0-experimental.2`. Do not use `pnpm publish` without an explicit tag. Do not put an OTP in the repository, a secret, an issue, a pull request, or chat.
-10. **First-publication provenance:** The local 2FA bootstrap has no CI provenance attestation, unlike Core `.3`. Replacement evidence is: the tag peels to a commit on `main`; the tarball is built from that tag; the RC records packed size, entry count, SHA-256, SHA-512, and npm integrity; those digests are compared with the registry tarball after publication.
+10. **First-publication provenance:** The local 2FA bootstrap has no CI provenance attestation, unlike Core `.3`. Replacement evidence is: the tag peels to a commit on `main`; the tarball is built from that tag; the RC records packed size, entry count, uncompressed tar SHA-256, and gzip digests. After publication, compare uncompressed tar digests. A gzip-only mismatch caused by the gzip OS byte is not a failed publication when the uncompressed tar streams match.
 11. **First-publication dist-tags:** Inspect `next` and `latest` immediately. npm requires a `latest` tag and previously rejected removing Core `latest`. The first Form version will likely occupy `latest` even with `--tag next`. That is not a Stable promise. README and website text must keep pointing users at `@vii-labs/form@next`.
 12. **Trusted Publisher for later versions:** After the package exists, the owner configures a stage-only npm Trusted Publisher for the reviewed Form workflow and `npm-publish`. Confirm the configuration is not expired.
 13. **Later versions:** Use OIDC `npm stage publish --tag next --provenance` from a package-prefixed Form tag. The owner inspects the staged tarball and approves or rejects with npm 2FA. Later versions must not move `latest`.
-14. **Registry verification and GitHub release:** Verify the registry tarball against the RC digest, then publish GitHub release notes.
+14. **Registry verification and GitHub release:** Verify the registry tarball against the RC uncompressed tar digest, then publish GitHub release notes. If `npm view` returns `E404` shortly after a successful publish, wait and retry. Do not republish.

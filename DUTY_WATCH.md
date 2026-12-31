@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (docs-only audit; independent review and owner merge pending)
 Branch: `docs/adapter-publication-readiness`
-PR: not opened
+PR: https://github.com/kas-labs/vii/pull/229
 
 ### Scope
 

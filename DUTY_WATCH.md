@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (workflow and documentation change; independent review and owner merge pending)
 Branch: `ci/form-staged-publish-workflow`
-PR: not opened yet
+PR: https://github.com/kas-labs/vii/pull/228
 
 ### Scope
 
@@ -65,7 +65,7 @@ PR: not opened yet
 - `pnpm format:check`: PASS.
 - `pnpm validate`: PASS.
 - `git diff --check`: PASS.
-- GitHub PR checks: not run yet.
+- GitHub PR checks: pending on https://github.com/kas-labs/vii/pull/228.
 - Workflow dispatch, tag creation, npm staging, and publication: not run.
 
 ### Architecture / compatibility
@@ -75,7 +75,7 @@ PR: not opened yet
 
 ### Remaining / recovery
 
-- Open the pull request, wait for independent review, and leave merge to the owner.
+- Independent review and owner merge of this pull request.
 - Owner must still configure the npm Trusted Publisher for `@vii-labs/form` and an exact `form-v<version>` tag rule on `npm-publish` before any later Form dispatch.
 - Do not dispatch `publish-form.yml`, tag, stage, or publish from this task.
 

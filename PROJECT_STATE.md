@@ -42,6 +42,14 @@ equality, and batching semantics and is validated with an Angular 22 clean consu
 The private Vue adapter exposes `useVii` as a readonly shallow ref tied to the current effect scope
 and `createViiRef` for explicit disposal outside a Vue scope; it preserves Core selection, equality,
 and batching semantics and is validated with a Vue 3.5 clean consumer.
+A 2026-12-31 documentation audit recorded first experimental publication as NO-GO for
+`@vii-labs/react`, `@vii-labs/angular`, and `@vii-labs/vue`. Those names are unpublished.
+The packages remain private at `0.0.0` with Core peer `>=0.0.0`, which is not a real published
+lower bound and fails npm installs of published experimental Core. The first compatible published
+Core version is `0.1.0-experimental.2`. Tested claimed framework minima are React `18.0.0`,
+Angular `17.0.0`, and Vue `3.2.0`. RFC 0005 remains Draft. Publication evidence and ordered
+follow-up slices are in `docs/release/ADAPTER_PUBLICATION_READINESS.md`. This audit does not
+authorize adapter publication.
 The private `@vii-labs/cli-core` package now provides read-only root project detection with evidence,
 confidence, conflict reporting, package-manager/framework/runtime/workspace/language/rendering
 classification, and installed Vii package discovery. Its deterministic mutation operations,
@@ -130,7 +138,8 @@ The repository is licensed under Apache-2.0. `@vii-labs/core@0.1.0-experimental.
 npm `next`. Accidental `latest` remains `0.1.0-experimental.2`. `@vii` is owned by an unrelated npm
 user, while `@vii-labs` is owned by `vitalii.kas`. Published `.3` exports experimental
 `createDiagnosticsChannel`. Users must install through `@vii-labs/core@next` because `latest` still
-points at `.2`. Adapters and CLI Core remain private. `@vii-labs/form@0.1.0-experimental.2` is
+points at `.2`. Adapters and CLI Core remain private. Adapter publication readiness is
+recorded in `docs/release/ADAPTER_PUBLICATION_READINESS.md`. `@vii-labs/form@0.1.0-experimental.2` is
 published on npm `next` with peer `@vii-labs/core >=0.1.0-experimental.3`. Form `latest` also
 resolves to `0.1.0-experimental.2`. Form remains Preview, not Stable. Users must install
 `@vii-labs/form@next` and `@vii-labs/core@next`. The first Form publication has no provenance

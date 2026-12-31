@@ -37,6 +37,45 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-31 15:14 CET | Adapter publication readiness audit
+
+Status: completed (docs-only audit; independent review and owner merge pending)
+Branch: `docs/adapter-publication-readiness`
+PR: https://github.com/kas-labs/vii/pull/229
+
+### Scope
+
+- Audit `@vii-labs/react`, `@vii-labs/angular`, and `@vii-labs/vue` for a first experimental publication on npm `next`.
+- Write `docs/release/ADAPTER_PUBLICATION_READINESS.md`.
+- Do not publish, tag, stage, change RFC 0005 status, change runtime code, or merge.
+
+### Changes
+
+- Added `docs/release/ADAPTER_PUBLICATION_READINESS.md` with per-package NO-GO verdicts, pack evidence, Core lower bound, tested framework minima, RFC 0005 acceptance gaps, and ordered follow-up slices.
+- Updated `PROJECT_STATE.md` to record that adapter publication remains unauthorized and the packages remain private.
+
+### Validation
+
+- Exact-head `main` Validate [52976900240](https://github.com/kas-labs/vii/actions/runs/52976900240): PASS.
+- Exact-head `main` CodeQL [52976900245](https://github.com/kas-labs/vii/actions/runs/52976900245): PASS.
+- Adapter tests: React 14/14, Angular 7/7, Vue 9/9, adapter-testing 9/9.
+- Packed adapters inspected; pnpm consumers with published Core `.2` and `.3` passed; npm installs of current tarballs failed `ERESOLVE` because Core peer is `>=0.0.0`.
+- Claimed minima tested: React 18.0.0 PASS, Angular 17.0.0 PASS, Vue 3.2.0 PASS. React 17.0.2 and Vue 3.1.5 FAIL.
+- `pnpm format:check`: PASS.
+- `git diff --check`: PASS.
+- `pnpm validate`: PASS.
+- Publication, tagging, staging, workflow dispatch: not run.
+
+### Architecture / compatibility
+
+- No runtime source, package manifest, version, workflow, dist-tag, or RFC status change.
+- Adapters remain private and experimental. RFC 0005 remains Draft.
+
+### Remaining / recovery
+
+- Independent review and owner merge of this documentation PR.
+- Do not start adapter RC preparation, RFC acceptance, or publication from this task.
+
 ## 2026-12-31 14:43 CET | PR 228 CI completed on current head
 
 Status: completed (CI green on current head; independent review and owner merge pending)

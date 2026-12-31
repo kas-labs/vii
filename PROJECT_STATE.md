@@ -373,7 +373,9 @@ cost.
 - Development happens on focused branches using `<type>/<short-kebab-description>`.
 - The `dogfood` branch type is reserved for validated repository self-use or integration cycles.
 - Conventional Commit subjects are required by project policy.
-- Tool/AI attribution such as `Co-Authored-By` and generated-by footers is forbidden in commit and PR text.
+- `Co-Authored-By` trailers are allowed in commit messages.
+- Generated-by and made-with footers remain forbidden in commit and pull request text.
+- Pull request titles and bodies must not contain `Co-Authored-By` or tool/AI attribution.
 - Every non-trivial task begins with the canonical triage preflight in
   `docs/governance/AGENT_TASK_TRIAGE_POLICY.md`, which reports scope, ambiguity, risk, verification,
   unknowns, harness/model role, delegation, skills, approval, context, budget, and stop condition.

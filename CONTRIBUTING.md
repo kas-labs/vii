@@ -141,17 +141,19 @@ Do not open a pull request with known failures unless the pull request explicitl
 
 ## Authorship and attribution
 
-Commit and pull request text must not contain tool/AI attribution.
+Commit messages may include `Co-Authored-By` trailers.
+
+Commit and pull request text must not contain generated-by or made-with tool attribution. Pull request titles and bodies must also omit `Co-Authored-By`.
 
 Forbidden examples include:
 
-- `Co-Authored-By:` trailers naming an assistant, model, agent, or bot;
 - `Generated with ...` or `Made with ...` footers;
-- any line whose purpose is to credit a coding tool rather than describe the change.
+- `Co-Authored-By:` in a pull request title or body;
+- any line whose purpose is to credit a coding tool rather than describe the change, except `Co-Authored-By` trailers in commit messages.
 
-The commit author field records authorship. Commit messages and pull requests describe the change only.
+The commit author field records authorship. Commit messages and pull requests describe the change.
 
-When automation such as dependency tooling adds its own co-author trailer, remove the trailer from the final squash/merge message before confirming the merge.
+Automation such as dependency tooling may add a co-author trailer to a commit message. That trailer is allowed.
 
 ## AI-assisted contributions
 

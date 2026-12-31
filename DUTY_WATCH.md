@@ -41,7 +41,7 @@ PR: <number or not opened>
 
 Status: completed (policy and workflow change; independent review and owner merge pending)
 Branch: `ci/allow-commit-coauthored-by`
-PR: not opened
+PR: https://github.com/kas-labs/vii/pull/227
 
 ### Scope
 
@@ -62,6 +62,7 @@ PR: not opened
 - `pnpm format:check`: PASS.
 - `git diff --check`: PASS.
 - `pnpm validate`: PASS.
+- GitHub Governance / delivery-policy on PR 227: first run FAIL because the initial pull request body quoted still-forbidden generated-by phrases; PASS after the body rewrite (run 52881059257).
 
 ### Architecture / compatibility
 

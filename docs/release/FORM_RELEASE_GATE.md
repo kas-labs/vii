@@ -21,7 +21,7 @@ This document defines the release gate for `@vii-labs/form`. It formally separat
 1. **P1m Phase 1 Graduation (Historical, achieved):** Verified Phase 1 package readiness, API snapshot, documentation, packed-consumer matrix, Chromium browser/a11y gate, and 41 HARD performance/bundle budgets. Historical inventory at P1m: 18 runtime exports and 74 named types; Chromium browser suite 31/31.
 2. **P2h Phase 2 Graduation (Historical, achieved):** Final Phase 2 API review, documentation sync, and performance audit. Historical inventory at P2h: 35 runtime exports and 93 public named types. Cross-browser acceptance at P2h: Chromium 46/46, Firefox 46/46, WebKit 46/46 (138/138). Packed consumers 8/8 plus Angular 17 signal-only / no-`@angular/forms`. 41/41 HARD gates passed. Package remained unpublished.
 3. **P3d Phase 3 Graduation (Achieved as a review):** API, packed-consumer, cross-browser, accessibility, security/privacy, SSR/RSC, memory, and 41 HARD performance audit after P3b and P3c. Current inventory: 36 runtime exports and 97 public named types. At P3d the package remained unpublished.
-4. **Explicit Publication Gate (Published on `next`):** `@vii-labs/form@0.1.0-experimental.2` is published. Form remains Preview. Later versions still require a separate owner decision, Trusted Publisher configuration, and uncompressed-tar digest comparison.
+4. **Explicit Publication Gate (Published on `next`):** `@vii-labs/form@0.1.0-experimental.2` is published. Form remains Preview. Later versions use `.github/workflows/publish-form.yml` and still require a separate owner decision, Trusted Publisher configuration, an exact `form-v<version>` environment tag rule, and uncompressed-tar digest comparison.
 
 Phase completion is not Stable API status and is not publication. Preview under `docs/governance/API_STABILITY.md` means the design is usable and documented, still subject to refinement; breaking changes require migration notes and explicit release communication.
 
@@ -120,9 +120,12 @@ Release blockers and documentation status after the Core release-readiness audit
 ### Stage B: First Publication (Completed for `0.1.0-experimental.2`)
 
 The owner tagged `form-v0.1.0-experimental.2` on `main` `0829b21` and published
-`@vii-labs/form@0.1.0-experimental.2` on 2026-12-31. There is still no Form publish workflow.
-Later versions need a reviewed stage-only Trusted Publisher after the owner configures it.
-Evidence is in [`FORM_PUBLICATION_READINESS.md`](./FORM_PUBLICATION_READINESS.md) §13.
+`@vii-labs/form@0.1.0-experimental.2` on 2026-12-31. Later versions use the reviewed
+stage-only workflow `.github/workflows/publish-form.yml`. The owner must still configure a
+stage-only Trusted Publisher for `@vii-labs/form` (`kas-labs`, `vii`, `publish-form.yml`,
+`npm-publish`, stage publish only, `npm publish` unchecked, not expired) and an exact
+`form-v<version>` tag rule on `npm-publish` for each release.
+Evidence is in [`FORM_PUBLICATION_READINESS.md`](./FORM_PUBLICATION_READINESS.md) §§13–14.
 This record does not authorize another publication, settings change, or merge.
 
 0. **Core factory release:** Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`. RFC 0025 requires the later Form release PR to raise the Core peer to that first factory-exporting version unless the owner explicitly keeps `>=0.1.0-experimental.2`.
@@ -138,6 +141,6 @@ This record does not authorize another publication, settings change, or merge.
 9. **First publication bootstrap:** `@vii-labs/form` does not exist on npm. A Trusted Publisher cannot be configured before the package exists. Core `.2` staged bootstrap failed for a brand-new package. The owner publishes the reviewed tarball once, locally, with interactive npm 2FA, `--access public`, and `--tag next`, from `form-v0.1.0-experimental.2`. Do not use `pnpm publish` without an explicit tag. Do not put an OTP in the repository, a secret, an issue, a pull request, or chat.
 10. **First-publication provenance:** The local 2FA bootstrap has no CI provenance attestation, unlike Core `.3`. Replacement evidence is: the tag peels to a commit on `main`; the tarball is built from that tag; the RC records packed size, entry count, uncompressed tar SHA-256, and gzip digests. After publication, compare uncompressed tar digests. A gzip-only mismatch caused by the gzip OS byte is not a failed publication when the uncompressed tar streams match.
 11. **First-publication dist-tags:** Inspect `next` and `latest` immediately. npm requires a `latest` tag and previously rejected removing Core `latest`. The first Form version will likely occupy `latest` even with `--tag next`. That is not a Stable promise. README and website text must keep pointing users at `@vii-labs/form@next`.
-12. **Trusted Publisher for later versions:** After the package exists, the owner configures a stage-only npm Trusted Publisher for the reviewed Form workflow and `npm-publish`. Confirm the configuration is not expired.
-13. **Later versions:** Use OIDC `npm stage publish --tag next --provenance` from a package-prefixed Form tag. The owner inspects the staged tarball and approves or rejects with npm 2FA. Later versions must not move `latest`.
+12. **Trusted Publisher for later versions:** After the package exists, the owner configures a stage-only npm Trusted Publisher for `@vii-labs/form` with GitHub owner `kas-labs`, repository `vii`, workflow `publish-form.yml`, environment `npm-publish`, allowed action stage publish only, `npm publish` unchecked, and a configuration that is not expired. For each later release, add an exact `form-v<version>` tag rule on `npm-publish`.
+13. **Later versions:** Dispatch `publish-form.yml` on `form-v<version>` with confirm `publish-form-v<version>`. The workflow uses OIDC `npm stage publish --tag next --provenance`. The owner inspects the staged tarball and approves or rejects with npm 2FA. Later versions must not move `latest`.
 14. **Registry verification and GitHub release:** Verify the registry tarball against the RC uncompressed tar digest, then publish GitHub release notes. If `npm view` returns `E404` shortly after a successful publish, wait and retry. Do not republish.

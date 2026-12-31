@@ -1,0 +1,137 @@
+name: Publish Form
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type publish-form-v<version> matching the Form tag to confirm staged publication.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: startsWith(github.ref, 'refs/tags/form-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm-publish
+    concurrency:
+      group: form-npm-publish
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out the approved release tag
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Verify Form tag and package version
+        run: |
+          ref="${GITHUB_REF:-}"
+          if [[ ! "$ref" =~ ^refs/tags/form-v(.+)$ ]]; then
+            echo "Form publish workflow must run on a form-v<version> tag."
+            exit 1
+          fi
+          version="${BASH_REMATCH[1]}"
+          package_version="$(node -e "console.log(JSON.parse(require('fs').readFileSync('packages/form/package.json','utf8')).version)")"
+          if [ "$package_version" != "$version" ]; then
+            echo "packages/form/package.json version ${package_version} does not equal tag version ${version}."
+            exit 1
+          fi
+          echo "FORM_VERSION=${version}" >> "${GITHUB_ENV}"
+
+      - name: Verify confirm input
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          ref="${GITHUB_REF:-}"
+          if [[ ! "$ref" =~ ^refs/tags/form-v(.+)$ ]]; then
+            echo "Form publish workflow must run on a form-v<version> tag."
+            exit 1
+          fi
+          expected="publish-form-v${BASH_REMATCH[1]}"
+          if [ "${CONFIRM:-}" != "$expected" ]; then
+            echo "Confirm input must equal ${expected}."
+            exit 1
+          fi
+
+      - name: Fail if the tag commit is not on main
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "Release tag commit $(git rev-parse HEAD) is not on origin/main."
+            exit 1
+          fi
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2 # v4.0.0
+        with:
+          version: 10.12.4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+        with:
+          node-version: 22.23.4
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Provision the npm CLI for trusted staged publishing
+        run: npm install --global npm@11.15.0
+
+      - name: Verify release toolchain
+        run: node --version && npm --version && pnpm --version
+
+      - name: Reject token authentication
+        run: |
+          # actions/setup-node exports this placeholder when registry-url is set
+          # and no token is provided. Accept only that placeholder or an unset value.
+          if [ -n "${NPM_TOKEN:-}" ] || [ "${NODE_AUTH_TOKEN:-XXXXX-XXXXX-XXXXX-XXXXX}" != "XXXXX-XXXXX-XXXXX-XXXXX" ]; then
+            echo "Token authentication is forbidden; use OIDC trusted publishing only."
+            exit 1
+          fi
+
+      - name: Fail if the Form version already exists on npm
+        run: |
+          version="${FORM_VERSION:-}"
+          if [ -z "$version" ]; then
+            echo "FORM_VERSION is unset."
+            exit 1
+          fi
+          if published="$(npm view "@vii-labs/form@${version}" version 2>/dev/null)" && [ "$published" = "$version" ]; then
+            echo "@vii-labs/form@${version} already exists on npm."
+            exit 1
+          fi
+
+      - name: Install the locked dependency graph
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate repository and release configuration
+        run: pnpm validate && pnpm release:form:check
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod
+
+      - name: Pack Form candidate
+        run: |
+          mkdir -p .artifacts
+          pnpm --filter @vii-labs/form pack --pack-destination .artifacts
+
+      - name: Print Form tarball digests
+        run: |
+          tarball=".artifacts/vii-labs-form-${FORM_VERSION}.tgz"
+          echo "gzip SHA-256:"
+          sha256sum "$tarball"
+          echo "uncompressed tar SHA-256:"
+          gzip -dc "$tarball" | sha256sum
+
+      - name: Stage the exact Form candidate for npm approval
+        run: >-
+          npm stage publish .artifacts/vii-labs-form-${{ env.FORM_VERSION }}.tgz
+          --access public
+          --tag next
+          --provenance

@@ -3,8 +3,10 @@
 Status: publication record for `@vii-labs/form@0.1.0-experimental.2`.
 The owner published that Preview version on npm `next` on 2026-12-31.
 This record documents verified registry, tag, tarball, and clean-consumer evidence.
-It does not authorize another publication, a `latest` update, Trusted Publisher
-configuration, workflow changes, GitHub release notes, or merge.
+Later Form versions use the reviewed stage-only workflow in
+`.github/workflows/publish-form.yml`. This record does not authorize another
+publication, a `latest` update, Trusted Publisher configuration, environment
+tag-rule changes, GitHub release notes, or merge.
 Form remains Preview, not Stable.
 
 The 2026-12-29 audit remains below. Owner decision 2026-12-29 authorized Form RC
@@ -726,10 +728,59 @@ Form diagnostics were active and emitted `form.submission.started`,
 ### Remaining gates
 
 - Form remains Preview. Publication does not promote Form to Stable.
-- There is still no Form publish workflow. Later versions need a reviewed stage-only Trusted
-  Publisher after the owner configures it.
-- `npm-publish` still needs a Form tag rule before a later workflow can publish.
+- Later versions use the reviewed stage-only workflow. The owner must still configure the
+  Trusted Publisher and an exact Form tag rule before a later dispatch can stage a package.
 - GitHub release notes remain an owner step after this record is reviewed.
 - This record does not authorize a `latest` update, adapter publication, or another Form
   release.
 - Do not republish `@vii-labs/form@0.1.0-experimental.2`.
+
+## 14. Later staged publication
+
+`.github/workflows/publish-form.yml` is the reviewed Form stage-only workflow. It is
+`workflow_dispatch` only, uses the protected `npm-publish` environment, grants
+`contents: read` and `id-token: write`, pins the same action SHAs as `publish-core.yml`,
+and runs Node `22.23.4` with npm `11.15.0`. It does not hardcode a Form version.
+
+The workflow runs only on a tag ref `form-v<version>`. It requires
+`packages/form/package.json` version to equal `<version>` and the confirm input to equal
+`publish-form-v<version>`. It fails if the tag commit is not on `main` or if
+`@vii-labs/form@<version>` already exists on npm. The token guard accepts only an unset
+`NODE_AUTH_TOKEN` or the `actions/setup-node` placeholder.
+
+After those guards, the workflow runs frozen install, `pnpm validate`,
+`pnpm release:form:check`, and `pnpm audit --prod`, packs Form, prints gzip and
+uncompressed-tar SHA-256, then runs
+`npm stage publish <tarball> --access public --tag next --provenance`.
+Later digest checks must compare uncompressed tar SHA-256 values. A gzip-only mismatch
+caused by the gzip OS byte is not a failed publication when the uncompressed tar streams
+match.
+
+This workflow does not publish. npm 2FA approval remains the separate human release gate.
+Do not dispatch it, create a tag, stage a package, or change repository settings from a
+workflow-preparation change.
+
+### Owner steps before a later Form release
+
+These steps require npm and GitHub maintainer authority. They cannot be proven from this
+repository alone. Do not copy credentials, OIDC tokens, or OTPs into the repository, an
+issue, a pull request, or chat.
+
+1. Independently review and merge the Form publish-workflow change. Merge is not a release.
+2. On npm, configure a Trusted Publisher for `@vii-labs/form` with:
+   - GitHub owner `kas-labs`
+   - repository `vii`
+   - workflow filename `publish-form.yml`
+   - environment `npm-publish`
+   - allowed action `stage publish only`
+   - `npm publish` unchecked
+   - configuration not expired
+3. On the protected GitHub `npm-publish` environment, add an exact `form-v<version>` tag
+   rule for the candidate being released. Repeat that exact tag rule for each later Form
+   release. Do not reuse a Core `v<version>` tag.
+4. Confirm the Trusted Publisher is still stage-only and not expired immediately before
+   dispatch.
+5. After a separately approved release, the owner creates `form-v<version>` on the approved
+   `main` commit, dispatches `publish-form.yml` on that tag with confirm
+   `publish-form-v<version>`, inspects the staged tarball, and approves or rejects with npm
+   2FA. Later versions must not move `latest`.

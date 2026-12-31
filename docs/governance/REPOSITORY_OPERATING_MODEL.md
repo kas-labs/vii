@@ -131,5 +131,6 @@ As recorded from `.github/workflows/` at governance review time:
 | `codeql.yml` | PR, main push, weekly schedule | Security scans for JavaScript/TypeScript and Actions |
 | `dependency-review.yml` | PR to main | Dependency diff review |
 | `publish-core.yml` | Manual dispatch with tag/confirmation guard | Privileged, separately approved release operation |
+| `publish-form.yml` | Manual dispatch with Form tag/version/confirmation guard | Privileged, separately approved Form stage-only release operation |
 
 This is a **configuration inventory**, not proof of branch-protection requirements, actual billing or successful runs. Check branch settings and exact-head CI before claiming enforcement. Prefer scoped/affected-project checks, caching and safe path filtering **only after separate design, cost/coverage analysis and owner approval**. This governance change does not edit workflows, security posture, repository settings or paid resources. AI model calls and live evaluations likewise need bounded budget and explicit consent where they incur cost.

@@ -37,6 +37,40 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-31 02:52 CET | PR 227 CI completed on current head
+
+Status: completed (CI green on current head; independent review and owner merge pending)
+Branch: `ci/allow-commit-coauthored-by`
+PR: https://github.com/kas-labs/vii/pull/227
+
+### Scope
+
+- Record the terminal CI result for the co-author trailer policy pull request.
+- Do not merge.
+
+### Changes
+
+- None. This entry records validation only.
+
+### Validation
+
+- GitHub checks on PR 227 head `9cc9c93`: PASS.
+  - delivery-policy
+  - dependency-review
+  - validate
+  - Analyze (javascript-typescript)
+  - Analyze (actions)
+  - CodeQL
+
+### Architecture / compatibility
+
+- No additional source, workflow, package, or settings change.
+
+### Remaining / recovery
+
+- Independent review and owner merge of this pull request.
+- Do not merge from this task.
+
 ## 2026-12-31 02:44 CET | Allow Co-authored-by trailers in commit messages
 
 Status: completed (policy and workflow change; independent review and owner merge pending)

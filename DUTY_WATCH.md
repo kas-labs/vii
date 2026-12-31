@@ -37,6 +37,42 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-31 14:43 CET | PR 228 CI completed on current head
+
+Status: completed (CI green on current head; independent review and owner merge pending)
+Branch: `ci/form-staged-publish-workflow`
+PR: https://github.com/kas-labs/vii/pull/228
+
+### Scope
+
+- Record the terminal CI result for the Form staged publish workflow pull request.
+- Do not merge. Do not dispatch, tag, stage, or publish.
+
+### Changes
+
+- None. This entry records validation only.
+
+### Validation
+
+- GitHub checks on PR 228 head `9137335`: PASS.
+  - delivery-policy
+  - dependency-review
+  - validate
+  - Analyze (javascript-typescript)
+  - Analyze (actions)
+  - CodeQL
+- Pull request is mergeable with no conflicts.
+
+### Architecture / compatibility
+
+- No additional source, workflow, package, or settings change.
+
+### Remaining / recovery
+
+- Independent review and owner merge of this pull request.
+- Owner must still configure the Form Trusted Publisher and an exact `form-v<version>` tag rule on `npm-publish` before any later Form dispatch.
+- Do not merge from this task.
+
 ## 2026-12-31 14:34 CET | Add Form staged publish workflow
 
 Status: completed (workflow and documentation change; independent review and owner merge pending)

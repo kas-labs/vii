@@ -62,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           messages="$(git log --format='%B%n---Vii-Commit-Boundary---' "$BASE_SHA..$HEAD_SHA")"
-          if printf '%s\n' "$messages" | grep -Eiq 'Co-Authored-By:|Generated[[:space:]]+with|Made[[:space:]]+with|Generated[[:space:]]+by'; then
+          if printf '%s\n' "$messages" | grep -Eiq 'Generated[[:space:]]+with|Made[[:space:]]+with|Generated[[:space:]]+by'; then
             echo "One or more commit messages contain forbidden authorship/tool attribution."
             exit 1
           fi

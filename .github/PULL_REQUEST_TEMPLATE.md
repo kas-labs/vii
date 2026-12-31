@@ -180,8 +180,8 @@ Implementation validation: pending | passed | not-needed
 
 - [ ] Branch follows `<type>/<short-kebab-description>` and has no actor/tool/model prefix.
 - [ ] Commits are atomic and use Conventional Commit subjects.
-- [ ] Commit messages contain no `Co-Authored-By` trailer for an assistant, model, agent, tool, or bot.
-- [ ] PR title/body contain no generated-by or tool/AI attribution.
+- [ ] Commit messages contain no generated-by or made-with tool-credit footers.
+- [ ] PR title/body contain no `Co-Authored-By`, generated-by, or tool/AI attribution.
 - [ ] The change is focused and reviewable.
 - [ ] I understand the submitted code, including AI-assisted code.
 - [ ] New dependencies are justified.

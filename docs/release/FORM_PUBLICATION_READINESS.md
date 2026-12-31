@@ -1,19 +1,30 @@
 # Form Publication Readiness Audit
 
-Status: the 2026-12-29 audit remains below. Owner decision 2026-12-29 authorized Form RC
+Status: publication record for `@vii-labs/form@0.1.0-experimental.2`.
+The owner published that Preview version on npm `next` on 2026-12-31.
+This record documents verified registry, tag, tarball, and clean-consumer evidence.
+It does not authorize another publication, a `latest` update, Trusted Publisher
+configuration, workflow changes, GitHub release notes, or merge.
+Form remains Preview, not Stable.
+
+The 2026-12-29 audit remains below. Owner decision 2026-12-29 authorized Form RC
 preparation only. Tag creation, workflow dispatch, npm publication, npm or GitHub settings
-changes, and merge remain unauthorized. `@vii-labs/form` is not published.
+changes, and merge were unauthorized at that audit.
 
 RC baseline: `main` `3c4ae984b309bcc88bef84e3116414c587f36654` after PR #224.
 Audit baseline: `main` `439fa03370292f037ea93be5255109e069f51639` after PR #222.
-Workspace Form RC: `@vii-labs/form@0.1.0-experimental.2`, publishable metadata, unpublished.
+Publication baseline: `main` `0829b219db08db999e02af7e7061de2736a5dc78` after PR #225.
+Published Form: `@vii-labs/form@0.1.0-experimental.2` on npm `next` and accidental `latest`.
 Published Core: `@vii-labs/core@0.1.0-experimental.3` on npm `next`.
 Accidental Core `latest`: `0.1.0-experimental.2`.
 First Form version: `0.1.0-experimental.2` on npm `next`.
 First Form Git tag: `form-v0.1.0-experimental.2`.
 Form Core peer: `>=0.1.0-experimental.3`.
 
-RC preparation evidence is in §12.
+RC preparation evidence is in §12. Publication evidence is in §13.
+
+Current publication status is recorded in §13. §§1–12 remain the 2026-12-29 audit and RC
+preparation record.
 
 ## 1. Recommendation
 
@@ -368,8 +379,11 @@ The evidence that replaces CI provenance for the first Form publication is:
 1. `form-v0.1.0-experimental.2` peels to the approved commit, and that commit is on `main`.
 2. The published tarball is built from that tagged commit, not from an untagged working tree.
 3. The RC records packed size, entry count, SHA-256, SHA-512, and npm integrity before publication.
-4. After publication, those recorded digests are compared with the registry tarball. A mismatch
-   is a failed publication, not a documentation correction.
+4. After publication, compare the uncompressed tar SHA-256 of the recorded candidate and the
+   registry tarball. Gzip SHA-256, SHA-512, and npm integrity can differ when only the gzip
+   header OS byte differs. That OS-byte difference is not a failed publication when the
+   uncompressed tar streams are identical. A different uncompressed tar digest is a failed
+   publication, not a documentation correction.
 
 Later Form versions return to the Core `.3` contract: OIDC stage-only publication with provenance,
 then digest comparison against the RC record.
@@ -472,9 +486,9 @@ owner separately authorizes it. The RC must resolve the preparation blockers.
 
 Owner decision 2026-12-29 authorized RC preparation with version `0.1.0-experimental.2`, npm
 dist-tag `next`, git tag `form-v0.1.0-experimental.2`, and Core peer `>=0.1.0-experimental.3`.
-Publication, tagging, settings changes, and merge remain unauthorized. `@vii-labs/form` is not
-published. There is no Form publish workflow in this RC. The first publication is a manual 2FA
-bootstrap. The Form publish workflow is prepared after `@vii-labs/form` exists on npm.
+At RC completion, publication, tagging, settings changes, and merge remained unauthorized and
+`@vii-labs/form` was not published. There is no Form publish workflow in this RC. The first
+publication was planned as a manual 2FA bootstrap. Later publication evidence is in §13.
 
 ### Preflight
 
@@ -561,9 +575,11 @@ npm view @vii-labs/form dist-tags
 ```
 
 The first local 2FA bootstrap has no CI provenance attestation. After publication, compare the
-registry tarball with the recorded digests and inspect `next` and `latest`. The first Form
-version will likely occupy `latest` even with `--tag next`. That is not a Stable promise.
-Install `@vii-labs/form@next` and `@vii-labs/core@next`.
+uncompressed tar SHA-256 of the registry tarball with the candidate, record both gzip digests
+when they differ, and inspect `next` and `latest`. The first Form version will likely occupy
+`latest` even with `--tag next`. That is not a Stable promise.
+Install `@vii-labs/form@next` and `@vii-labs/core@next`. If `npm view` returns `E404` shortly
+after a successful publish, wait and retry. Do not republish.
 
 ### Bootstrap command verification
 
@@ -612,3 +628,108 @@ Local environment: Node `v22.24.0`, pnpm `10.12.4` / `10.33.4`. Budgets were not
    Form publish workflow.
 6. `npm-publish` currently permits only `v0.1.0-experimental.3`. Form needs its own tag rule
    for `form-v0.1.0-experimental.2`.
+
+## 13. Publication record
+
+Verified on 2026-12-31 after the owner published `@vii-labs/form@0.1.0-experimental.2`.
+This section records observed publication evidence. It does not authorize another release,
+Trusted Publisher configuration, workflow or environment changes, GitHub release notes, or
+merge. Form remains Preview.
+
+### Merge, tag, and main checks
+
+- PR #225 merged on 2026-12-29 23:22 UTC as `0829b219db08db999e02af7e7061de2736a5dc78`.
+- Annotated tag `form-v0.1.0-experimental.2` was created on 2026-12-31 01:33 CET by
+  Vitalii Kasap and peels to that commit. The tagged commit is on `main`.
+- Exact-head `main` Validate
+  [52636075427](https://github.com/kas-labs/vii/actions/runs/52636075427): PASS.
+- Exact-head `main` CodeQL
+  [52636075380](https://github.com/kas-labs/vii/actions/runs/52636075380): PASS.
+- No GitHub Release exists for this tag. This record does not create one.
+
+### First publication
+
+The owner published from a local tarball with interactive npm web authentication after the
+registry returned `PUT 401`. The publish command was
+`npm publish ./artifacts/vii-labs-form-0.1.0-experimental.2.tgz --access public --tag next`.
+npm `11.21.3` and Node `v22.23.2` were used. The registry packument lists publisher
+`vitalii.kas`, `_from` `file:artifacts/vii-labs-form-0.1.0-experimental.2.tgz`, and no
+`gitHead`. Dist attestations are absent. Core `.3` has SLSA provenance; this first Form
+publication does not.
+
+npm created the package at 2026-12-31 01:34:42 CET with the staged-publishing placeholder
+`0.0.0-stage`. `@vii-labs/form@0.1.0-experimental.2` was published at 2026-12-31 01:35:58 CET.
+The placeholder description is `Temporary package placeholder for staged publishing`. It is
+not an installable Form release.
+
+### Registry verification
+
+Verified from the npm registry on 2026-12-31:
+
+| Item | Observed |
+| --- | --- |
+| Versions | `0.0.0-stage`, `0.1.0-experimental.2` |
+| `next` | `0.1.0-experimental.2` |
+| `latest` | `0.1.0-experimental.2` |
+| Published | 2026-12-31 01:35:58 CET |
+| Maintainer | `vitalii.kas` |
+| Publisher | `vitalii.kas`; not GitHub Actions Trusted Publishing |
+| Tarball | `https://registry.npmjs.org/@vii-labs/form/-/form-0.1.0-experimental.2.tgz` |
+| Size | 105,574 bytes packed; 534,634 bytes unpacked |
+| Entries | 256 |
+| Registry gzip SHA-256 | `77bd7baa282483bda4e5d41ad1c868090ff478fbd3bc0a2bb12ca68c7e0719e4` |
+| Registry gzip SHA-512 | `06a56e98673b5450418ffc2e190aaeb6d770fb3284f696b7d1ecb86eef02b67300a0c26583bcacafa076f2d2067c9b740250dde3e30fa667729dd5b500efdd52` |
+| npm integrity | `sha512-BqVumGc7VFBBj/wuGQquttdw+zKE9pa30ey4bu8CtnMAoMJlg7ysr6B28tIGfJt0AlDd4+MPpmdyndW1AO/dUg==` |
+| npm shasum | `1a7521c2c446fb543332b5e5d0438aa67011f1d2` |
+| Gzip OS byte | `0x13` |
+| Recorded RC gzip SHA-256 | `54ec501d41e60933f61403e4252a5218d323dc9e765e6cddacaa965cf1faaccf` |
+| Recorded RC gzip SHA-512 | `9dbcdb7fe026e17809918a70913ff763541b3f285cd5d3b3c6ac7453de7eef46d3966b38d7b6983c70bd78e9888d99b809366132932a792269019ed007370918` |
+| Uncompressed tar SHA-256 | `32c5f2afed8af8b9c1509f101bd9259df0316803d0dd7f563ee1820feab3ed04` |
+| Provenance | absent |
+| Stability | `preview` |
+
+The published gzip digest is not the RC gzip digest. Rewriting only the registry tarball OS
+byte from `0x13` to `0x03` reproduces the recorded RC SHA-256 and SHA-512. The uncompressed
+tar streams are identical. The cause is the gzip header OS byte: Darwin wrote `0x13` for the
+published tarball; the RC digest was recorded from a Linux `0x03` gzip wrapper. Future Form
+publication checks must compare uncompressed tar digests.
+
+`latest` and `next` both resolve to `0.1.0-experimental.2`. That is not a Stable promise.
+Users must install `@vii-labs/form@next` and `@vii-labs/core@next`.
+
+### Registry visibility delay
+
+During the first publish, `npm view @vii-labs/form dist-tags` returned `E404` at
+2026-12-31 01:34:43 CET, after the registry `PUT 401` and while npm web authentication was
+still in progress. npm then printed that the package was being processed and might take a
+few minutes to become available. A later `npm view` at 2026-12-31 01:51:02 CET succeeded.
+This verification session also received a successful registry response. A transient `E404`
+after a successful publish is not a reason to republish.
+
+### Clean-install TypeScript check
+
+Run on 2026-12-31 in a clean temporary project with Node `v22.23.2`:
+
+```text
+npm init -y
+npm install @vii-labs/form@next @vii-labs/core@next typescript@5.9.3 --ignore-scripts
+npx tsc -p tsconfig.json --pretty false
+```
+
+`npm ls` resolved `@vii-labs/form@0.1.0-experimental.2` and
+`@vii-labs/core@0.1.0-experimental.3`. The consumer imported Form and Core. `tsc --noEmit`
+exited 0. `createDiagnosticsChannel` was present. `form.submit()` returned `succeeded`.
+Form diagnostics were active and emitted `form.submission.started`,
+`form.validation.started`, `form.validation.completed`, `form.submission.submitting`, and
+`form.submission.succeeded`.
+
+### Remaining gates
+
+- Form remains Preview. Publication does not promote Form to Stable.
+- There is still no Form publish workflow. Later versions need a reviewed stage-only Trusted
+  Publisher after the owner configures it.
+- `npm-publish` still needs a Form tag rule before a later workflow can publish.
+- GitHub release notes remain an owner step after this record is reviewed.
+- This record does not authorize a `latest` update, adapter publication, or another Form
+  release.
+- Do not republish `@vii-labs/form@0.1.0-experimental.2`.

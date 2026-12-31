@@ -134,13 +134,13 @@ export const capabilities: readonly CapabilityStatus[] = [
     id: "form",
     name: "Form",
     maturity: "In Development",
-    availability: "private",
+    availability: "public",
     summary:
-      "Phase 3 graduation review is complete. The package is a Preview candidate and remains private and unpublished.",
+      "Preview Form is published on npm next as @vii-labs/form@0.1.0-experimental.2. Install @vii-labs/form@next with @vii-labs/core@next. This is not a Stable release.",
     package: "@vii-labs/form",
-    version: "0.1.0-experimental.1",
+    version: "0.1.0-experimental.2",
     documentation: "internal",
-    lastVerified: "2026-12-28",
+    lastVerified: "2026-12-31",
     evidence: [
       "https://github.com/kas-labs/vii/blob/main/packages/form/package.json",
       "https://github.com/kas-labs/vii/blob/main/packages/form/README.md",

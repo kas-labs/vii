@@ -1,6 +1,6 @@
 # Vii Form Phase 3 — Discovery & System Design (P3a) with P3b Architecture Gate
 
-- **Status:** P3b implementation merged on 2026-12-25 (PR #212). P3c implementation merged on 2026-12-27 (PR #215). P3d graduation review merged on 2026-12-27 (PR #217). Phase 3 graduation is GO. Form publication remains NO-GO.
+- **Status:** P3b implementation merged on 2026-12-25 (PR #212). P3c implementation merged on 2026-12-27 (PR #215). P3d graduation review merged on 2026-12-27 (PR #217). Phase 3 graduation is GO. `@vii-labs/form@0.1.0-experimental.2` is published on npm `next`. Form remains Preview, not Stable.
 - **Owner:** Kas Labs / Vii Maintainers
 - **Date:** 2026-11-15 (P3a); 2026-12-23 (P3b architecture gate); 2026-12-24 (P3b owner approval); 2026-12-25 (P3b merge; P3c design proposed); 2026-12-27 (P3c merge; P3d review)
 - **Slice:** P3a (Phase 3 Discovery & System Design); P3b implemented; P3c implemented; P3d graduation review complete
@@ -73,8 +73,8 @@ Unresolved architecture decisions: Listed in Section 11 (requiring owner decisio
 ### 2.1 Confirmed Package & Merge Status
 
 - **P2h Merge Confirmed:** `e790a4f` (`docs(form): complete Phase 2 graduation review (P2h) (#202)`) is merged on `main`.
-- **Package Identity:** `@vii-labs/form` (`packages/form/package.json`), version `0.1.0-experimental.1`, `"private": true`, `vii.stability: "preview"`, `"sideEffects": false`, pure ESM.
-- **Publication Status:** Unpublished. `.changeset/preview-form-candidate.md` remains unconsumed. Publication is governed separately by Stage B in [FORM_RELEASE_GATE.md](../../release/FORM_RELEASE_GATE.md).
+- **Package Identity at this Phase 2/3 baseline:** `@vii-labs/form` (`packages/form/package.json`), version `0.1.0-experimental.1`, `"private": true`, `vii.stability: "preview"`, `"sideEffects": false`, pure ESM. The later published workspace version is `0.1.0-experimental.2`.
+- **Publication Status at this Phase 2/3 baseline:** Unpublished. `.changeset/preview-form-candidate.md` remained unconsumed. Later publication of `@vii-labs/form@0.1.0-experimental.2` on npm `next` is recorded in [FORM_PUBLICATION_READINESS.md](../../release/FORM_PUBLICATION_READINESS.md). Form remains Preview, not Stable.
 - **Public API Surface (`packages/form/api-surface.json`):** 35 runtime exports and 93 public named types across 5 preview entrypoints:
   - `.` (root): 7 runtime exports / 50 public types
   - `./react`: 7 runtime exports / 12 public types
@@ -539,7 +539,7 @@ Observed on current `main` after PR #210:
 - `SubmissionCoordinator` duck-types `"record" in diag` and emits six `form.submission.*` events. Failed events currently put `Error.name` or `typeof` into `reason`, which is an unbounded string.
 - `duplicatePolicy: "drop"` and mid-action superseded/disposed cancellation return without a diagnostic event.
 - `inspectTrace()` validates `vii.trace` `0.1`, counts any non-empty `event.type`, and interprets only Scope/resource payloads. It does not read `package`.
-- `@vii-labs/form` remains Preview, private, version `0.1.0-experimental.1`, unpublished.
+- At that Phase 3 audit, `@vii-labs/form` remained Preview, private, version `0.1.0-experimental.1`, unpublished. Current publication status is in `docs/release/FORM_PUBLICATION_READINESS.md`.
 
 P3a text that described only `started`/`cancelled` is superseded by this audit: six submission event types are already emitted.
 

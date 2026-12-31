@@ -1,11 +1,11 @@
 # Vii Form Production Architecture & Package Contract
 
-> **Status:** Phase 1 production architecture implemented. Phase 2 product development complete. Phase 3 graduation review complete. Preview readiness confirmed. Workspace Form RC is `@vii-labs/form@0.1.0-experimental.2`. The package remains Preview and unpublished. Form publication is NO-GO until a separate owner publication decision. Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`.
+> **Status:** Phase 1 production architecture implemented. Phase 2 product development complete. Phase 3 graduation review complete. Preview readiness confirmed. `@vii-labs/form@0.1.0-experimental.2` is published on npm `next`. The package remains Preview, not Stable. Published `@vii-labs/core@0.1.0-experimental.3` exports `createDiagnosticsChannel`.
 > **Package Target:** `@vii-labs/form` (`packages/form/`)
 > **Phase 2 Strategy:** [FORM_PHASE2_ARCHITECTURE.md](./FORM_PHASE2_ARCHITECTURE.md) (P2a–P2h complete)
 > **Phase 3 Strategy:** [Form Phase 3 design](../designs/form-phase3/DESIGN.md) (P3a–P3d complete)
 > **Prerequisites:** `@vii-labs/core` (experimental reactive primitives), Form Research F0–F10 Acceptance (PR #166, SHA `b908a52c`)
-> **Maturity Level:** Preview (under `docs/governance/API_STABILITY.md`). Not Stable. Not published.
+> **Maturity Level:** Preview (under `docs/governance/API_STABILITY.md`). Not Stable. Published on npm `next`.
 > **Governing Strategy:** Small-Core Headless Reactive Engine with Clean Framework Projections
 
 ---

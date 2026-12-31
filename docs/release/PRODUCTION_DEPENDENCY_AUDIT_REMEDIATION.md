@@ -13,7 +13,7 @@ Follows: [`CORE_EXPERIMENTAL_RELEASE_READINESS.md`](./CORE_EXPERIMENTAL_RELEASE_
 | Production dependency audit | **GO** | `pnpm audit --prod --json` reports 0 findings. |
 | Core `0.1.0-experimental.3` RC preparation | **GO**, subject to separate owner authorization | The audit blocker is resolved. The RC change must also raise the `publish-core.yml` Node version to at least 22.23.4. |
 | Core publication | **NO-GO** | Version, changelog, Changeset, workflow, environment tag, and owner approval remain outstanding. The current workflow's Node 22.17.0 cannot build the website. |
-| Form publication | **NO-GO** | `@vii-labs/form` remains private and unpublished. |
+| Form publication | **NO-GO at this audit** | At this 2026-12-28 audit, `@vii-labs/form` remained private and unpublished. Later publication is recorded in `FORM_PUBLICATION_READINESS.md`. |
 
 ## 2. Preflight
 

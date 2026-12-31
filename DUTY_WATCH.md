@@ -37,6 +37,119 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2026-12-31 02:22 CET | Repair PR 226 delivery-policy and Form gate README claim
+
+Status: completed (attribution rewrite and gate correction; independent review and owner merge pending)
+Branch: `docs/form-0-1-0-experimental-2-publication`
+PR: https://github.com/kas-labs/vii/pull/226
+
+### Scope
+
+- Remove injected `Co-authored-by` trailers from the four PR commits so Governance / delivery-policy can pass.
+- Correct `docs/release/FORM_RELEASE_GATE.md` so it no longer claims `packages/form/README.md` §19 records frozen CI bundle figures.
+- Keep the same PR. Do not change code, workflows, or settings. Do not merge.
+
+### Changes
+
+- Squashed the publication-record commits into one attribution-free commit.
+- Updated the Form release-gate README statement to match current §19 wording.
+
+### Validation
+
+- `pnpm format:check`: PASS.
+- `git diff --check`: PASS.
+- Pre-push `git log origin/main..HEAD --format=%B` and `git diff cc826c0` are required after the squash.
+
+### Architecture / compatibility
+
+- No runtime source, workflow, dist-tag, or settings change.
+- Form remains Preview.
+
+### Remaining / recovery
+
+- Independent review and owner merge of this documentation PR.
+- Do not republish `@vii-labs/form@0.1.0-experimental.2`.
+
+## 2026-12-31 02:08 CET | Clarify Phase 3 design Form publication baseline
+
+Status: completed (docs follow-up; independent review and owner merge pending)
+Branch: `docs/form-0-1-0-experimental-2-publication`
+PR: https://github.com/kas-labs/vii/pull/226
+
+### Scope
+
+- Correct a remaining current-truth statement in `docs/designs/form-phase3/DESIGN.md` that still described Form as unpublished.
+- Keep the Phase 2/3 baseline facts historical and point current publication status at the publication record.
+
+### Changes
+
+- Labeled the Phase 3 design package identity and publication status as baseline facts.
+- Recorded that later publication of `@vii-labs/form@0.1.0-experimental.2` on npm `next` did not promote Form to Stable.
+- Corrected `docs/release/FORM_RELEASE_GATE.md` so it no longer says the Preview Form Changeset remains unconsumed.
+
+### Validation
+
+- Re-verified tag peel, registry dist-tags, placeholder `0.0.0-stage`, tarball size/entries/digests, missing Form provenance, and PR #225 merge commit: PASS.
+- `git diff --check`: PASS.
+- Prettier on the design correction: PASS.
+- `pnpm validate`: PASS after the design clarification; Form 542/542; packed Form consumers passed.
+
+### Architecture / compatibility
+
+- No runtime source, workflow, dist-tag, or settings change.
+- Form remains Preview.
+
+### Remaining / recovery
+
+- Independent review and owner merge of this documentation PR.
+- Do not republish `@vii-labs/form@0.1.0-experimental.2`.
+
+## 2026-12-31 01:59 CET | Record Form 0.1.0-experimental.2 first publication
+
+Status: completed (publication recorded; independent review and owner merge pending)
+Branch: `docs/form-0-1-0-experimental-2-publication`
+PR: https://github.com/kas-labs/vii/pull/226
+
+### Scope
+
+- Record the first publication of `@vii-labs/form@0.1.0-experimental.2` from baseline `main` `0829b21` after merged PR #225.
+- Verify tag, registry, tarball, and clean-consumer facts independently. Do not copy unchecked claims.
+- Update current publication status records. Keep Form Preview, not Stable.
+- Do not change runtime code, workflows, dist-tags, or settings. Do not merge.
+
+### Changes
+
+- Recorded publication evidence in `docs/release/FORM_PUBLICATION_READINESS.md` §13 and updated `docs/release/FORM_RELEASE_GATE.md`.
+- Updated `PROJECT_STATE.md`, `ROADMAP.md`, architecture/status docs, and website Form availability.
+- Future Form digest checks now compare uncompressed tar SHA-256 values. Gzip digest mismatch from the OS byte alone is recorded, not treated as a failed publication.
+- Documented the transient post-publish `E404` and the instruction not to republish.
+
+### Validation
+
+- GitHub tag `form-v0.1.0-experimental.2` peels to `0829b219db08db999e02af7e7061de2736a5dc78`: PASS.
+- `npm view @vii-labs/form dist-tags`: PASS; `next` and `latest` are both `0.1.0-experimental.2`. Versions also list `0.0.0-stage`.
+- Registry tarball: 105,574 bytes, 256 entries, gzip SHA-256 `77bd7baa282483bda4e5d41ad1c868090ff478fbd3bc0a2bb12ca68c7e0719e4`. Uncompressed tar SHA-256 `32c5f2afed8af8b9c1509f101bd9259df0316803d0dd7f563ee1820feab3ed04`. Recorded RC gzip SHA-256 `54ec501d41e60933f61403e4252a5218d323dc9e765e6cddacaa965cf1faaccf` is reproduced by changing only the OS byte from `0x13` to `0x03`.
+- Provenance attestations: absent. Publisher `vitalii.kas`. npm publish log shows `PUT 401` then web authentication.
+- Clean install of `@vii-labs/form@next` with `@vii-labs/core@next`: PASS; import, `tsc --noEmit`, submit `succeeded`, Form diagnostics active.
+- `pnpm release:form:check`: PASS.
+- `pnpm release:core:check`: PASS.
+- `pnpm --filter @vii/web build`: PASS; 25 pages. Local preview of `/`, `/status/`, `/ecosystem/`, and `/docs/` showed Form as published Preview on `next`, availability `public`, not Stable.
+- `pnpm validate`: PASS; Form 542/542; packed Form consumers passed.
+- `git diff --check`: PASS.
+- Validation used Node `v22.23.4` and pnpm `10.12.4`.
+
+### Architecture / compatibility
+
+- No runtime source, workflow, dist-tag, or settings change.
+- Form remains Preview. Publication is not a Stable promotion.
+- Users must install `@vii-labs/form@next` and `@vii-labs/core@next`.
+
+### Remaining / recovery
+
+- Independent review and owner merge of this documentation PR.
+- Do not republish `@vii-labs/form@0.1.0-experimental.2`.
+- Later Form versions still need a stage-only Trusted Publisher, Form workflow, and GitHub release notes. Those remain owner steps.
+
 ## 2026-12-29 23:51 CET | Fix Form owner bootstrap commands
 
 Status: completed (commands corrected; independent review and owner merge pending)

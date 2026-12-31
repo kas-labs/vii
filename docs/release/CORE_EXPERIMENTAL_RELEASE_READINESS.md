@@ -14,9 +14,9 @@ Previous published Core: `@vii-labs/core@0.1.0-experimental.2`, still the accide
 
 | Gate | Verdict | Reason |
 | --- | --- | --- |
-| Core Release Candidate preparation | **MERGED** | PR #221 merged as `e614f0430b9af117ca708542c9d8a2887c61256c`. Workspace Core is `0.1.0-experimental.3`. Form remains private with the `.2` peer. |
+| Core Release Candidate preparation | **MERGED** | PR #221 merged as `e614f0430b9af117ca708542c9d8a2887c61256c`. Workspace Core is `0.1.0-experimental.3`. Form later published as `0.1.0-experimental.2` with peer `>=0.1.0-experimental.3`. |
 | Core publication | **PUBLISHED on `next`** | Tag `v0.1.0-experimental.3` peels to that merge commit. npm `next` resolves to `0.1.0-experimental.3`. `latest` remains `0.1.0-experimental.2`. This is not a Stable release. |
-| Form publication | **NO-GO** | `@vii-labs/form` remains private at `0.1.0-experimental.1`. Published `.3` exports `createDiagnosticsChannel`, but Form publication still requires a separate owner decision. |
+| Form publication | **PUBLISHED on `next`** | `@vii-labs/form@0.1.0-experimental.2` was published later, on 2026-12-31. Form remains Preview, not Stable. See `FORM_PUBLICATION_READINESS.md`. |
 
 The original audit remains in §§2–10. RC preparation evidence is recorded in §11.
 Publication evidence is recorded in §12.
@@ -587,8 +587,7 @@ was present. `form.submit()` returned `succeeded`. Form diagnostics were active 
 
 ### Remaining gates
 
-- Form remains private at `0.1.0-experimental.1` with peer `@vii-labs/core >=0.1.0-experimental.2`.
+- `@vii-labs/form@0.1.0-experimental.2` is published on npm `next` with peer `@vii-labs/core >=0.1.0-experimental.3`. Form remains Preview, not Stable.
 - Packed Form compatibility coverage against published `.2` remains in place.
-- Form publication remains NO-GO until a separate owner publication decision.
 - Before each later publication, confirm that the npm Trusted Publisher configuration is not expired.
 - This record does not authorize a `latest` update, adapter publication, or another Core release.

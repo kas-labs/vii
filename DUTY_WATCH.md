@@ -40,7 +40,7 @@ PR: <number or not opened>
 ## 2027-01-02 00:27 CET | Record adapter publication decisions and align RFC 0005
 
 Status: completed (docs-only; independent review and owner merge pending)
-Branch: `cursor/adapter-publication-decisions-e998`
+Branch: `docs/adapter-publication-decisions`
 PR: not opened
 
 ### Scope

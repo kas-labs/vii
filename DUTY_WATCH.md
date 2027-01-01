@@ -37,6 +37,71 @@ PR: <number or not opened>
 - If partial or blocked, include the safest recovery point and next command/action.
 ```
 
+## 2027-01-02 00:27 CET | Record adapter publication decisions and align RFC 0005
+
+Status: completed (docs-only; independent review and owner merge pending)
+Branch: `docs/adapter-publication-decisions`
+PR: https://github.com/kas-labs/vii/pull/230
+
+### Scope
+
+- Record the 2027-01-02 owner adapter publication decisions in
+  `docs/release/ADAPTER_PUBLICATION_READINESS.md`.
+- Align Draft RFC 0005 and `docs/architecture/ADAPTER_CONTRACT.md` to the
+  implemented `@vii-labs/react`, `@vii-labs/angular`, and `@vii-labs/vue`
+  packages.
+- Do not accept RFC 0005, change runtime code, tests, manifests, versions,
+  Changesets, workflows, or settings, or start adapter RC preparation,
+  tagging, staging, or publication.
+
+### Changes
+
+- Recorded first versions `0.1.0-experimental.0`, npm dist-tag `next`, Core
+  peer `>=0.1.0-experimental.2`, Git tags `react-v<version>`,
+  `angular-v<version>`, and `vue-v<version>`, sequential publication React
+  then Angular then Vue, unchanged framework peers, and RFC 0005 alignment
+  now with acceptance only after compliance-suite evidence and before first
+  publication.
+- Noted that the Core peer range does not match a later-minor prerelease
+  such as `0.2.0-experimental.0` and must be revisited at the next Core
+  minor.
+- Updated Draft RFC 0005 and `ADAPTER_CONTRACT.md` to the implemented public
+  APIs, lifecycle, SSR boundary, tested support windows, resolved questions,
+  and remaining gaps or proposed deferrals.
+- Updated `PROJECT_STATE.md`. RFC 0005 and `ADAPTER_CONTRACT.md` remain
+  Draft. The decisions do not authorize publication.
+
+### Validation
+
+- Exact-head `main` Validate on `b22c9dd`: PASS.
+- Exact-head `main` CodeQL Analyze jobs on `b22c9dd`: PASS.
+- `pnpm --filter @vii-labs/adapter-testing test`: PASS 9/9.
+- `pnpm --filter @vii-labs/react test`: PASS 14/14.
+- `pnpm --filter @vii-labs/angular test`: PASS 7/7.
+- `pnpm --filter @vii-labs/vue test`: PASS 9/9.
+- Runtime probe of disposed Computed behavior, React `"use client"` absence,
+  and node-semver `7.8.6` range matching: completed; results recorded in the
+  Draft contract documents.
+- `pnpm format:check`: PASS.
+- `git diff --check`: PASS.
+- `pnpm validate`: PASS; React 14/14, Angular 7/7, Vue 9/9,
+  adapter-testing 9/9, Core 94/94, Form 542/542; packed Core/React/Angular/Vue
+  consumers validated.
+- Publication, tagging, staging, workflow dispatch, RFC acceptance: not run.
+
+### Architecture / compatibility
+
+- No runtime source, package manifest, version, workflow, dist-tag, or RFC
+  status change.
+- Adapters remain private and experimental. RFC 0005 remains Draft.
+
+### Remaining / recovery
+
+- Independent review and owner merge of this documentation PR.
+- Owner approval is still required for the proposed contract deferrals.
+- Do not start adapter RC preparation, RFC acceptance, or publication from
+  this task.
+
 ## 2026-12-31 15:14 CET | Adapter publication readiness audit
 
 Status: completed (docs-only audit; independent review and owner merge pending)

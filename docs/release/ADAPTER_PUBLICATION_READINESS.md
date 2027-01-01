@@ -14,6 +14,11 @@ Accidental Core `latest`: `0.1.0-experimental.2`.
 Published Form: `@vii-labs/form@0.1.0-experimental.2` on npm `next`.
 RFC 0005 status: Draft. This audit does not change that status.
 
+Owner publication decisions recorded on 2027-01-02 are in §16. Those
+decisions do not authorize publication. RFC 0005 and
+`docs/architecture/ADAPTER_CONTRACT.md` remain Draft after the later
+alignment slice.
+
 ## 1. Recommendation
 
 | Package | Verdict | Reason |
@@ -380,6 +385,8 @@ and Core marked external. These are artifact measurements, not release budgets.
 
 RFC 0005 remains Draft. `docs/architecture/ADAPTER_CONTRACT.md` is also Draft
 and still uses `@kas-labs/vii`. This audit does not change either status.
+A later 2027-01-02 Draft alignment updates those documents to the implemented
+`@vii-labs/*` packages. That alignment still does not accept RFC 0005.
 
 Implemented adapters already follow the main design: thin host translation,
 Core-owned snapshots/equality/batching, React `useSyncExternalStore`, Angular
@@ -543,8 +550,8 @@ audit is reviewed and the owner separately authorizes it.
    installs of published experimental Core.
 4. Missing `publishConfig`, homepage, repository, bugs, keywords, and
    changelog.
-5. RFC 0005 and `ADAPTER_CONTRACT.md` remain Draft and still use old package
-   names.
+5. RFC 0005 and `ADAPTER_CONTRACT.md` remain Draft. Owner acceptance is still
+   required after compliance-suite evidence and before first publication.
 6. Official adapters do not run the shared compliance suite.
 7. No adapter release check, publish workflow, Trusted Publisher, or
    environment tag rule exists.
@@ -557,8 +564,9 @@ audit is reviewed and the owner separately authorizes it.
 - React: truncated README; no `"use client"` directive; disposed-store SSR
   path untested.
 - Angular: SSR render/hydration untested; claimed `>=17.0.0` is verified, but
-  16.2.12 also ran the tested APIs, so the support window is still an owner
-  decision.
+  16.2.12 also ran the tested APIs, so the support window remained an owner
+  decision at audit time. The owner later kept `@angular/core >=17.0.0` on
+  2027-01-02.
 - Vue: SSR render/hydration untested; development warning depends on
   `process`; browser bundle without `process` is untested.
 
@@ -570,6 +578,7 @@ Do not start these slices from this audit.
    - Scope: independent review and owner merge of this documentation PR.
    - Acceptance: PR checks pass; RFC 0005 status unchanged; no package,
      workflow, tag, or registry change.
+   - Status: merged as PR #229 at `b22c9dd`.
 
 2. **Owner publication decisions**
    - Scope: decide versions, `next` dist-tag policy, Core peer, Git tag names,
@@ -577,6 +586,8 @@ Do not start these slices from this audit.
      before first experimental publication.
    - Acceptance: written owner decision. No implementation in that decision
      record unless separately authorized.
+   - Status on 2027-01-02: recorded in §16. The decisions do not authorize
+     publication, tagging, staging, or RC preparation.
 
 3. **RFC 0005 and adapter-contract alignment**
    - Scope: update Draft RFC 0005 and `ADAPTER_CONTRACT.md` to implemented
@@ -585,6 +596,9 @@ Do not start these slices from this audit.
      separately accepts it.
    - Acceptance: RFC text matches implemented adapters; remaining questions
      listed; status still Draft unless the owner accepts.
+   - Status on 2027-01-02: Draft alignment is recorded in those documents.
+     RFC 0005 remains Draft. Acceptance waits for compliance-suite evidence
+     and a later owner decision before first publication.
 
 4. **Adapter release-candidate preparation**
    - Scope: one RC that makes the three adapters publishable together:
@@ -656,3 +670,52 @@ Local audit environment: Node `v24.24.0`, pnpm `10.12.4`, npm `10.9.9`, git
 | `git diff --check` | PASS |
 
 No package was published, staged, or tagged.
+
+## 16. Owner publication decisions (2027-01-02)
+
+The project owner recorded these first-publication decisions on 2027-01-02.
+They do not authorize publication, tagging, staging, Trusted Publisher
+configuration, workflow changes, version bumps, RFC 0005 acceptance, or
+adapter release-candidate preparation.
+
+| Decision | Recorded value |
+| --- | --- |
+| First versions | `0.1.0-experimental.0` for `@vii-labs/react`, `@vii-labs/angular`, and `@vii-labs/vue` |
+| npm dist-tag | `next` |
+| Core peer | `@vii-labs/core >=0.1.0-experimental.2` |
+| Framework peers | React `>=18.0.0`; `@angular/core >=17.0.0`; Vue `>=3.2.0` |
+| Git tags | `react-v<version>`, `angular-v<version>`, `vue-v<version>` |
+| Publication order | One package at a time: React, then Angular, then Vue |
+| RFC 0005 | Align the Draft now. Accept it only after compliance-suite evidence exists and before the first publication |
+
+Workspace manifests on current `main` still declare version `0.0.0`,
+`"private": true`, and Core peer `>=0.0.0`. Applying the recorded versions
+and peers belongs to a later, separately authorized RC slice.
+
+### Core peer range limitation
+
+`>=0.1.0-experimental.2` matches published Core `0.1.0-experimental.2` and
+`0.1.0-experimental.3`. It does not match a prerelease of a later minor, for
+example `0.2.0-experimental.0`. npm and node-semver admit a prerelease only
+when a comparator names a prerelease of the same `[major, minor, patch]`
+tuple. The Core peer must be revisited at the next Core minor.
+
+A disposable node-semver `7.8.6` check on 2027-01-02 confirmed:
+
+| Version | `>=0.1.0-experimental.2` |
+| --- | --- |
+| `0.1.0-experimental.2` | matches |
+| `0.1.0-experimental.3` | matches |
+| `0.2.0-experimental.0` | does not match |
+| `0.2.0` | matches |
+
+Install docs must still tell users to use `@vii-labs/core@next`, because
+accidental Core `latest` remains `0.1.0-experimental.2`.
+
+### What these decisions do not do
+
+- They do not start slice 4, adapter release-candidate preparation.
+- They do not accept RFC 0005.
+- They do not create Git tags or npm dist-tags.
+- They do not change runtime code, tests, package manifests, versions,
+  Changesets, workflows, or repository settings.
